@@ -161,6 +161,7 @@ export default function RoleTable({
     <DataTable
       data={roles}
       columns={columns}
+      minWidth={650}
       keyField="id"
       showSerialNo={true}
       serialNoHeader="#"

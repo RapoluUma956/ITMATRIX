@@ -129,7 +129,7 @@ export default function ResetPassword() {
       <div className="right-panel">
         <Card className="login-card max-w-[480px]">
           <div className="login-logo flex gap-0.5 items-center justify-center mb-3 p-1">
-            <img src="/title.png" alt="TechAura Logo" className="login-logo-img h-16 object-contain" />
+            <img src="/ITMATRIX_logo.png" alt="ITMATRIX Logo" className="login-logo-img h-16 object-contain" />
           </div>
 
           <div className="flex flex-col gap-3 justify-center items-center w-full">

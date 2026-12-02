@@ -12,7 +12,7 @@ export default function Pagination({
   if (totalPages <= 1 && totalItems <= pageSize) {
     return (
       <div
-        className={`flex flex-col items-center justify-between gap-3 border-t border-[#EBF0EE] bg-[#F8FAF9] px-6 py-3.5 sm:flex-row ${className}`}
+        className={`flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#EBF0EE] bg-[#F8FAF9] px-4 sm:px-6 py-3.5 w-full max-w-full min-w-0 ${className}`}
       >
         <p className="text-xs text-[#64748B]">
           Showing <span className="font-bold text-[#03312E]">{totalItems > 0 ? 1 : 0}</span> to{" "}
@@ -68,17 +68,18 @@ export default function Pagination({
 
   return (
     <div
-      className={`flex flex-col items-center justify-between gap-3 border-t border-[#EBF0EE] bg-[#F8FAF9] px-6 py-3.5 sm:flex-row ${className}`}
+      className={`flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#EBF0EE] bg-[#F8FAF9] px-4 sm:px-6 py-3.5 w-full max-w-full min-w-0 ${className}`}
     >
       {/* Information summary text */}
-      <p className="text-xs text-[#64748B]">
+      <p className="text-xs text-[#64748B] text-center sm:text-left">
         Showing <span className="font-bold text-[#03312E]">{startIndex}</span> to{" "}
         <span className="font-bold text-[#03312E]">{endIndex}</span> of{" "}
         <span className="font-bold text-[#03312E]">{totalItems}</span> {itemLabel}
       </p>
 
       {/* Pagination Controls */}
-      <nav aria-label="Pagination Navigation" className="flex items-center gap-1.5">
+      <div className="max-w-full overflow-x-auto py-0.5">
+        <nav aria-label="Pagination Navigation" className="flex items-center gap-1.5">
         {/* Previous Button */}
         <button
           type="button"
@@ -146,6 +147,7 @@ export default function Pagination({
           </svg>
         </button>
       </nav>
+      </div>
     </div>
   );
 }

@@ -102,7 +102,7 @@ export default function Login() {
       <div className="right-panel">
         <Card className="login-card">
           <div className="login-logo flex gap-0.5 items-center justify-center mb-4 p-2">
-            <img src="/title.png" alt="TechAura Logo" className="login-logo-img h-20 object-contain" />
+            <img src="/ITMATRIX_logo.png" alt="ITMATRIX Logo" className="login-logo-img h-20 object-contain" />
           </div>
 
           <div className="login-form flex flex-col gap-4 justify-center items-center w-full">

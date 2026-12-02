@@ -273,7 +273,6 @@ export default function AddEmployeeModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      closeOnBackdrop={false}
       title="Add New Employee"
       subtitle="Register staff member and link their assigned hardware device by unique Serial Number"
       size="lg"

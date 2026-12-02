@@ -79,8 +79,8 @@ export default function LaptopTable({
         </div>
 
         {item.devices && item.devices.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#03312E]">
+          <div className="overflow-x-auto w-full max-w-full">
+            <table className="w-full text-left text-xs text-[#03312E] min-w-[650px]">
               <thead className="border-b border-[#DCE5E1] bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#64748B]">
                 <tr>
                   <th className="py-3 px-3">Asset Tag</th>
@@ -370,6 +370,7 @@ export default function LaptopTable({
       <DataTable
         data={deduplicatedData}
         columns={columns}
+        minWidth={850}
         keyField="configKey"
         showSerialNo={true}
         serialNoHeader="#"

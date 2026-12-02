@@ -13,10 +13,10 @@ import { usePermission } from "../../hooks/usePermission";
 
 // App Logo Icon
 const AppLogo = () => (
-  <img src="/logo.png" alt="TechAura Logo" className="h-8 w-8 object-contain" />
+  <img src="/ITMATRIX_logo.png" alt="ITMATRIX Logo" className="h-8 w-auto max-w-[120px] object-contain" />
 );
 
-const techAuraTheme = createTheme({
+const itMatrixTheme = createTheme({
   palette: {
     mode: "light",
     primary: {
@@ -144,14 +144,14 @@ export default function AppLayout() {
   };
 
   const branding = {
-    appTitle: "IT Asset Management",
+    appTitle: "ITMATRIX",
     appLogo: <AppLogo />,
     appHomeUrl: "/dashboard",
   };
 
   return (
     <AppLayoutProvider
-      theme={techAuraTheme}
+      theme={itMatrixTheme}
       navigation={filteredNavigation}
       router={router}
       branding={branding}
@@ -162,7 +162,7 @@ export default function AppLayout() {
         sidebarExpandedWidth={260}
         toolbarView={<AppHeader />}
       >
-        <div className="app-content-background min-h-screen p-6">
+        <div className="app-content-background min-h-screen p-3 sm:p-4 md:p-6 w-full max-w-full min-w-0 overflow-x-hidden">
           <Outlet />
         </div>
       </ToolkitAppLayout>

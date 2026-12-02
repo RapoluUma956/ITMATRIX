@@ -1,12 +1,20 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { ResourceMeter, SortIndicator } from "../common/Icons";
+import { DataTable, StatusBadge, SearchBar } from "../common";
+import { ResourceMeter } from "../common/Icons";
 import { dashboardService } from "../../services/dashboardService";
 
 function formatRelativeTime(dateString) {
   if (!dateString) return "Never";
+  if (
+    typeof dateString === "string" &&
+    (dateString.includes("ago") || dateString.toLowerCase() === "now")
+  ) {
+    return dateString;
+  }
   try {
     const diffMs = Date.now() - new Date(dateString).getTime();
+    if (isNaN(diffMs)) return String(dateString);
     if (diffMs < 0 || diffMs < 60000) return "Just now";
     const minutes = Math.floor(diffMs / 60000);
     if (minutes < 60) return `${minutes}m ago`;
@@ -15,7 +23,7 @@ function formatRelativeTime(dateString) {
     const days = Math.floor(hours / 24);
     return `${days}d ago`;
   } catch {
-    return dateString;
+    return String(dateString);
   }
 }
 
@@ -25,7 +33,7 @@ export default function AssetsAttentionTable({
 }) {
   const [activeFilterTab, setActiveFilterTab] = useState("ALL");
   const [assetSearchQuery, setAssetSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(0); // 0-indexed for backend
+  const [currentPage, setCurrentPage] = useState(0); // 0-indexed for backend API
   const [sortBy, setSortBy] = useState("lastSeenAt");
   const [sortDir, setSortDir] = useState("asc");
 
@@ -49,7 +57,7 @@ export default function AssetsAttentionTable({
       try {
         const response = await dashboardService.getAssetsRequiringAttention({
           filter,
-          search: search.trim(),
+          search: (search || "").trim(),
           page,
           size: 4,
           sortBy: sortField,
@@ -73,13 +81,35 @@ export default function AssetsAttentionTable({
 
   // Trigger fetch when filter, page, sort, or refreshKey changes
   useEffect(() => {
-    fetchAttentionAssets(activeFilterTab, assetSearchQuery, currentPage, sortBy, sortDir);
-  }, [activeFilterTab, currentPage, sortBy, sortDir, refreshKey, fetchAttentionAssets]);
+    fetchAttentionAssets(
+      activeFilterTab,
+      assetSearchQuery,
+      currentPage,
+      sortBy,
+      sortDir
+    );
+  }, [
+    activeFilterTab,
+    currentPage,
+    sortBy,
+    sortDir,
+    refreshKey,
+    fetchAttentionAssets,
+  ]);
+
+  // Clean up debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
 
   // Handle Search Input with 300ms Debounce
-  const handleSearchChange = (e) => {
-    const val = e.target.value;
-    setAssetSearchQuery(val);
+  const handleSearchChange = (val) => {
+    const query = typeof val === "string" ? val : val?.target?.value || "";
+    setAssetSearchQuery(query);
     setCurrentPage(0);
 
     if (debounceTimerRef.current) {
@@ -87,8 +117,14 @@ export default function AssetsAttentionTable({
     }
 
     debounceTimerRef.current = setTimeout(() => {
-      fetchAttentionAssets(activeFilterTab, val, 0, sortBy, sortDir);
+      fetchAttentionAssets(activeFilterTab, query, 0, sortBy, sortDir);
     }, 300);
+  };
+
+  const handleSearchClear = () => {
+    setAssetSearchQuery("");
+    setCurrentPage(0);
+    fetchAttentionAssets(activeFilterTab, "", 0, sortBy, sortDir);
   };
 
   const handleTabChange = (key) => {
@@ -96,323 +132,227 @@ export default function AssetsAttentionTable({
     setCurrentPage(0);
   };
 
-  const handleSort = (columnKey) => {
-    if (sortBy === columnKey) {
-      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
-    } else {
-      setSortBy(columnKey);
-      setSortDir("asc");
-    }
+  const handleSortChange = (colKey, dir) => {
+    setSortBy(colKey);
+    setSortDir(dir);
     setCurrentPage(0);
   };
 
   const filterTabs = [
-    { key: "ALL",      label: "All",      count: filterCounts.all      ?? pagination.totalElements },
-    { key: "CRITICAL", label: "Critical", count: filterCounts.critical ?? 0 },
-    { key: "WARNING",  label: "Warning",  count: filterCounts.warning  ?? 0 },
-    { key: "OFFLINE",  label: "Offline",  count: filterCounts.offline  ?? 0 },
+    {
+      key: "ALL",
+      label: "All",
+      count: filterCounts.all ?? pagination.totalElements,
+    },
+    {
+      key: "CRITICAL",
+      label: "Critical",
+      count: filterCounts.critical ?? 0,
+    },
+    {
+      key: "WARNING",
+      label: "Warning",
+      count: filterCounts.warning ?? 0,
+    },
+    {
+      key: "OFFLINE",
+      label: "Offline",
+      count: filterCounts.offline ?? 0,
+    },
   ];
 
-  // Each column has a fixed minimum width so columns never collapse
   const columns = [
-    { key: "assetTag",         label: "Device / Asset Tag", sortable: true,  minWidth: "min-w-[160px]" },
-    { key: "employeeName",     label: "Employee",           sortable: true,  minWidth: "min-w-[140px]" },
-    { key: "designation",      label: "Organization",       sortable: true,  minWidth: "min-w-[140px]" },
-    { key: "healthStatus",     label: "Health",             sortable: true,  minWidth: "min-w-[100px]" },
-    { key: "connectionStatus", label: "Connection",         sortable: true,  minWidth: "min-w-[110px]" },
-    { key: "cpuUsage",         label: "CPU",                sortable: true,  minWidth: "min-w-[110px]" },
-    { key: "ramUsage",         label: "RAM",                sortable: true,  minWidth: "min-w-[110px]" },
-    { key: "diskUsage",        label: "Disk",               sortable: true,  minWidth: "min-w-[110px]" },
-    { key: "lastSeenAt",       label: "Last Seen",          sortable: true,  minWidth: "min-w-[110px]" },
-    { key: "action",           label: "Action",             sortable: false, minWidth: "min-w-[80px]"  },
+    {
+      key: "assetTag",
+      header: "Device / Asset Tag",
+      width: "160px",
+      render: (asset) => (
+        <span className="inline-block rounded-md bg-[#F1F5F9] px-2.5 py-1 font-mono text-xs font-bold text-[#1E293B]">
+          {asset.assetTag || asset.tag || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "employeeName",
+      header: "Employee",
+      minWidth: "160px",
+      render: (asset) => (
+        <span className="text-sm font-medium text-[#334155]">
+          {asset.employeeName || asset.employee || "Unassigned"}
+        </span>
+      ),
+    },
+    {
+      key: "designation",
+      header: "Organization",
+      width: "140px",
+      render: (asset) => (
+        <span className="text-xs font-medium text-[#637381]">
+          {asset.designation || asset.organization || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "healthStatus",
+      header: "Health",
+      width: "120px",
+      render: (asset) => {
+        const health = asset.healthStatus || asset.health || "Unknown";
+        return <StatusBadge status={health} variant="pill" />;
+      },
+    },
+    {
+      key: "connectionStatus",
+      header: "Connection",
+      width: "130px",
+      render: (asset) => {
+        const conn = asset.connectionStatus || asset.connection || "Offline";
+        const isOnline = String(conn).toUpperCase() === "ONLINE";
+        return (
+          <StatusBadge
+            status={isOnline ? "Online" : "Offline"}
+            variant="pill"
+          />
+        );
+      },
+    },
+    {
+      key: "cpuUsage",
+      header: "CPU",
+      width: "115px",
+      render: (asset) => (
+        <ResourceMeter value={asset.cpuUsage ?? asset.cpu ?? 0} />
+      ),
+    },
+    {
+      key: "ramUsage",
+      header: "RAM",
+      width: "115px",
+      render: (asset) => (
+        <ResourceMeter value={asset.ramUsage ?? asset.ram ?? 0} />
+      ),
+    },
+    {
+      key: "diskUsage",
+      header: "Disk",
+      width: "115px",
+      render: (asset) => (
+        <ResourceMeter value={asset.diskUsage ?? asset.disk ?? 0} />
+      ),
+    },
+    {
+      key: "lastSeenAt",
+      header: "Last Seen",
+      width: "125px",
+      render: (asset) => (
+        <span className="text-xs font-medium text-[#637381]">
+          {formatRelativeTime(asset.lastSeenAt || asset.lastSeen)}
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Action",
+      align: "right",
+      width: "90px",
+      sortable: false,
+      render: () => (
+        <Link
+          to="/employees"
+          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-[#0065BD] transition-colors hover:bg-[#EBF3FB] hover:text-[#005494]"
+        >
+          View
+        </Link>
+      ),
+    },
   ];
 
   const totalPages = Math.max(1, pagination.totalPages || 1);
-  const safeCurrentPage = pagination.page; // 0-indexed
-  const startAssetNum = pagination.totalElements === 0 ? 0 : safeCurrentPage * pagination.size + 1;
-  const endAssetNum = Math.min((safeCurrentPage + 1) * pagination.size, pagination.totalElements);
-
-  // Generate array of page numbers (1-indexed for display)
-  const pageNumbers = Array.from({ length: totalPages }, (_, idx) => idx + 1);
 
   return (
-    <article className="rounded-2xl border border-[#DCE5E1] bg-white p-6 shadow-sm">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-bold text-[#03312E]">
-            Assets Requiring Attention
-          </h2>
+    <div className="space-y-4">
+      {/* Header, Search & Filter Card */}
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-[#1C252E]">
+              Assets Requiring Attention
+            </h2>
+            <p className="text-xs font-medium text-[#637381]">
+              Devices with critical/warning health issues, high resource consumption, or offline status
+            </p>
+          </div>
         </div>
 
-        {/* Full-width Search Bar inside table card */}
-        <div className="relative w-full">
-          <svg
-            className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94A3B8]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <input
-            type="text"
-            placeholder="Search assets, employees, tags..."
+        {/* Unified Search Bar */}
+        <div className="mt-4">
+          <SearchBar
             value={assetSearchQuery}
             onChange={handleSearchChange}
-            className="w-full rounded-xl border border-[#DCE5E1] bg-[#F8FAF9] py-2 pl-9 pr-3 text-xs text-[#03312E] placeholder-[#8C9E9B] focus:border-[#1976D2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1976D2]/20 transition-all"
+            onClear={handleSearchClear}
+            placeholder="Search assets, employees, tags..."
+            variant="long"
+            size="sm"
           />
         </div>
-      </div>
 
-      {/* Filter Tabs */}
-      <div className="mt-4 flex flex-wrap gap-2">
-        {filterTabs.map((tab) => {
-          const isActive = activeFilterTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => handleTabChange(tab.key)}
-              className={`rounded-lg px-3 py-1 text-xs font-semibold transition-all ${
-                isActive
-                  ? "bg-[#1976D2] text-white shadow-sm"
-                  : "bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0]"
-              }`}
-            >
-              {tab.label} ({tab.count})
-            </button>
-          );
-        })}
-      </div>
-
-      {error && (
-        <div className="mt-4 rounded-xl border border-[#FEE2E2] bg-[#FEF2F2] p-3 text-xs font-medium text-[#DC2626]">
-          {error}
+        {/* Filter Tabs */}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {filterTabs.map((tab) => {
+            const isActive = activeFilterTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => handleTabChange(tab.key)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  isActive
+                    ? "bg-[#0065BD] text-white shadow-sm"
+                    : "bg-[#F1F5F9] text-[#637381] hover:bg-[#E2E8F0]"
+                }`}
+              >
+                {tab.label} ({tab.count})
+              </button>
+            );
+          })}
         </div>
-      )}
 
-      {/* Data Table — min-w-[1140px] forces horizontal scroll instead of squishing columns */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-[#DCE5E1]">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1140px] border-collapse text-left text-xs text-[#03312E]">
-            <thead>
-              <tr className="border-b border-[#DCE5E1] bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                {columns.map((col) => (
-                  <th
-                    key={col.key}
-                    className={`whitespace-nowrap py-3.5 px-4 ${col.minWidth} ${
-                      col.sortable ? "cursor-pointer select-none hover:text-[#03312E]" : ""
-                    }`}
-                    onClick={() => col.sortable && handleSort(col.key)}
-                  >
-                    <span className="inline-flex items-center gap-1">
-                      {col.label}
-                      {col.sortable && (
-                        <SortIndicator active={sortBy === col.key} direction={sortDir} />
-                      )}
-                    </span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EBF0EE] bg-white">
-              {loading ? (
-                Array.from({ length: 5 }).map((_, idx) => (
-                  <tr key={`attn-skeleton-${idx}`} className="animate-pulse">
-                    <td className="py-3.5 px-4"><div className="h-4 w-20 rounded bg-slate-100" /></td>
-                    <td className="py-3.5 px-4"><div className="h-4 w-28 rounded bg-slate-100" /></td>
-                    <td className="py-3.5 px-4"><div className="h-3 w-20 rounded bg-slate-100" /></td>
-                    <td className="py-3.5 px-4"><div className="h-5 w-16 rounded bg-slate-100" /></td>
-                    <td className="py-3.5 px-4"><div className="h-4 w-14 rounded bg-slate-100" /></td>
-                    <td className="py-3.5 px-4"><div className="h-2 w-16 rounded bg-slate-100" /></td>
-                    <td className="py-3.5 px-4"><div className="h-2 w-16 rounded bg-slate-100" /></td>
-                    <td className="py-3.5 px-4"><div className="h-2 w-16 rounded bg-slate-100" /></td>
-                    <td className="py-3.5 px-4"><div className="h-3 w-16 rounded bg-slate-100" /></td>
-                    <td className="py-3.5 px-4"><div className="h-6 w-12 rounded bg-slate-100" /></td>
-                  </tr>
-                ))
-              ) : assets.length > 0 ? (
-                assets.map((asset) => {
-                  const healthUpper = (asset.healthStatus || "").toUpperCase();
-                  const connUpper = (asset.connectionStatus || "").toUpperCase();
-                  const isOnline = connUpper === "ONLINE";
-
-                  return (
-                    <tr
-                      key={asset.deviceId || asset.assetTag}
-                      className="hover:bg-[#F8FAF9] transition-colors"
-                    >
-                      {/* Device / Asset Tag */}
-                      <td className="whitespace-nowrap py-3.5 px-4 font-bold text-sm text-[#03312E]">
-                        {asset.assetTag}
-                      </td>
-
-                      {/* Employee */}
-                      <td className="whitespace-nowrap py-3.5 px-4 text-sm font-medium text-[#334155]">
-                        {asset.employeeName || "Unassigned"}
-                      </td>
-
-                      {/* Organization / Designation */}
-                      <td className="whitespace-nowrap py-3.5 px-4 text-xs font-medium text-[#64748B]">
-                        {asset.designation || "-"}
-                      </td>
-
-                      {/* Health Badge */}
-                      <td className="whitespace-nowrap py-3.5 px-4">
-                        <span
-                          className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-[11px] font-bold ${
-                            healthUpper === "CRITICAL"
-                              ? "bg-[#FEE2E2] text-[#DC2626]"
-                              : healthUpper === "WARNING"
-                              ? "bg-[#FEF3C7] text-[#D97706]"
-                              : healthUpper === "HEALTHY"
-                              ? "bg-[#D1FAE5] text-[#059669]"
-                              : "bg-[#F1F5F9] text-[#64748B]"
-                          }`}
-                        >
-                          {healthUpper === "CRITICAL"
-                            ? "Critical"
-                            : healthUpper === "WARNING"
-                            ? "Warning"
-                            : healthUpper === "HEALTHY"
-                            ? "Healthy"
-                            : "Unknown"}
-                        </span>
-                      </td>
-
-                      {/* Connection Status */}
-                      <td className="whitespace-nowrap py-3.5 px-4">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`h-2 w-2 rounded-full ${
-                              isOnline ? "bg-[#00C896]" : "bg-[#EF4444]"
-                            }`}
-                          />
-                          <span className="font-medium text-[#334155]">
-                            {isOnline ? "Online" : "Offline"}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* CPU Usage Meter */}
-                      <td className="whitespace-nowrap py-3.5 px-4">
-                        <ResourceMeter value={asset.cpuUsage ?? 0} />
-                      </td>
-
-                      {/* RAM Usage Meter */}
-                      <td className="whitespace-nowrap py-3.5 px-4">
-                        <ResourceMeter value={asset.ramUsage ?? 0} />
-                      </td>
-
-                      {/* Disk Usage Meter */}
-                      <td className="whitespace-nowrap py-3.5 px-4">
-                        <ResourceMeter value={asset.diskUsage ?? 0} />
-                      </td>
-
-                      {/* Last Seen */}
-                      <td className="whitespace-nowrap py-3.5 px-4 text-xs font-medium text-[#64748B]">
-                        {formatRelativeTime(asset.lastSeenAt)}
-                      </td>
-
-                      {/* View Action */}
-                      <td className="whitespace-nowrap py-3.5 px-4">
-                        <Link
-                          to="/employees"
-                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-[#1976D2] transition-colors hover:bg-[#E3F2FD] hover:text-[#1565C0]"
-                        >
-                          View
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={10} className="py-12 text-center">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EBF7F2] text-[#03312E] mb-2">
-                      <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    </div>
-                    <p className="text-sm font-bold text-[#03312E]">
-                      {assetSearchQuery ? "No matching devices found" : "All devices look healthy!"}
-                    </p>
-                    <p className="mt-1 text-xs text-[#64748B]">
-                      {assetSearchQuery
-                        ? "Try checking the asset tag or employee name."
-                        : "No devices currently need attention."}
-                    </p>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Dynamic Pagination Footer */}
-      <div className="mt-4 flex items-center justify-between border-t border-[#F1F5F9] pt-4 text-xs text-[#64748B]">
-        <span>
-          Showing {startAssetNum}–{endAssetNum} of {pagination.totalElements} assets
-        </span>
-
-        {totalPages > 1 && (
-          <div className="flex items-center gap-1.5">
-            {/* Previous Page Button */}
-            <button
-              type="button"
-              disabled={safeCurrentPage === 0 || loading}
-              onClick={() => setCurrentPage((prev) => Math.max(0, prev - 1))}
-              className={`flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5E1] bg-white transition-all ${
-                safeCurrentPage === 0
-                  ? "cursor-not-allowed opacity-40 text-[#94A3B8]"
-                  : "text-[#64748B] hover:bg-[#F8FAFC]"
-              }`}
-              aria-label="Previous Page"
-            >
-              ‹
-            </button>
-
-            {/* Dynamic Page Buttons */}
-            {pageNumbers.map((p) => {
-              const pageIdx = p - 1;
-              const isActive = pageIdx === safeCurrentPage;
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => setCurrentPage(pageIdx)}
-                  className={`flex h-7 w-7 items-center justify-center rounded-md transition-all ${
-                    isActive
-                      ? "bg-[#1976D2] font-bold text-white shadow-sm"
-                      : "border border-[#DCE5E1] bg-white text-[#64748B] hover:bg-[#F8FAFC]"
-                  }`}
-                >
-                  {p}
-                </button>
-              );
-            })}
-
-            {/* Next Page Button */}
-            <button
-              type="button"
-              disabled={safeCurrentPage >= totalPages - 1 || loading}
-              onClick={() => setCurrentPage((prev) => Math.min(totalPages - 1, prev + 1))}
-              className={`flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5E1] bg-white transition-all ${
-                safeCurrentPage >= totalPages - 1
-                  ? "cursor-not-allowed opacity-40 text-[#94A3B8]"
-                  : "text-[#64748B] hover:bg-[#F8FAFC]"
-              }`}
-              aria-label="Next Page"
-            >
-              ›
-            </button>
+        {error && (
+          <div className="mt-4 rounded-xl border border-[#FEE2E2] bg-[#FEF2F2] p-3 text-xs font-medium text-[#DC2626]">
+            {error}
           </div>
         )}
       </div>
-    </article>
+
+      {/* Unified DataTable backed by eWorld UI Toolkit */}
+      <DataTable
+        data={assets}
+        columns={columns}
+        minWidth={1050}
+        keyField="deviceId"
+        showSerialNo={true}
+        serialNoHeader="#"
+        currentPage={currentPage + 1}
+        totalPages={totalPages}
+        totalItems={pagination.totalElements}
+        pageSize={pagination.size}
+        itemLabel="assets"
+        onPageChange={(page) => setCurrentPage(page - 1)}
+        sortBy={sortBy}
+        sortDir={sortDir}
+        onSortChange={handleSortChange}
+        loading={loading}
+        emptyMessage={
+          assetSearchQuery
+            ? "No matching devices found"
+            : "All devices look healthy!"
+        }
+        emptySubtitle={
+          assetSearchQuery
+            ? "Try checking the asset tag or employee name."
+            : "No devices currently need attention."
+        }
+      />
+    </div>
   );
 }

@@ -84,7 +84,7 @@ export default function Unauthorized({ moduleName }) {
         {/* Footer Support Tagline */}
         <div className="mt-8 pt-6 border-t border-[#F1F5F9] text-center">
           <p className="text-[11px] text-[#94A3B8]">
-            TechAura Role-Based Access Control &bull; Enterprise Fleet Operations
+            ITMATRIX Role-Based Access Control &bull; Enterprise Fleet Operations
           </p>
         </div>
       </div>

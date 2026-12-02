@@ -46,7 +46,6 @@ export default function DeleteEmployeeModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      closeOnBackdrop={false}
       title="Delete Employee"
       subtitle="Confirm deletion of employee record and associated asset links"
       size="md"

@@ -47,6 +47,7 @@ export default function EmployeeTable({
     {
       key: "employeeId",
       header: "Employee ID",
+      width: "140px",
       render: (emp) => (
         <span className="inline-block rounded-md bg-[#F1F5F9] px-2.5 py-1 font-mono text-xs font-bold text-[#1E293B]">
           {emp.employeeId}
@@ -56,6 +57,7 @@ export default function EmployeeTable({
     {
       key: "employeeName",
       header: "Employee Name",
+      minWidth: "220px",
       render: (emp) => {
         const initials = getInitials(emp.employeeName);
         return (
@@ -78,6 +80,7 @@ export default function EmployeeTable({
     {
       key: "role",
       header: "Role",
+      width: "140px",
       render: (emp) => (
         <span className="text-sm font-medium text-[#334155]">
           {emp.role || "—"}
@@ -87,6 +90,7 @@ export default function EmployeeTable({
     {
       key: "serialNumber",
       header: "Serial Number",
+      width: "160px",
       render: (emp) => {
         const serial = emp.serialNumber || emp.deviceId;
         if (!serial || serial === "Unassigned" || serial === "—") {
@@ -106,6 +110,7 @@ export default function EmployeeTable({
     {
       key: "deviceName",
       header: "Device Name",
+      width: "160px",
       render: (emp) => (
         <span className="text-sm font-medium text-[#334155]">
           {emp.deviceName || "—"}
@@ -115,11 +120,13 @@ export default function EmployeeTable({
     {
       key: "deviceStatus",
       header: "Device Status",
+      width: "160px",
       render: (emp) => <StatusBadge status={emp.deviceStatus || "Unassigned"} variant="pill" />,
     },
     {
       key: "warrantyDate",
       header: "Warranty Date",
+      width: "150px",
       render: (emp) => (
         <div className="flex items-center gap-1.5 text-xs font-medium text-[#5C7370]">
           <CalendarIcon className="h-3.5 w-3.5 text-[#8C9E9B]" />
@@ -133,6 +140,7 @@ export default function EmployeeTable({
             key: "actions",
             header: "Actions",
             align: "right",
+            width: "100px",
             render: (emp) => (
               <div
                 className="flex items-center justify-end gap-1"
@@ -177,6 +185,7 @@ export default function EmployeeTable({
     <DataTable
       data={employees}
       columns={columns}
+      minWidth={850}
       keyField="id"
       showSerialNo={true}
       serialNoHeader="#"

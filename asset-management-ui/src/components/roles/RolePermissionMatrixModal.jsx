@@ -140,8 +140,8 @@ export default function RolePermissionMatrixModal({
             </div>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-[#DCE5E1]">
-            <table className="min-w-full text-left text-xs text-[#03312E]">
+          <div className="overflow-x-auto w-full max-w-full rounded-xl border border-[#DCE5E1]">
+            <table className="w-full text-left text-xs text-[#03312E] min-w-[500px]">
               <thead className="border-b border-[#DCE5E1] bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#64748B]">
                 <tr>
                   <th scope="col" className="py-3 px-4">Module</th>

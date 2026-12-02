@@ -323,7 +323,6 @@ export default function EditEmployeeModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      closeOnBackdrop={false}
       title="Edit Employee Details"
       subtitle={`Update personal profile, employment role, and assigned hardware for ${employee.employeeName || employee.employeeId}`}
       size="lg"

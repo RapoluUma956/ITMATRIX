@@ -341,3 +341,46 @@ body {
   text-transform: uppercase;
 }
 
+/* ==========================================================================
+   Responsive Container & Table Scrolling Utilities
+   ========================================================================== */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Ensure images, svgs, and media never overflow their parent container */
+img, svg, video, canvas, audio, iframe, embed, object {
+  max-width: 100%;
+}
+
+/* Smooth horizontal sliding for tables on small screens (phone & tablet) */
+.overflow-x-auto,
+.MuiTableContainer-root {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.overflow-x-auto::-webkit-scrollbar,
+.MuiTableContainer-root::-webkit-scrollbar {
+  height: 6px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track,
+.MuiTableContainer-root::-webkit-scrollbar-track {
+  background: #F8FAFC;
+  border-radius: 4px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb,
+.MuiTableContainer-root::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb:hover,
+.MuiTableContainer-root::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+
