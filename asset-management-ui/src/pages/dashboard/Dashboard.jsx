@@ -267,7 +267,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="space-y-6 text-[#24211D]">
+    <div className="space-y-6 text-[#24211D] w-full max-w-full min-w-0">
       {/* 8) Header & Last Updated */}
       <DashboardHeader
         data={{
@@ -312,8 +312,9 @@ export default function Dashboard() {
       )}
 
       {/* Main Dashboard Layout */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+      {/* Main Dashboard Layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 min-w-0">
+        <div className="space-y-6 lg:col-span-8 min-w-0">
           {/* 2 & 3) Connectivity and Health */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <DeviceConnectivityCard data={deviceConnectivityData} />
@@ -338,7 +339,7 @@ export default function Dashboard() {
         </div>
 
         {/* Right Sidebar: 6) Recent Alerts & Quick Actions */}
-        <div className="space-y-6 lg:col-span-4">
+        <div className="space-y-6 lg:col-span-4 min-w-0">
           {/* <QuickActionsCard
             onOpenThresholds={() => setIsThresholdModalOpen(true)}
           /> */}
@@ -348,12 +349,12 @@ export default function Dashboard() {
           />
         </div>
       </div>
-      <div>
+      <div className="w-full max-w-full min-w-0">
         {/* 7) Assets Requiring Attention Table */}
-          <AssetsAttentionTable
-            filterCounts={filterCounts}
-            refreshKey={refreshKey}
-          />
+        <AssetsAttentionTable
+          filterCounts={filterCounts}
+          refreshKey={refreshKey}
+        />
       </div>
 
       {/* 9) Threshold Configuration Modal */}

@@ -207,8 +207,8 @@ export default function LicenseDetailModal({
               </h4>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-[#DCE5E1] bg-white">
-              <table className="w-full text-left text-xs text-[#03312E]">
+            <div className="overflow-x-auto w-full max-w-full rounded-xl border border-[#DCE5E1] bg-white">
+              <table className="w-full text-left text-xs text-[#03312E] min-w-[650px]">
                 <thead className="border-b border-[#DCE5E1] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#64748B]">
                   <tr>
                     <th className="px-3.5 py-2.5">Employee</th>

@@ -217,6 +217,7 @@ export default function AccessoryTable({
       <DataTable
         data={deduplicatedAccessories}
         columns={columns}
+        minWidth={800}
         keyField="accessoryId"
         showSerialNo={true}
         serialNoHeader="#"

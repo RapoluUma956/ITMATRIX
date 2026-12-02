@@ -112,6 +112,7 @@ export default function AccessoriesTab({ accessories = [] }) {
       <DataTable
         data={filteredData}
         columns={columns}
+        minWidth={800}
         keyField="id"
         showSerialNo={true}
         serialNoHeader="#"

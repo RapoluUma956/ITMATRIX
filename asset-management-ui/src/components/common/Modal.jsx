@@ -71,21 +71,21 @@ export default function Modal({
       aria-modal="true"
       aria-labelledby={title ? "modal-title" : undefined}
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs transition-opacity duration-200 animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-2 sm:p-4 backdrop-blur-xs transition-opacity duration-200 animate-fadeIn"
     >
       <div
-        className={`w-full overflow-hidden rounded-2xl border border-[#DCE5E1] bg-white shadow-2xl transition-all duration-200 transform scale-100 ${
+        className={`w-full max-w-full overflow-hidden rounded-2xl border border-[#DCE5E1] bg-white shadow-2xl transition-all duration-200 transform scale-100 ${
           sizeClasses[size] || sizeClasses.md
         } ${className}`}
       >
         {/* Modal Header */}
         {(title || showCloseButton) && (
-          <div className="flex items-start justify-between border-b border-[#EBF0EE] px-6 py-4.5 bg-[#F8FAF9]">
+          <div className="flex items-start justify-between border-b border-[#EBF0EE] px-4 sm:px-6 py-3.5 sm:py-4.5 bg-[#F8FAF9]">
             <div className="space-y-0.5">
               {title && (
                 <h3
                   id="modal-title"
-                  className="text-lg font-bold text-[#03312E]"
+                  className="text-base sm:text-lg font-bold text-[#03312E]"
                 >
                   {title}
                 </h3>
@@ -120,13 +120,13 @@ export default function Modal({
         )}
 
         {/* Modal Content Body */}
-        <div className="max-h-[calc(85vh-120px)] overflow-y-auto px-6 py-5">
+        <div className="max-h-[calc(85vh-120px)] overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 min-w-0">
           {children}
         </div>
 
         {/* Optional Modal Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-[#EBF0EE] bg-[#F8FAF9] px-6 py-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 border-t border-[#EBF0EE] bg-[#F8FAF9] px-4 sm:px-6 py-3 sm:py-4">
             {footer}
           </div>
         )}

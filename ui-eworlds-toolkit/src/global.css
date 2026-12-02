@@ -1,0 +1,313 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --font-code: "JetBrains Mono", monospace;
+
+  /* eWorld Toolkit Standard Palette */
+  --color-evergreen: #1C252E;
+  --color-mint: #0065BD;
+  --color-mint-bg: #FAFAFA;
+  --color-mint-light: #EBF3FB;
+  --color-brand-blue: #0065BD;
+  --color-brand-blue-hover: #005494;
+  --color-brand-blue-light: #EBF3FB;
+  --color-amaranth: #C62828;
+  --color-amaranth-light: #FDE8E8;
+  --color-white-pure: #FFFFFF;
+
+  /* Spectrum Colors for Status, Charts & Metrics */
+  --color-red: #C62828;
+  --color-orange: #FF9800;
+  --color-yellow: #FBBF24;
+  --color-blue: #0065BD;
+  --color-green: #4CAF50;
+  --color-status-red: #C62828;
+  --color-status-orange: #FF9800;
+  --color-status-yellow: #FBBF24;
+  --color-status-blue: #0065BD;
+  --color-status-green: #4CAF50;
+
+  /* Semantic UI Tokens */
+  --color-app-bg: #FAFAFA;
+  --color-card: #FFFFFF;
+  --color-app-text: #1C252E;
+  --color-muted: #637381;
+  --color-app-border: #E5E7EB;
+  --color-app-border-evergreen: #1C252E;
+  --color-app-border-amaranth: #C62828;
+}
+
+:root {
+  --font-serif: "Playfair Display", serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", monospace;
+
+  /* Standard eWorld Toolkit Theme Palette */
+  --color-evergreen: #1C252E;
+  --color-mint: #0065BD;
+  --color-mint-bg: #FAFAFA;
+  --color-blue: #0065BD;
+  --color-blue-hover: #005494;
+  --color-amaranth: #C62828;
+  --color-white: #FFFFFF;
+
+  /* Spectrum Colors */
+  --color-red: #C62828;
+  --color-orange: #FF9800;
+  --color-yellow: #FBBF24;
+  --color-blue: #0065BD;
+  --color-green: #4CAF50;
+
+  /* Semantic Status Aliases */
+  --color-status-red: var(--color-red);
+  --color-status-orange: var(--color-orange);
+  --color-status-yellow: var(--color-yellow);
+  --color-status-blue: var(--color-blue);
+  --color-status-green: var(--color-green);
+
+  /* Supporting Harmonious Tints */
+  --color-mint-light: #EBF3FB;
+  --color-blue-light: #EBF3FB;
+  --color-amaranth-light: #FDE8E8;
+
+  /* Semantic System Tokens */
+  --color-primary: var(--color-blue);
+  --color-primary-hover: var(--color-blue-hover);
+  --color-accent: #0065BD;
+  --color-background: #FAFAFA;
+  --color-surface: #FFFFFF;
+  --color-text: #1C252E;
+  --color-text-muted: #637381;
+  --color-border: #E5E7EB;
+  --color-border-accent: #0065BD;
+  --color-border-dark: #1C252E;
+  --color-sidebar: #FFFFFF;
+
+  /* Status Colors */
+  --color-success: #4CAF50;
+  --color-warning: #FF9800;
+  --color-danger: #C62828;
+  --color-info: #0065BD;
+
+  /* Shadows */
+  --color-card-shadow: rgba(0, 0, 0, 0.05);
+}
+
+/* ==========================================================================
+   Spectrum Status Utilities
+   ========================================================================== */
+.bg-status-red { background-color: var(--color-red) !important; }
+.bg-status-orange { background-color: var(--color-orange) !important; }
+.bg-status-yellow { background-color: var(--color-yellow) !important; }
+.bg-status-blue { background-color: var(--color-blue) !important; }
+.bg-status-green { background-color: var(--color-green) !important; }
+
+.text-status-red { color: var(--color-red) !important; }
+.text-status-orange { color: var(--color-orange) !important; }
+.text-status-yellow { color: var(--color-yellow) !important; }
+.text-status-blue { color: var(--color-blue) !important; }
+.text-status-green { color: var(--color-green) !important; }
+
+.stroke-status-red { stroke: var(--color-red) !important; }
+.stroke-status-orange { stroke: var(--color-orange) !important; }
+.stroke-status-yellow { stroke: var(--color-yellow) !important; }
+.stroke-status-blue { stroke: var(--color-blue) !important; }
+.stroke-status-green { stroke: var(--color-green) !important; }
+
+html {
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
+
+body {
+  background-color: var(--color-background);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================================
+   Main Application Content Background
+   ========================================================================== */
+
+.app-content-background {
+  min-height: 100%;
+  background-color: var(--color-background);
+}
+
+/* ==========================================================================
+   Toolkit Sidebar & Navigation Overrides
+   ========================================================================== */
+
+/* Active / Selected Sidebar Item */
+.MuiDrawer-root .MuiListItemButton-root.Mui-selected,
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected,
+.MuiListItemButton-root.Mui-selected {
+  background-color: #0065BD !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(0, 101, 189, 0.25) !important;
+}
+
+.MuiDrawer-root .MuiListItemButton-root.Mui-selected .MuiTypography-root,
+.MuiDrawer-root .MuiListItemButton-root.Mui-selected .MuiListItemText-primary,
+.MuiDrawer-root .MuiListItemButton-root.Mui-selected .MuiListItemText-root span,
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected .MuiTypography-root,
+.MuiListItemButton-root.Mui-selected .MuiTypography-root {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+.MuiDrawer-root .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root,
+.MuiDrawer-root .MuiListItemButton-root.Mui-selected svg:not([fill="currentColor"]):not([data-filled="true"]),
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root,
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected svg:not([fill="currentColor"]):not([data-filled="true"]) {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+/* Filled icons in sidebar should NOT have stroke added when selected */
+.MuiDrawer-root .MuiListItemButton-root.Mui-selected svg[fill="currentColor"],
+.MuiDrawer-root .MuiListItemButton-root.Mui-selected svg[data-filled="true"],
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected svg[fill="currentColor"],
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected svg[data-filled="true"] {
+  color: #FFFFFF !important;
+  fill: #FFFFFF !important;
+  stroke: none !important;
+}
+
+/* Hover State for Sidebar Items */
+.MuiDrawer-root .MuiListItemButton-root:hover:not(.Mui-selected),
+.MuiDrawer-paper .MuiListItemButton-root:hover:not(.Mui-selected) {
+  background-color: #EBF3FB !important;
+  border-radius: 10px !important;
+}
+
+.MuiDrawer-root .MuiListItemButton-root,
+.MuiDrawer-paper .MuiListItemButton-root {
+  border-radius: 10px;
+  margin: 4px 10px;
+  transition: all 0.2s ease;
+}
+
+/* Enable Container Query on Drawer to handle Collapsed vs Expanded rail states */
+.MuiDrawer-paper {
+  container-type: inline-size;
+}
+
+/* Collapsed Sidebar Rail Navigation Styles (< 120px width) */
+@container (max-width: 120px) {
+  .MuiDrawer-paper .MuiListItem-root {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    overflow: visible !important;
+  }
+
+  .MuiDrawer-paper .MuiListItemButton-root {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    padding: 0 !important;
+    margin: 4px auto !important;
+    justify-content: center !important;
+    align-items: center !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .MuiDrawer-paper .MuiListItemButton-root.Mui-selected,
+  .MuiDrawer-paper .MuiListItemButton-root:hover {
+    border-radius: 12px !important;
+  }
+
+  .MuiDrawer-paper .MuiListItemButton-root .MuiListItemIcon-root {
+    min-width: unset !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .MuiDrawer-paper .MuiListItemButton-root .MuiListItemIcon-root svg {
+    width: 22px !important;
+    height: 22px !important;
+    margin: 0 !important;
+  }
+
+  .MuiDrawer-paper .MuiListItemButton-root .MuiListItemText-root {
+    display: none !important;
+  }
+}
+
+/* Sidebar Navigation Item Font Size */
+.MuiDrawer-root .MuiListItemButton-root .MuiTypography-root,
+.MuiDrawer-root .MuiListItemButton-root .MuiListItemText-primary,
+.MuiDrawer-paper .MuiListItemButton-root .MuiTypography-root,
+.MuiListItemButton-root .MuiTypography-root {
+  font-size: 14px !important; /* 👈 Change this to 13px, 14px, 15px, etc. */
+  font-weight: 500;
+}
+
+/* Sidebar Section Subheaders (if any) */
+.MuiDrawer-root .MuiListSubheader-root {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Responsive Container & Table Scrolling Utilities
+   ========================================================================== */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Ensure images, svgs, and media never overflow their parent container */
+img, svg, video, canvas, audio, iframe, embed, object {
+  max-width: 100%;
+}
+
+/* Smooth horizontal sliding for tables on small screens (phone & tablet) */
+.overflow-x-auto,
+.MuiTableContainer-root {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.overflow-x-auto::-webkit-scrollbar,
+.MuiTableContainer-root::-webkit-scrollbar {
+  height: 6px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track,
+.MuiTableContainer-root::-webkit-scrollbar-track {
+  background: #F8FAFC;
+  border-radius: 4px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb,
+.MuiTableContainer-root::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb:hover,
+.MuiTableContainer-root::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+

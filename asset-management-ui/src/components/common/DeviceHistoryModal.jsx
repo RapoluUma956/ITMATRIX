@@ -144,8 +144,8 @@ export default function DeviceHistoryModal({
 
         {/* Simplified History Table strictly showing the 6 required columns */}
         {!loading && !error && historyList.length > 0 && (
-          <div className="overflow-x-auto rounded-xl border border-[#DCE5E1]">
-            <table className="w-full text-left text-xs text-[#03312E]">
+          <div className="overflow-x-auto w-full max-w-full rounded-xl border border-[#DCE5E1]">
+            <table className="w-full text-left text-xs text-[#03312E] min-w-[550px]">
               <thead className="border-b border-[#DCE5E1] bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#64748B]">
                 <tr>
                   <th className="py-3.5 px-3 text-center w-14 text-xs font-bold uppercase tracking-wider text-[#64748B]">#</th>

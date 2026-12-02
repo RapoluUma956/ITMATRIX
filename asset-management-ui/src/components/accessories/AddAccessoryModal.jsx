@@ -180,7 +180,6 @@ export default function AddAccessoryModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      closeOnBackdrop={false}
       title="Add New Accessory"
       subtitle="Choose the accessory type to preview and complete its corresponding registration form"
       size="lg"

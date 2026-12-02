@@ -48,6 +48,7 @@ export default function DataTable({
   data = [],
   keyField = "id",
   pageSize = 10,
+  minWidth = 650,
   currentPage: controlledPage,
   totalPages: controlledTotalPages,
   totalItems: controlledTotalItems,
@@ -174,10 +175,10 @@ export default function DataTable({
 
   return (
     <div
-      className={`overflow-hidden rounded-2xl border border-[#DCE5E1] bg-white shadow-sm ${className}`}
+      className={`w-full max-w-full overflow-hidden rounded-2xl border border-[#DCE5E1] bg-white shadow-sm min-w-0 ${className}`}
     >
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left">
+      <div className="w-full max-w-full overflow-x-auto" style={{ WebkitOverflowScrolling: "touch" }}>
+        <table className="w-full border-collapse text-left" style={{ minWidth: minWidth || 650 }}>
           {/* Table Header */}
           <thead>
             <tr className="border-b border-[#DCE5E1] bg-[#F8FAF9] text-xs font-bold uppercase tracking-wider text-[#64748B]">
@@ -201,7 +202,7 @@ export default function DataTable({
                     key={col.key || idx}
                     scope="col"
                     onClick={() => isSortable && handleHeaderClick(col)}
-                    className={`py-3.5 px-4 ${getAlignClass(col.align)} ${
+                    className={`py-3.5 px-4 whitespace-nowrap ${getAlignClass(col.align)} ${
                       col.width || ""
                     } ${col.headerClassName || ""} ${
                       isSortable ? "cursor-pointer select-none hover:text-[#03312E] transition-colors" : ""
