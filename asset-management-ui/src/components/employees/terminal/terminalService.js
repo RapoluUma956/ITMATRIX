@@ -1,13 +1,13 @@
-import { getAccessToken, getWsBaseUrl } from "../../../services/api";
+import { getAccessToken, getFreshAccessToken, getWsBaseUrl } from "../../../services/api";
 
 export { getWsBaseUrl };
 
-export function buildTerminalWsUrl({ deviceId, serialNumber, shell = "powershell" }) {
+export function buildTerminalWsUrl({ deviceId, serialNumber, shell = "powershell", token }) {
   const wsBase = getWsBaseUrl();
-  const token = getAccessToken();
+  const effectiveToken = token || getAccessToken();
 
   const params = new URLSearchParams();
-  if (token) params.append("token", token);
+  if (effectiveToken) params.append("token", effectiveToken);
   if (deviceId) params.append("deviceId", String(deviceId));
   if (serialNumber) params.append("serialNumber", String(serialNumber));
   params.append("shell", shell);
@@ -27,18 +27,60 @@ export function createTerminalConnection({
   let isClosed = false;
   let currentSessionId = null;
 
-  function connect() {
+  function closeSocketSafely(socket, notifyDisconnect = true) {
+    if (!socket) return;
+    socket.onopen = null;
+    socket.onmessage = null;
+    socket.onerror = null;
+    socket.onclose = null;
+
+    if (notifyDisconnect && socket.readyState === WebSocket.OPEN) {
+      try {
+        socket.send(
+          JSON.stringify({
+            messageType: "TERMINAL_DISCONNECT",
+            sessionId: currentSessionId,
+            deviceId: deviceId,
+            timestamp: Date.now(),
+          })
+        );
+      } catch {}
+    }
+
+    try {
+      if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+        socket.close(1000, "Admin closed session");
+      }
+    } catch {}
+  }
+
+  let connectGen = 0;
+
+  async function connect() {
+    const gen = ++connectGen;
+    if (ws) {
+      closeSocketSafely(ws, true);
+      ws = null;
+    }
+
+    currentSessionId = null;
     onStatusChange("connecting", "Connecting to employee monitoring agent...");
 
     try {
-      const url = buildTerminalWsUrl({ deviceId, serialNumber, shell });
-      ws = new WebSocket(url);
+      const token = await getFreshAccessToken();
+      if (isClosed || gen !== connectGen) return;
+      const url = buildTerminalWsUrl({ deviceId, serialNumber, shell, token });
+      console.log("[TerminalService] Connecting to terminal relay at:", url);
+      const socket = new WebSocket(url);
+      ws = socket;
 
-      ws.onopen = () => {
-        onStatusChange("connected", "Connected to terminal relay");
+      socket.onopen = () => {
+        if (ws !== socket || isClosed) return;
+        onStatusChange("initializing", "Connected to relay. Initializing shell process on employee laptop...");
       };
 
-      ws.onmessage = (event) => {
+      socket.onmessage = (event) => {
+        if (ws !== socket || isClosed) return;
         try {
           const msg = JSON.parse(event.data);
           if (msg.sessionId) {
@@ -54,7 +96,8 @@ export function createTerminalConnection({
               break;
 
             case "TERMINAL_ACCEPTED":
-              onStatusChange("active", "Active Shell Session");
+            case "TERMINAL_OPENED":
+              onStatusChange("active", "Connected & Ready for Input");
               if (onOutput) {
                 const banner = msg.payload || "Session established.\r\n";
                 onOutput(`\x1b[32m[OK] Remote session authorized.\x1b[0m\r\n\r\n${banner}`);
@@ -93,18 +136,23 @@ export function createTerminalConnection({
         }
       };
 
-      ws.onerror = () => {
+      socket.onerror = () => {
+        if (ws !== socket || isClosed) return;
         onStatusChange("error", "WebSocket communication error with relay");
         if (onError) onError("WebSocket connection error");
       };
 
-      ws.onclose = (event) => {
-        if (!isClosed) {
-          const reason = event.reason || (event.code === 4004 ? "Agent offline or not connected" : "Connection closed");
+      socket.onclose = (event) => {
+        if (ws !== socket || isClosed) return;
+        const reason = event.reason || (event.code === 4004 ? "Agent offline or not connected" : "Connection closed");
+        if (event.code === 4004) {
+          onStatusChange("error", "The employee laptop is offline or the monitoring agent is not running.");
+          if (onError) onError("Monitoring agent offline or not connected to relay");
+        } else {
           onStatusChange("disconnected", `Disconnected (Code: ${event.code})`);
-          if (onOutput) {
-            onOutput(`\r\n\x1b[33m[Disconnected] Session closed (${reason})\x1b[0m\r\n`);
-          }
+        }
+        if (onOutput) {
+          onOutput(`\r\n\x1b[33m[Disconnected] Session closed (${reason})\x1b[0m\r\n`);
         }
       };
     } catch (err) {
@@ -143,25 +191,12 @@ export function createTerminalConnection({
   }
 
   function disconnect() {
+    connectGen++;
     isClosed = true;
-    if (ws) {
-      if (ws.readyState === WebSocket.OPEN) {
-        try {
-          ws.send(
-            JSON.stringify({
-              messageType: "TERMINAL_DISCONNECT",
-              sessionId: currentSessionId,
-              deviceId: deviceId,
-              timestamp: Date.now(),
-            })
-          );
-        } catch {}
-      }
-      try {
-        ws.close(1000, "Admin closed session");
-      } catch {}
-      ws = null;
-    }
+    const oldSocket = ws;
+    ws = null;
+    closeSocketSafely(oldSocket, true);
+    currentSessionId = null;
   }
 
   connect();

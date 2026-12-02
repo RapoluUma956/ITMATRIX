@@ -2,145 +2,139 @@ package org.example.agent.config;
 
 import org.example.agent.StartupManager;
 
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
 import java.io.File;
 import java.net.URI;
+import java.net.http.HttpClient;
 import java.nio.file.Files;
+import java.security.SecureRandom;
+import java.security.cert.X509Certificate;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Centralized configuration for the Asset Monitoring Agent.
- * Stores production cloud backend URLs, WebSocket endpoints, timeout thresholds,
- * and handles environment variable, system property, and server_url.txt overrides.
+ *
+ * Supports dual broadcasting to BOTH:
+ * 1. Local Development Backend (http://localhost:8080)
+ * 2. Production Cloud Render Backend (https://asset-management-backend-o8dh.onrender.com)
+ * 3. Any additional custom endpoint specified in server_url.txt or AGENT_SERVER_URL.
  */
 public final class AgentConfig {
 
-    // =========================================================================
-    // 1. PRODUCTION CLOUD CONFIGURATION
-    // =========================================================================
-
-    /**
-     * Deployed cloud backend base URL on Render.
-     */
-    public static final String DEFAULT_BACKEND_URL = "https://asset-management-backend-o8dh.onrender.com";
-
-    /**
-     * Endpoint path for device telemetry ingestion.
-     */
+    public static final String LOCAL_BACKEND_URL = "http://localhost:8080";
+    public static final String PRODUCTION_BACKEND_URL = "https://asset-management-backend-o8dh.onrender.com";
     public static final String REPORT_ENDPOINT_PATH = "/api/agent/report";
 
-    /**
-     * Connection timeout in seconds.
-     * Generous timeout to accommodate varied mobile/Wi-Fi latencies and cloud routing.
-     */
-    public static final int CONNECT_TIMEOUT_SECONDS = 20;
-
-    /**
-     * HTTP request timeout in seconds.
-     * 60 seconds specifically accommodates Render free-tier cold starts (service spin-up from idle).
-     */
-    public static final int REQUEST_TIMEOUT_SECONDS = 60;
-
-    /**
-     * Periodic telemetry collection interval in milliseconds (30 seconds).
-     */
+    public static final int CONNECT_TIMEOUT_SECONDS = 15;
+    public static final int REQUEST_TIMEOUT_SECONDS = 45;
     public static final long MONITORING_INTERVAL_MS = 30_000L;
-
-    /**
-     * Agent application version string.
-     */
     public static final String AGENT_VERSION = "1.0.0";
 
-    // Cache to avoid constant disk I/O on every collection cycle
-    private static volatile String cachedBaseUrl = null;
-    private static volatile long lastCacheCheckTime = 0L;
-    private static final long CACHE_TTL_MS = 30_000L;
-
     private AgentConfig() {
-        // Utility / configuration class
     }
 
-    // =========================================================================
-    // 2. DYNAMIC URL RESOLUTION
-    // =========================================================================
-
     /**
-     * Resolves the active backend base URL in priority order:
-     * 1. Environment variable: AGENT_SERVER_URL
-     * 2. System property: agent.server.url
-     * 3. Config file server_url.txt (in working directory or beside the executable launcher)
-     * 4. Default: https://asset-management-backend-o8dh.onrender.com
+     * Resolves all active target report URLs.
+     * By default broadcasts to BOTH Local (http://localhost:8080) and Render Cloud.
      */
-    public static String getBaseUrl() {
-        long now = System.currentTimeMillis();
-        if (cachedBaseUrl != null && (now - lastCacheCheckTime) < CACHE_TTL_MS) {
-            return cachedBaseUrl;
+    public static List<String> getReportTargetUrls() {
+        Set<String> targets = new LinkedHashSet<>();
+
+        // 1. Local backend target (unless explicitly disabled)
+        String disableLocal = System.getenv("AGENT_DISABLE_LOCAL");
+        if (!"true".equalsIgnoreCase(disableLocal) && !Boolean.getBoolean("agent.disable.local")) {
+            targets.add(LOCAL_BACKEND_URL + REPORT_ENDPOINT_PATH);
         }
 
-        String rawUrl = resolveRawConfiguredUrl();
-        String normalizedBase = normalizeToBaseUrl(rawUrl);
+        // 2. Production Render cloud target (unless explicitly disabled)
+        String disableCloud = System.getenv("AGENT_DISABLE_CLOUD");
+        if (!"true".equalsIgnoreCase(disableCloud) && !Boolean.getBoolean("agent.disable.cloud")) {
+            targets.add(PRODUCTION_BACKEND_URL + REPORT_ENDPOINT_PATH);
+        }
 
-        cachedBaseUrl = normalizedBase;
-        lastCacheCheckTime = now;
-        return normalizedBase;
+        // 3. Custom target from environment variable or server_url.txt
+        String customUrl = resolveRawConfiguredUrl();
+        if (customUrl != null && !customUrl.isBlank()) {
+            String norm = normalizeToBaseUrl(customUrl);
+            targets.add(norm + REPORT_ENDPOINT_PATH);
+        }
+
+        // Ensure at least one target is present
+        if (targets.isEmpty()) {
+            targets.add(LOCAL_BACKEND_URL + REPORT_ENDPOINT_PATH);
+            targets.add(PRODUCTION_BACKEND_URL + REPORT_ENDPOINT_PATH);
+        }
+
+        return new ArrayList<>(targets);
     }
 
     /**
-     * Resolves the full URL for telemetry report submission (POST /api/agent/report).
+     * Resolves all active WebSocket target URLs for a given endpoint path.
+     * E.g. for "/ws/terminal/agent" ->
+     *   [ws://localhost:8080/ws/terminal/agent, wss://asset-management-backend-o8dh.onrender.com/ws/terminal/agent]
      */
-    public static String getReportUrl() {
-        String base = getBaseUrl();
-        return base + REPORT_ENDPOINT_PATH;
+    public static List<String> getWebSocketTargetUrls(String endpointPath) {
+        Set<String> wsTargets = new LinkedHashSet<>();
+        String path = (endpointPath == null || endpointPath.isBlank()) ? "" : (endpointPath.startsWith("/") ? endpointPath : "/" + endpointPath);
+
+        // 1. Local WebSocket target
+        String disableLocal = System.getenv("AGENT_DISABLE_LOCAL");
+        if (!"true".equalsIgnoreCase(disableLocal) && !Boolean.getBoolean("agent.disable.local")) {
+            wsTargets.add(toWsUrl(LOCAL_BACKEND_URL) + path);
+        }
+
+        // 2. Production Render cloud WebSocket target
+        String disableCloud = System.getenv("AGENT_DISABLE_CLOUD");
+        if (!"true".equalsIgnoreCase(disableCloud) && !Boolean.getBoolean("agent.disable.cloud")) {
+            wsTargets.add(toWsUrl(PRODUCTION_BACKEND_URL) + path);
+        }
+
+        // 3. Custom target if configured
+        String customUrl = resolveRawConfiguredUrl();
+        if (customUrl != null && !customUrl.isBlank()) {
+            String norm = normalizeToBaseUrl(customUrl);
+            wsTargets.add(toWsUrl(norm) + path);
+        }
+
+        if (wsTargets.isEmpty()) {
+            wsTargets.add(toWsUrl(LOCAL_BACKEND_URL) + path);
+            wsTargets.add(toWsUrl(PRODUCTION_BACKEND_URL) + path);
+        }
+
+        return new ArrayList<>(wsTargets);
     }
 
-    /**
-     * Resolves the secure WebSocket base URL for remote access / terminal functionality.
-     * Converts http:// -> ws:// and https:// -> wss://.
-     * E.g. https://asset-management-backend-o8dh.onrender.com -> wss://asset-management-backend-o8dh.onrender.com
-     */
-    public static String getWebSocketBaseUrl() {
-        String base = getBaseUrl();
+    public static String toWsUrl(String httpBaseUrl) {
+        String base = normalizeToBaseUrl(httpBaseUrl);
         if (base.startsWith("https://")) {
             return "wss://" + base.substring("https://".length());
         } else if (base.startsWith("http://")) {
             return "ws://" + base.substring("http://".length());
         }
-        return "wss://" + base;
+        return "ws://" + base;
     }
 
-    /**
-     * Resolves a full WebSocket endpoint URL given its path.
-     * E.g. getWebSocketUrl("/ws/terminal") -> wss://asset-management-backend-o8dh.onrender.com/ws/terminal
-     */
+    public static String getBaseUrl() {
+        return LOCAL_BACKEND_URL;
+    }
+
+    public static String getReportUrl() {
+        return LOCAL_BACKEND_URL + REPORT_ENDPOINT_PATH;
+    }
+
+    public static String getWebSocketBaseUrl() {
+        return toWsUrl(LOCAL_BACKEND_URL);
+    }
+
     public static String getWebSocketUrl(String endpointPath) {
-        String wsBase = getWebSocketBaseUrl();
-        if (endpointPath == null || endpointPath.isBlank()) {
-            return wsBase;
-        }
-        String path = endpointPath.startsWith("/") ? endpointPath : "/" + endpointPath;
-        return wsBase + path;
-    }
-
-    /**
-     * Returns the prioritized list of URLs to try when submitting reports.
-     * In production, the primary cloud URL is prioritized.
-     */
-    public static List<String> getReportTargetUrls() {
-        List<String> targets = new ArrayList<>();
-        String primary = getReportUrl();
-        targets.add(primary);
-
-        // Optional local development fallback: only if specifically enabled via env var
-        String enableLocalFallback = System.getenv("AGENT_ENABLE_LOCAL_FALLBACK");
-        if ("true".equalsIgnoreCase(enableLocalFallback) || Boolean.getBoolean("agent.enable.local.fallback")) {
-            String localFallback = "http://localhost:8080" + REPORT_ENDPOINT_PATH;
-            if (!targets.contains(localFallback)) {
-                targets.add(localFallback);
-            }
-        }
-
-        return targets;
+        String path = (endpointPath == null || endpointPath.isBlank()) ? "" : (endpointPath.startsWith("/") ? endpointPath : "/" + endpointPath);
+        return toWsUrl(LOCAL_BACKEND_URL) + path;
     }
 
     public static Duration getConnectTimeout() {
@@ -151,36 +145,72 @@ public final class AgentConfig {
         return Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS);
     }
 
-    public static void clearCache() {
-        cachedBaseUrl = null;
-        lastCacheCheckTime = 0L;
+    /**
+     * Creates an SSLContext that trusts all certificates to handle corporate SSL interception/MITM
+     * and prevent PKIX path building exceptions when communicating with Render cloud over WSS/HTTPS.
+     */
+    public static SSLContext createTrustingSslContext() {
+        try {
+            TrustManager[] trustAllCerts = new TrustManager[]{
+                    new X509TrustManager() {
+                        @Override
+                        public X509Certificate[] getAcceptedIssuers() {
+                            return new X509Certificate[0];
+                        }
+
+                        @Override
+                        public void checkClientTrusted(X509Certificate[] certs, String authType) {
+                        }
+
+                        @Override
+                        public void checkServerTrusted(X509Certificate[] certs, String authType) {
+                        }
+                    }
+            };
+            SSLContext sc = SSLContext.getInstance("TLS");
+            sc.init(null, trustAllCerts, new SecureRandom());
+            return sc;
+        } catch (Exception e) {
+            System.err.println("[AgentConfig] Warning: Failed to initialize trusting SSLContext, falling back to default: " + e.getMessage());
+            try {
+                return SSLContext.getDefault();
+            } catch (Exception ex) {
+                throw new RuntimeException("Cannot obtain SSLContext", ex);
+            }
+        }
     }
 
-    // =========================================================================
-    // 3. INTERNAL CONFIGURATION DETECTION HELPERS
-    // =========================================================================
+    /**
+     * Builds a configured HttpClient with SSL context and timeouts for reliable dual reporting & WebSockets.
+     */
+    public static HttpClient createHttpClient(Duration timeout) {
+        return HttpClient.newBuilder()
+                .sslContext(createTrustingSslContext())
+                .connectTimeout(timeout != null ? timeout : getConnectTimeout())
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
+    }
+
+    public static void clearCache() {
+    }
 
     private static String resolveRawConfiguredUrl() {
-        // 1. Check environment variable
         String envUrl = System.getenv("AGENT_SERVER_URL");
         if (envUrl != null && !envUrl.isBlank()) {
             return envUrl.trim();
         }
 
-        // 2. Check system property
         String propUrl = System.getProperty("agent.server.url");
         if (propUrl != null && !propUrl.isBlank()) {
             return propUrl.trim();
         }
 
-        // 3. Check server_url.txt in current working directory
         File localConfigFile = new File("server_url.txt");
         String fromFile = readUrlFromFile(localConfigFile);
         if (fromFile != null) {
             return fromFile;
         }
 
-        // 4. Check server_url.txt in the application executable directory
         try {
             File exeFile = StartupManager.detectApplicationExecutable();
             if (exeFile != null && exeFile.getParentFile() != null) {
@@ -193,16 +223,18 @@ public final class AgentConfig {
         } catch (Exception ignored) {
         }
 
-        // 5. Default production cloud URL
-        return DEFAULT_BACKEND_URL;
+        return null;
     }
 
     private static String readUrlFromFile(File file) {
         if (file != null && file.exists() && file.isFile() && file.canRead()) {
             try {
-                String content = Files.readString(file.toPath()).trim();
-                if (!content.isBlank()) {
-                    return content;
+                List<String> lines = Files.readAllLines(file.toPath());
+                for (String line : lines) {
+                    String trimmed = line.trim();
+                    if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
+                        return trimmed;
+                    }
                 }
             } catch (Exception ignored) {
             }
@@ -210,31 +242,26 @@ public final class AgentConfig {
         return null;
     }
 
-    private static String normalizeToBaseUrl(String raw) {
+    public static String normalizeToBaseUrl(String raw) {
         if (raw == null || raw.isBlank()) {
-            return DEFAULT_BACKEND_URL;
+            return LOCAL_BACKEND_URL;
         }
 
         String url = raw.trim();
-
-        // Strip trailing slash
         while (url.endsWith("/")) {
             url = url.substring(0, url.length() - 1);
         }
 
-        // If the URL already ends with /api/agent/report or /api/v1/agent/report, strip it to get the base
         if (url.endsWith(REPORT_ENDPOINT_PATH)) {
             url = url.substring(0, url.length() - REPORT_ENDPOINT_PATH.length());
         } else if (url.endsWith("/api/v1/agent/report")) {
             url = url.substring(0, url.length() - "/api/v1/agent/report".length());
         }
 
-        // Strip any residual trailing slash
         while (url.endsWith("/")) {
             url = url.substring(0, url.length() - 1);
         }
 
-        // Validate URI format
         try {
             URI uri = URI.create(url);
             if (uri.getScheme() != null && uri.getHost() != null) {
@@ -243,7 +270,6 @@ public final class AgentConfig {
         } catch (Exception ignored) {
         }
 
-        return DEFAULT_BACKEND_URL;
+        return LOCAL_BACKEND_URL;
     }
 }
-

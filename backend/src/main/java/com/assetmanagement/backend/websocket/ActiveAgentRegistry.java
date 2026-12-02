@@ -93,6 +93,8 @@ public class ActiveAgentRegistry {
             }
         }
 
+        // No "route to the only connected agent" fallback: a request for one laptop must never be
+        // delivered to (and executed on) a different employee's laptop.
         return null;
     }
 

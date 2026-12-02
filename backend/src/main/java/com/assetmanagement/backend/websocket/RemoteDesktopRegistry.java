@@ -47,6 +47,7 @@ public class RemoteDesktopRegistry {
         public final String adminEmail;
         public final String adminName;
         public volatile boolean approved = false;
+        public volatile boolean streamingStarted = false;
         public final long requestedAt;
 
         public DesktopSessionPair(String sessionId, WebSocketSession adminSession, WebSocketSession agentSession,
@@ -106,6 +107,7 @@ public class RemoteDesktopRegistry {
             WebSocketSession s = agentsByDeviceId.get(deviceId);
             if (s != null && s.isOpen()) return s;
         }
+        // No "route to the only connected agent" fallback (would target the wrong employee's laptop).
         return null;
     }
 
@@ -143,12 +145,21 @@ public class RemoteDesktopRegistry {
         return sid != null ? sessionsById.get(sid) : null;
     }
 
+    /** Pending or active session that uses this agent connection (at most one is allowed). */
+    public DesktopSessionPair findSessionForAgent(WebSocketSession agentWs) {
+        if (agentWs == null) return null;
+        for (DesktopSessionPair p : sessionsById.values()) {
+            if (p.agentSession != null && p.agentSession.getId().equals(agentWs.getId())) return p;
+        }
+        return null;
+    }
+
     public DesktopSessionPair removeSession(String sessionId) {
         if (sessionId == null) return null;
         DesktopSessionPair pair = sessionsById.remove(sessionId);
         if (pair != null) {
-            if (pair.adminSession != null) sessionIdByAdminWs.remove(pair.adminSession.getId());
-            if (pair.agentSession != null) sessionIdByAgentWs.remove(pair.agentSession.getId());
+            if (pair.adminSession != null) sessionIdByAdminWs.remove(pair.adminSession.getId(), sessionId);
+            if (pair.agentSession != null) sessionIdByAgentWs.remove(pair.agentSession.getId(), sessionId);
             log.info("[RemoteDesktopRegistry] Removed desktop session '{}'", sessionId);
         }
         return pair;

@@ -1,3 +1,4 @@
+
 package org.example.agent;
 import org.example.agent.collector.DeviceCollector;
 import org.example.agent.config.AgentConfig;
@@ -22,6 +23,19 @@ public class AgentApplication {
     private static final long MONITORING_INTERVAL = 30_000;
 
     public static void main(String[] args) {
+
+        // 0. If started on a non-Default secondary desktop inside the user's Windows session
+        //    (e.g. automated runner / hidden WindowStation desktop), re-launch onto WinSta0\Default
+        //    so consent dialogs, screen capture, and GUI windows appear on the employee's real desktop.
+        try {
+            if (org.example.agent.util.WindowsSession.isInteractiveSession()
+                    && !org.example.agent.util.WindowsSession.isOnDefaultDesktop()) {
+                if (org.example.agent.util.WindowsSession.relaunchSelfOnDefaultDesktop()) {
+                    return;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
 
         // 1. Single-instance enforcement: prevent duplicate running processes
         if (!StartupManager.acquireInstanceLock()) {
@@ -59,8 +73,8 @@ public class AgentApplication {
         System.out.println();
         System.out.println("Continuous monitoring started.");
         System.out.println("Collection interval : " + (AgentConfig.MONITORING_INTERVAL_MS / 1000) + " seconds");
-        System.out.println("Target Backend URL  : " + AgentConfig.getReportUrl());
-        System.out.println("WebSocket Base URL  : " + AgentConfig.getWebSocketBaseUrl());
+        System.out.println("Report Target URLs  : " + AgentConfig.getReportTargetUrls());
+        System.out.println("WebSocket Relays    : " + AgentConfig.getWebSocketTargetUrls("/ws"));
         System.out.println("HTTP Timeout        : " + AgentConfig.REQUEST_TIMEOUT_SECONDS + " seconds");
 
         // 4. Start Outbound Remote Terminal Client in background daemon thread

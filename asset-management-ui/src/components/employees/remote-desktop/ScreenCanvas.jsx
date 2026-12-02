@@ -26,6 +26,14 @@ export default function ScreenCanvas({
     }
 
     ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+    // Release the decoded bitmap's memory once drawn (at 14 FPS they otherwise pile up until GC)
+    return () => {
+      try {
+        frame.close();
+      } catch {
+        /* already closed */
+      }
+    };
   }, [frame]);
 
   // Helper to convert mouse event to normalized coordinates (0.0 to 1.0)
@@ -85,51 +93,11 @@ export default function ScreenCanvas({
     [getNormalizedCoordinates, onInput]
   );
 
-  const handleClick = useCallback(
-    (e) => {
-      const { x, y } = getNormalizedCoordinates(e);
-      if (onInput) {
-        onInput({
-          inputType: "CLICK",
-          x,
-          y,
-          button: e.button,
-        });
-      }
-    },
-    [getNormalizedCoordinates, onInput]
-  );
-
-  const handleDoubleClick = useCallback(
-    (e) => {
-      const { x, y } = getNormalizedCoordinates(e);
-      if (onInput) {
-        onInput({
-          inputType: "DOUBLE_CLICK",
-          x,
-          y,
-          button: e.button,
-        });
-      }
-    },
-    [getNormalizedCoordinates, onInput]
-  );
-
-  const handleContextMenu = useCallback(
-    (e) => {
-      e.preventDefault();
-      const { x, y } = getNormalizedCoordinates(e);
-      if (onInput) {
-        onInput({
-          inputType: "CLICK",
-          x,
-          y,
-          button: 2, // Right click
-        });
-      }
-    },
-    [getNormalizedCoordinates, onInput]
-  );
+  // Clicks / double clicks / right clicks are produced on the employee machine from MOUSE_DOWN + MOUSE_UP.
+  // (Also sending CLICK / DOUBLE_CLICK made every admin click land two or three times.)
+  const handleContextMenu = useCallback((e) => {
+    e.preventDefault(); // only suppress the browser menu; the right button is forwarded by mousedown/up
+  }, []);
 
   const handleWheel = useCallback(
     (e) => {
@@ -199,8 +167,6 @@ export default function ScreenCanvas({
         onMouseMove={handleMouseMove}
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
-        onClick={handleClick}
-        onDoubleClick={handleDoubleClick}
         onContextMenu={handleContextMenu}
         onWheel={handleWheel}
         className="max-w-full max-h-full object-contain cursor-crosshair shadow-2xl transition-all"

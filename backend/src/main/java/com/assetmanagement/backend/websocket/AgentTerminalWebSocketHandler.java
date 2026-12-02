@@ -70,6 +70,7 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
                     break;
 
                 case "TERMINAL_ACCEPTED":
+                case "TERMINAL_OPENED":
                 case "TERMINAL_OUTPUT":
                 case "TERMINAL_ERROR":
                     forwardToAdmin(session, msg);
@@ -97,7 +98,7 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
 
         // If deviceId wasn't passed by agent, look up in database by serial number
         if ((deviceId == null || deviceId <= 0) && serial != null && !serial.isBlank()) {
-            Optional<Device> devOpt = deviceRepository.findBySerialNumber(serial);
+            Optional<Device> devOpt = deviceRepository.findBySerialNumberIgnoreCase(serial);
             if (devOpt.isPresent()) {
                 deviceId = devOpt.get().getDeviceId();
             }
@@ -116,15 +117,22 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
     }
 
     private void forwardToAdmin(WebSocketSession session, TerminalMessage msg) {
-        TerminalSessionRegistry.SessionPair pair = terminalSessionRegistry.getSession(msg.getSessionId());
+        String sid = msg.getSessionId();
+        TerminalSessionRegistry.SessionPair pair = (sid != null && !sid.isBlank())
+                ? terminalSessionRegistry.getSession(sid)
+                : terminalSessionRegistry.getByAgentWs(session);
+
         if (pair == null) {
-            pair = terminalSessionRegistry.getByAgentWs(session);
+            log.debug("[AgentTerminalWS] Ignoring {} for inactive/closed session '{}'", msg.getMessageType(), sid);
+            return;
         }
 
-        if (pair != null && pair.adminSession != null && pair.adminSession.isOpen()) {
+        if (pair.adminSession != null && pair.adminSession.isOpen()) {
             try {
-                if ("TERMINAL_ACCEPTED".equals(msg.getMessageType())) {
+                if ("TERMINAL_ACCEPTED".equals(msg.getMessageType()) || "TERMINAL_OPENED".equals(msg.getMessageType())) {
                     updateSessionStatus(pair.sessionId, "ACTIVE", null);
+                    // Standardize message type for admin frontend
+                    msg.setMessageType("TERMINAL_ACCEPTED");
                 }
                 sendJson(pair.adminSession, msg);
             } catch (Exception e) {
@@ -134,8 +142,15 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
     }
 
     private void handleTerminalClosed(WebSocketSession session, TerminalMessage msg) {
-        TerminalSessionRegistry.SessionPair pair = terminalSessionRegistry.remove(msg.getSessionId());
-        if (pair == null) {
+        String sid = msg.getSessionId();
+        TerminalSessionRegistry.SessionPair pair;
+        if (sid != null && !sid.isBlank()) {
+            pair = terminalSessionRegistry.remove(sid);
+            if (pair == null) {
+                log.debug("[AgentTerminalWS] Ignoring stale TERMINAL_CLOSED for already-closed session '{}'", sid);
+                return;
+            }
+        } else {
             pair = terminalSessionRegistry.getByAgentWs(session);
             if (pair != null) {
                 terminalSessionRegistry.remove(pair.sessionId);

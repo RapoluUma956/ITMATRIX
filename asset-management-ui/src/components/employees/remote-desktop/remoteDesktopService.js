@@ -1,13 +1,13 @@
-import { getAccessToken, getWsBaseUrl } from "../../../services/api";
+import { getAccessToken, getFreshAccessToken, getWsBaseUrl } from "../../../services/api";
 
 export { getWsBaseUrl };
 
-export function buildRemoteDesktopWsUrl({ deviceId, serialNumber }) {
+export function buildRemoteDesktopWsUrl({ deviceId, serialNumber, token }) {
   const wsBase = getWsBaseUrl();
-  const token = getAccessToken();
+  const effectiveToken = token || getAccessToken();
 
   const params = new URLSearchParams();
-  if (token) params.append("token", token);
+  if (effectiveToken) params.append("token", effectiveToken);
   if (deviceId) params.append("deviceId", String(deviceId));
   if (serialNumber) params.append("serialNumber", String(serialNumber));
 
@@ -23,19 +23,32 @@ export function createRemoteDesktopConnection({
   onResolution,
   onClipboard,
   onFileProgress,
+  onWarning,
 }) {
   let ws = null;
   let isClosed = false;
   let currentSessionId = null;
   let pingInterval = null;
+  let finished = false; // a terminal state (denied, expired, ended...) was reached; later socket events must not overwrite it
+  let connectGen = 0;
 
-  function connect() {
+  function finish(status, message) {
+    finished = true;
+    onStatusChange(status, message);
+  }
+
+  async function connect() {
+    const gen = ++connectGen;
     onStatusChange("connecting", "Connecting to employee monitoring agent...");
 
     try {
-      const url = buildRemoteDesktopWsUrl({ deviceId, serialNumber });
+      const token = await getFreshAccessToken();
+      if (isClosed || gen !== connectGen) return;
+      const url = buildRemoteDesktopWsUrl({ deviceId, serialNumber, token });
+      console.log("[RemoteDesktopService] Connecting to desktop relay at:", url);
       ws = new WebSocket(url);
-      ws.binaryType = "blob"; // Receive JPEG screen frames directly as binary Blob
+      ws.binaryType = "blob"; // JPEG screen frames arrive as binary Blobs
+      const thisWs = ws;
 
       ws.onopen = () => {
         onStatusChange("connected", "Connected to remote desktop relay");
@@ -49,6 +62,7 @@ export function createRemoteDesktopConnection({
 
       ws.onmessage = async (event) => {
         // 1. Binary Frame handling (High Performance Screen Stream)
+        if (thisWs !== ws) return;
         if (event.data instanceof Blob) {
           try {
             const bitmap = await createImageBitmap(event.data);
@@ -69,11 +83,18 @@ export function createRemoteDesktopConnection({
           }
 
           switch (msg.messageType) {
+            case "CONSENT_DISPLAYED":
+              onStatusChange(
+                "awaiting_consent",
+                msg.payload || "Consent prompt is displayed on employee desktop. Waiting for approval..."
+              );
+              break;
+
             case "REQUEST_PENDING":
             case "PENDING_APPROVAL":
               onStatusChange(
-                "pending_approval",
-                msg.payload || "Waiting for employee approval on target device..."
+                "request_pending",
+                msg.payload || "Remote access request sent. Awaiting employee consent..."
               );
               break;
 
@@ -84,8 +105,22 @@ export function createRemoteDesktopConnection({
               }
               break;
 
+            case "DENIED":
             case "REJECTED":
-              onStatusChange("rejected", msg.payload || "Employee rejected remote access request.");
+              finish("denied", msg.payload || "Employee denied remote access request.");
+              break;
+
+            case "EXPIRED":
+              finish("expired", msg.payload || "Consent request expired after 60s without employee response.");
+              break;
+
+            case "CANCELLED":
+              finish("cancelled", msg.payload || "Remote access session was cancelled.");
+              break;
+
+            case "FAILED":
+              if (onError) onError(msg.payload || "Remote access session failed.");
+              finish("error", msg.payload || "Remote access session failed.");
               break;
 
             case "RESOLUTION":
@@ -107,12 +142,16 @@ export function createRemoteDesktopConnection({
               break;
 
             case "DISCONNECTED":
-              onStatusChange("disconnected", msg.payload || "Remote session ended.");
+              finish("disconnected", msg.payload || "Remote session ended.");
               break;
 
             case "ERROR":
               if (onError) onError(msg.payload || "Remote desktop relay error");
-              onStatusChange("error", msg.payload || "Connection error");
+              finish("error", msg.payload || "Connection error");
+              break;
+
+            case "STREAM_WARNING":
+              if (onWarning) onWarning(msg.payload || "Screen capture problem on the employee computer");
               break;
 
             case "PONG":
@@ -127,17 +166,17 @@ export function createRemoteDesktopConnection({
       };
 
       ws.onerror = () => {
-        if (!isClosed) {
-          onError("WebSocket connection failed. Please verify that the employee laptop is online.");
-          onStatusChange("error", "Connection error");
+        if (!isClosed && !finished && thisWs === ws) {
+          onError("Could not reach the remote desktop relay. Please check the server connection.");
         }
       };
 
       ws.onclose = (event) => {
         if (pingInterval) clearInterval(pingInterval);
-        if (!isClosed) {
+        // A denial / expiry / error message already told the user why; do not replace it with a generic close.
+        if (!isClosed && !finished && thisWs === ws) {
           const reason = event.reason || (event.code === 1000 ? "Session closed" : `Connection closed (Code: ${event.code})`);
-          onStatusChange("disconnected", reason);
+          finish(event.code >= 4000 ? "error" : "disconnected", reason);
         }
       };
     } catch (err) {
@@ -221,6 +260,7 @@ export function createRemoteDesktopConnection({
 
   function disconnect() {
     isClosed = true;
+    connectGen++;
     if (pingInterval) clearInterval(pingInterval);
     if (ws) {
       try {

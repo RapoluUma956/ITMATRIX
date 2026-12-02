@@ -866,7 +866,13 @@ export default function DeviceDetailsTab({
       <TerminalModal
         isOpen={isTerminalOpen}
         onClose={() => setIsTerminalOpen(false)}
-        device={db}
+        device={{
+          ...device,
+          ...db,
+          deviceId: db?.device_id || device?.deviceId,
+          serialNumber: db?.serial_number || device?.serialNumber || "",
+          deviceName: db?.device_name || device?.deviceName || "Windows Laptop",
+        }}
         employee={employee}
       />
 
@@ -874,7 +880,13 @@ export default function DeviceDetailsTab({
       <RemoteDesktopModal
         isOpen={isRemoteDesktopOpen}
         onClose={() => setIsRemoteDesktopOpen(false)}
-        device={db}
+        device={{
+          ...device,
+          ...db,
+          deviceId: db?.device_id || device?.deviceId,
+          serialNumber: db?.serial_number || device?.serialNumber || "",
+          deviceName: db?.device_name || device?.deviceName || "Windows Laptop",
+        }}
         employee={employee}
       />
     </div>

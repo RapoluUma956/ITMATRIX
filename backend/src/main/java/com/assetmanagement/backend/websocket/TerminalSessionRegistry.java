@@ -78,10 +78,10 @@ public class TerminalSessionRegistry {
         SessionPair pair = sessionsById.remove(sessionId);
         if (pair != null) {
             if (pair.adminSession != null) {
-                sessionIdByAdminWs.remove(pair.adminSession.getId());
+                sessionIdByAdminWs.remove(pair.adminSession.getId(), sessionId);
             }
             if (pair.agentSession != null) {
-                sessionIdByAgentWs.remove(pair.agentSession.getId());
+                sessionIdByAgentWs.remove(pair.agentSession.getId(), sessionId);
             }
             log.info("[TerminalSessionRegistry] Removed session '{}'", sessionId);
         }

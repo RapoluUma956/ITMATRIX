@@ -1,4 +1,4 @@
-package org.example.agent.collector;
+    package org.example.agent.collector;
 
 import oshi.SystemInfo;
 import org.example.agent.model.AssetReport;

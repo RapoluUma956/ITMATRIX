@@ -1,1 +1,7 @@
-https://asset-management-backend-o8dh.onrender.com/api/agent/report
+# ASSET MONITORING AGENT - SERVER CONFIGURATION
+# The agent automatically transmits telemetry to BOTH:
+# 1. Local Development : http://localhost:8080/api/agent/report
+# 2. Production Cloud   : https://asset-management-backend-o8dh.onrender.com/api/agent/report
+#
+# If you want to add an additional custom server (e.g. a specific LAN IP), enter it below:
+# http://192.168.1.100:8080

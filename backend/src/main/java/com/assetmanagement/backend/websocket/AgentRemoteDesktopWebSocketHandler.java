@@ -2,7 +2,6 @@ package com.assetmanagement.backend.websocket;
 
 import com.assetmanagement.backend.entity.Device;
 import com.assetmanagement.backend.entity.RemoteAccessAudit;
-import com.assetmanagement.backend.entity.RemoteAccessSession;
 import com.assetmanagement.backend.repository.DeviceRepository;
 import com.assetmanagement.backend.repository.RemoteAccessAuditRepository;
 import com.assetmanagement.backend.repository.RemoteAccessSessionRepository;
@@ -20,6 +19,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+/** Employee-agent side of the remote desktop relay. See {@link AdminRemoteDesktopWebSocketHandler} for the lifecycle. */
 @Component
 public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler {
 
@@ -30,6 +30,7 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
     private final DeviceRepository deviceRepository;
     private final RemoteAccessSessionRepository sessionRepository;
     private final RemoteAccessAuditRepository auditRepository;
+    private final AdminRemoteDesktopWebSocketHandler adminHandler;
     private final ObjectMapper objectMapper;
 
     public AgentRemoteDesktopWebSocketHandler(
@@ -37,11 +38,13 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
             DeviceRepository deviceRepository,
             RemoteAccessSessionRepository sessionRepository,
             RemoteAccessAuditRepository auditRepository,
+            AdminRemoteDesktopWebSocketHandler adminHandler,
             ObjectMapper objectMapper) {
         this.registry = registry;
         this.deviceRepository = deviceRepository;
         this.sessionRepository = sessionRepository;
         this.auditRepository = auditRepository;
+        this.adminHandler = adminHandler;
         this.objectMapper = objectMapper;
     }
 
@@ -49,9 +52,7 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
     public void afterConnectionEstablished(WebSocketSession session) {
         session.setTextMessageSizeLimit(BUFFER_LIMIT);
         session.setBinaryMessageSizeLimit(BUFFER_LIMIT);
-
-        log.info("[AgentDesktopWS] Agent connected from {} (wsId: {})",
-                session.getRemoteAddress(), session.getId());
+        log.info("[AgentDesktopWS] Agent connected from {} (wsId: {})", session.getRemoteAddress(), session.getId());
     }
 
     @Override
@@ -61,39 +62,14 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
             if (msg.getMessageType() == null) return;
 
             switch (msg.getMessageType()) {
-                case "REGISTER":
-                    handleRegister(session, msg);
-                    break;
-
-                case "HEARTBEAT":
-                    RemoteDesktopMessage ack = RemoteDesktopMessage.builder()
-                            .messageType("HEARTBEAT_ACK")
-                            .timestamp(System.currentTimeMillis())
-                            .build();
-                    safeSend(session, new TextMessage(objectMapper.writeValueAsString(ack)));
-                    break;
-
-                case "APPROVAL_RESPONSE":
-                    handleApprovalResponse(session, msg);
-                    break;
-
-                case "RESOLUTION":
-                case "CLIPBOARD":
-                case "FILE_TRANSFER_ACK":
-                case "FILE_TRANSFER_PROGRESS":
-                    forwardToAdmin(session, message);
-                    break;
-
-                case "SESSION_TERMINATED":
-                case "DISCONNECT":
-                    handleAgentDisconnect(session, msg.getPayload() != null ? msg.getPayload() : "Employee ended remote access session");
-                    break;
-
-                default:
-                    log.debug("[AgentDesktopWS] Forwarding unhandled agent message '{}' to admin", msg.getMessageType());
-                    forwardToAdmin(session, message);
+                case "REGISTER" -> handleRegister(session, msg);
+                case "HEARTBEAT" -> safeSend(session, new TextMessage(objectMapper.writeValueAsString(
+                        RemoteDesktopMessage.builder().messageType("HEARTBEAT_ACK").timestamp(System.currentTimeMillis()).build())));
+                case "APPROVAL_RESPONSE" -> handleApprovalResponse(session, msg);
+                case "CONSENT_DISPLAYED" -> handleConsentDisplayed(session, msg);
+                case "SESSION_TERMINATED", "DISCONNECT" -> handleAgentEnded(session, msg);
+                default -> forwardToAdmin(session, msg, message);
             }
-
         } catch (Exception e) {
             log.error("[AgentDesktopWS] Error handling text message from wsId={}: {}", session.getId(), e.getMessage());
         }
@@ -101,9 +77,18 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
 
     @Override
     protected void handleBinaryMessage(WebSocketSession session, BinaryMessage message) {
-        // Fast-path forward binary screen frame to admin session
+        // Fast path: a screen frame goes to the admin of the session bound to THIS agent connection - and only
+        // once the employee has consented.
         RemoteDesktopRegistry.DesktopSessionPair pair = registry.getByAgentWs(session);
         if (pair != null && pair.approved && pair.adminSession != null && pair.adminSession.isOpen()) {
+            if (!pair.streamingStarted) {
+                pair.streamingStarted = true;
+                sessionRepository.findBySessionId(pair.sessionId).ifPresent(db -> {
+                    db.setStatus("STREAMING");
+                    sessionRepository.save(db);
+                });
+                log.info("[AgentDesktopWS] [sessionId={}] Screen frame streaming active.", pair.sessionId);
+            }
             safeSend(pair.adminSession, message);
         }
     }
@@ -122,130 +107,135 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
 
         registry.registerAgent(session, deviceId, serial, hostname);
 
-        RemoteDesktopMessage reply = RemoteDesktopMessage.builder()
+        safeSend(session, new TextMessage(objectMapper.writeValueAsString(RemoteDesktopMessage.builder()
                 .messageType("REGISTER_ACK")
                 .deviceId(deviceId)
                 .serialNumber(serial)
                 .payload("Registered for remote desktop relay successfully")
                 .timestamp(System.currentTimeMillis())
-                .build();
-
-        safeSend(session, new TextMessage(objectMapper.writeValueAsString(reply)));
+                .build())));
         log.info("[AgentDesktopWS] Successfully registered agent for device serial='{}', id={}", serial, deviceId);
     }
 
-    private void handleApprovalResponse(WebSocketSession session, RemoteDesktopMessage msg) {
-        String sessionId = msg.getSessionId();
-        RemoteDesktopRegistry.DesktopSessionPair pair = registry.getSession(sessionId);
+    /** Session bound to this agent connection that matches the id in the message (null if none / stale). */
+    private RemoteDesktopRegistry.DesktopSessionPair sessionFor(WebSocketSession agentWs, String sessionId) {
+        RemoteDesktopRegistry.DesktopSessionPair pair = registry.getByAgentWs(agentWs);
         if (pair == null) {
-            log.warn("[AgentDesktopWS] Approval response received for unknown session: {}", sessionId);
+            log.warn("[AgentDesktopWS] Message for session '{}' from agent {} that has no live session (stale).", sessionId, agentWs.getId());
+            return null;
+        }
+        if (sessionId != null && !sessionId.isBlank() && !sessionId.equals(pair.sessionId)) {
+            log.warn("[AgentDesktopWS] Ignoring message for session '{}': this agent's current session is '{}'.", sessionId, pair.sessionId);
+            return null;
+        }
+        return pair;
+    }
+
+    private void handleApprovalResponse(WebSocketSession session, RemoteDesktopMessage msg) {
+        RemoteDesktopRegistry.DesktopSessionPair pair = sessionFor(session, msg.getSessionId());
+        if (pair == null) return;
+        String sessionId = pair.sessionId;
+
+        String status = msg.getPayload() != null ? msg.getPayload().trim().toUpperCase() : "DENIED";
+        String detail = msg.getDetail();
+
+        if ("APPROVED".equals(status)) {
+            pair.approved = true;
+            sessionRepository.findBySessionId(sessionId).ifPresent(db -> {
+                db.setStatus("ACTIVE");
+                db.setStartedAt(LocalDateTime.now());
+                sessionRepository.save(db);
+            });
+            recordAudit(sessionId, pair.deviceId, pair.adminUserId, "APPROVED", "Employee consented to remote desktop access.");
+
+            safeSend(pair.adminSession, json(RemoteDesktopMessage.builder()
+                    .messageType("APPROVED").sessionId(sessionId)
+                    .payload("Employee approved remote desktop connection.")
+                    .screenWidth(msg.getScreenWidth()).screenHeight(msg.getScreenHeight())
+                    .timestamp(System.currentTimeMillis()).build()));
+            log.info("[AgentDesktopWS] [sessionId={}] Session APPROVED by employee ({}x{}).", sessionId, msg.getScreenWidth(), msg.getScreenHeight());
             return;
         }
 
-        boolean isApproved = "APPROVED".equalsIgnoreCase(msg.getPayload()) ||
-                (msg.getInputType() != null && "APPROVED".equalsIgnoreCase(msg.getInputType()));
-
-        if (isApproved) {
-            pair.approved = true;
-
-            // Update DB session
-            sessionRepository.findBySessionId(sessionId).ifPresent(dbSession -> {
-                dbSession.setStatus("ACTIVE");
-                dbSession.setStartedAt(LocalDateTime.now());
-                sessionRepository.save(dbSession);
-            });
-
-            recordAudit(sessionId, pair.deviceId, pair.adminUserId, "APPROVED",
-                    "Employee consented to remote desktop access.");
-
-            // Notify Admin
-            RemoteDesktopMessage approvedMsg = RemoteDesktopMessage.builder()
-                    .messageType("APPROVED")
-                    .sessionId(sessionId)
-                    .payload("Employee approved remote desktop connection.")
-                    .screenWidth(msg.getScreenWidth())
-                    .screenHeight(msg.getScreenHeight())
-                    .timestamp(System.currentTimeMillis())
-                    .build();
-
-            try {
-                safeSend(pair.adminSession, new TextMessage(objectMapper.writeValueAsString(approvedMsg)));
-            } catch (Exception e) {
-                log.error("[AgentDesktopWS] Failed to notify admin of approval: {}", e.getMessage());
-            }
-
-            log.info("[AgentDesktopWS] Session '{}' APPROVED by employee.", sessionId);
-
-        } else {
-            // Rejected
-            sessionRepository.findBySessionId(sessionId).ifPresent(dbSession -> {
-                dbSession.setStatus("REJECTED");
-                dbSession.setEndedAt(LocalDateTime.now());
-                dbSession.setTerminationReason("Employee rejected remote access request");
-                sessionRepository.save(dbSession);
-            });
-
-            recordAudit(sessionId, pair.deviceId, pair.adminUserId, "REJECTED",
-                    "Employee rejected remote access request.");
-
-            RemoteDesktopMessage rejectedMsg = RemoteDesktopMessage.builder()
-                    .messageType("REJECTED")
-                    .sessionId(sessionId)
-                    .payload("Employee rejected the remote desktop request.")
-                    .timestamp(System.currentTimeMillis())
-                    .build();
-
-            try {
-                safeSend(pair.adminSession, new TextMessage(objectMapper.writeValueAsString(rejectedMsg)));
-            } catch (Exception ignored) {}
-
-            registry.removeSession(sessionId);
-            log.info("[AgentDesktopWS] Session '{}' REJECTED by employee.", sessionId);
+        // Every other answer ends the request before any frame is streamed
+        String adminType;
+        String adminText;
+        String dbStatus;
+        switch (status) {
+            case "EXPIRED" -> { adminType = "EXPIRED"; dbStatus = "EXPIRED";
+                adminText = "Consent request expired after 60 seconds without employee response."; }
+            case "CANCELLED" -> { adminType = "CANCELLED"; dbStatus = "CANCELLED"; adminText = "The request was cancelled."; }
+            case "BUSY" -> { adminType = "FAILED"; dbStatus = "FAILED";
+                adminText = detail != null ? detail : "Another remote session is already in progress on this computer."; }
+            case "FAILED" -> { adminType = "FAILED"; dbStatus = "FAILED";
+                adminText = detail != null ? detail : "The consent prompt could not be shown on the employee's computer."; }
+            default -> { adminType = "DENIED"; dbStatus = "DENIED"; adminText = "Employee denied the remote desktop request."; }
         }
+        recordAudit(sessionId, pair.deviceId, pair.adminUserId, dbStatus, adminText);
+        safeSend(pair.adminSession, json(RemoteDesktopMessage.builder()
+                .messageType(adminType).sessionId(sessionId).payload(adminText)
+                .timestamp(System.currentTimeMillis()).build()));
+        adminHandler.endSession(pair, dbStatus, adminText, false, false);
+        log.info("[AgentDesktopWS] [sessionId={}] Session ended before streaming: {} ({})", sessionId, dbStatus, adminText);
     }
 
-    private void forwardToAdmin(WebSocketSession agentSession, TextMessage message) {
-        RemoteDesktopRegistry.DesktopSessionPair pair = registry.getByAgentWs(agentSession);
+    private void handleConsentDisplayed(WebSocketSession session, RemoteDesktopMessage msg) {
+        RemoteDesktopRegistry.DesktopSessionPair pair = sessionFor(session, msg.getSessionId());
+        if (pair == null) return;
+
+        sessionRepository.findBySessionId(pair.sessionId).ifPresent(db -> {
+            if ("REQUESTED".equals(db.getStatus())) {
+                db.setStatus("AWAITING_CONSENT");
+                sessionRepository.save(db);
+            }
+        });
+        recordAudit(pair.sessionId, pair.deviceId, pair.adminUserId, "AWAITING_CONSENT",
+                "Consent dialog displayed on employee desktop. Awaiting employee decision.");
+
+        safeSend(pair.adminSession, json(RemoteDesktopMessage.builder()
+                .messageType("CONSENT_DISPLAYED").sessionId(pair.sessionId)
+                .deviceId(pair.deviceId).serialNumber(pair.serialNumber)
+                .payload("Consent dialog is displayed on employee desktop. Waiting for employee approval...")
+                .timestamp(System.currentTimeMillis()).build()));
+        log.info("[AgentDesktopWS] [sessionId={}] Consent dialog displayed on employee desktop.", pair.sessionId);
+    }
+
+    private void forwardToAdmin(WebSocketSession agentSession, RemoteDesktopMessage msg, TextMessage raw) {
+        RemoteDesktopRegistry.DesktopSessionPair pair = sessionFor(agentSession, msg.getSessionId());
         if (pair != null && pair.adminSession != null && pair.adminSession.isOpen()) {
-            safeSend(pair.adminSession, message);
+            safeSend(pair.adminSession, raw);
         }
     }
 
-    private void handleAgentDisconnect(WebSocketSession session, String reason) {
-        RemoteDesktopRegistry.DesktopSessionPair pair = registry.getByAgentWs(session);
-        if (pair != null) {
-            sessionRepository.findBySessionId(pair.sessionId).ifPresent(dbSession -> {
-                if ("PENDING_APPROVAL".equals(dbSession.getStatus()) || "ACTIVE".equals(dbSession.getStatus())) {
-                    dbSession.setStatus("DISCONNECTED");
-                    dbSession.setEndedAt(LocalDateTime.now());
-                    dbSession.setTerminationReason(reason);
-                    sessionRepository.save(dbSession);
-                }
-            });
-
-            recordAudit(pair.sessionId, pair.deviceId, pair.adminUserId, "DISCONNECTED", reason);
-
-            if (pair.adminSession != null && pair.adminSession.isOpen()) {
-                RemoteDesktopMessage discMsg = RemoteDesktopMessage.builder()
-                        .messageType("DISCONNECTED")
-                        .sessionId(pair.sessionId)
-                        .payload(reason)
-                        .timestamp(System.currentTimeMillis())
-                        .build();
-                try {
-                    safeSend(pair.adminSession, new TextMessage(objectMapper.writeValueAsString(discMsg)));
-                } catch (Exception ignored) {}
-            }
-
-            registry.removeSession(pair.sessionId);
-        }
+    /** Employee clicked "Stop Sharing" (consent revoked) or the agent ended the session itself. */
+    private void handleAgentEnded(WebSocketSession session, RemoteDesktopMessage msg) {
+        RemoteDesktopRegistry.DesktopSessionPair pair = sessionFor(session, msg.getSessionId());
+        if (pair == null) return;
+        String reason = msg.getPayload() != null ? msg.getPayload() : "Employee ended remote access session";
+        recordAudit(pair.sessionId, pair.deviceId, pair.adminUserId, "REVOKED", reason);
+        adminHandler.endSession(pair, "CLOSED", reason, false, true);
     }
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         log.info("[AgentDesktopWS] Agent connection closed: wsId={}, status={}", session.getId(), status);
-        handleAgentDisconnect(session, "Employee device disconnected (" + status.getReason() + ")");
+        RemoteDesktopRegistry.DesktopSessionPair pair = registry.findSessionForAgent(session);
+        if (pair != null) {
+            adminHandler.endSession(pair, "CLOSED", "Employee device disconnected", false, true);
+        }
         registry.unregisterAgent(session);
+    }
+
+    private String jsonSafe(RemoteDesktopMessage m) {
+        try {
+            return objectMapper.writeValueAsString(m);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private TextMessage json(RemoteDesktopMessage m) {
+        return new TextMessage(jsonSafe(m));
     }
 
     private void recordAudit(String sessionId, Long deviceId, Long adminUserId, String action, String details) {
@@ -255,7 +245,7 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
             audit.setDeviceId(deviceId);
             audit.setAdminUserId(adminUserId);
             audit.setAction(action);
-            audit.setDetails(details);
+            audit.setDetails(details != null && details.length() > 480 ? details.substring(0, 480) : details);
             audit.setRecordedAt(LocalDateTime.now());
             auditRepository.save(audit);
         } catch (Exception e) {
@@ -268,7 +258,7 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
             synchronized (session) {
                 try {
                     session.sendMessage(message);
-                } catch (IOException e) {
+                } catch (IOException | IllegalStateException e) {
                     log.error("[AgentDesktopWS] Error sending message to wsId={}: {}", session.getId(), e.getMessage());
                 }
             }

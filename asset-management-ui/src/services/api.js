@@ -25,21 +25,24 @@ export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_UR
  * Render:  https://...onrender.com -> wss://...onrender.com
  */
 export function getWsBaseUrl() {
-  let base = API_BASE_URL;
+  let base = API_BASE_URL || "";
 
   // Strip /api/v1 or /api
   base = base.replace(/\/api(\/v1)?\/?$/, "");
 
   // Convert HTTP -> WS, HTTPS -> WSS
   if (base.startsWith("https://")) {
-    return "wss://" + base.substring("https://".length());
+    return "wss://" + base.slice("https://".length);
   } else if (base.startsWith("http://")) {
-    return "ws://" + base.substring("http://".length());
+    return "ws://" + base.slice("http://".length);
   }
 
   // Fallback to current host
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  return `${protocol}//${window.location.host}`;
+  if (typeof window !== "undefined" && window.location) {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    return `${protocol}//${window.location.host}`;
+  }
+  return "ws://localhost:8080";
 }
 
 let currentAccessToken = null;
@@ -104,10 +107,63 @@ function getProfessionalErrorMessage(status, serverMessage) {
 
 export function setAccessToken(token) {
   currentAccessToken = token;
+  if (typeof window !== "undefined" && window.sessionStorage) {
+    try {
+      if (token) {
+        sessionStorage.setItem("asset_mgmt_access_token", token);
+      } else {
+        sessionStorage.removeItem("asset_mgmt_access_token");
+      }
+    } catch {}
+  }
 }
 
 export function getAccessToken() {
+  if (!currentAccessToken && typeof window !== "undefined" && window.sessionStorage) {
+    try {
+      currentAccessToken = sessionStorage.getItem("asset_mgmt_access_token");
+    } catch {}
+  }
   return currentAccessToken;
+}
+
+function accessTokenMsRemaining(token) {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return payload.exp * 1000 - Date.now();
+  } catch {
+    return -1;
+  }
+}
+
+let wsTokenRefresh = null;
+
+/**
+ * Returns an access token that is valid for at least another minute, refreshing it through the HttpOnly
+ * refresh cookie if needed. WebSocket connections (remote desktop / terminal) cannot use the automatic
+ * 401-retry that REST calls get, and access tokens only live 15 minutes, so they must call this first.
+ */
+export async function getFreshAccessToken() {
+  const current = getAccessToken();
+  if (current && accessTokenMsRemaining(current) > 60_000) return current;
+
+  if (!wsTokenRefresh) {
+    wsTokenRefresh = (async () => {
+      const headers = {};
+      if (currentCsrfToken) headers["X-CSRF-TOKEN"] = currentCsrfToken;
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, { method: "POST", headers, credentials: "include" });
+      if (!res.ok) return null;
+      const body = await res.json();
+      const fresh = body?.data?.accessToken;
+      if (fresh) setAccessToken(fresh);
+      return fresh || null;
+    })()
+      .catch(() => null)
+      .finally(() => {
+        wsTokenRefresh = null;
+      });
+  }
+  return (await wsTokenRefresh) || current;
 }
 
 export function setCsrfToken(token) {

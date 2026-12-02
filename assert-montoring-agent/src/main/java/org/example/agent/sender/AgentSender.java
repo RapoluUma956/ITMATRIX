@@ -18,8 +18,8 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Handles serializing and transmitting device telemetry reports to the central backend.
- * Uses centralized AgentConfig for cloud Render URLs, custom endpoints, and resilient timeout handling.
+ * Handles serializing and transmitting device telemetry reports to configured backend targets.
+ * Broadcasts telemetry to BOTH Local (http://localhost:8080) and Cloud (Render).
  */
 public class AgentSender {
 
@@ -27,10 +27,7 @@ public class AgentSender {
     private final ObjectMapper objectMapper;
 
     public AgentSender() {
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(AgentConfig.getConnectTimeout())
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
+        this.httpClient = AgentConfig.createHttpClient(AgentConfig.getConnectTimeout());
 
         this.objectMapper = new ObjectMapper();
         this.objectMapper.registerModule(new JavaTimeModule());
@@ -38,8 +35,7 @@ public class AgentSender {
     }
 
     /**
-     * Submits an AssetReport payload to the configured cloud backend.
-     * Retries target URLs and logs diagnostic information for IT administrators.
+     * Submits an AssetReport payload to all configured backend targets (both local and Render cloud).
      *
      * @param report Collected telemetry report for this employee machine
      */
@@ -63,7 +59,7 @@ public class AgentSender {
                     (report.getOs() == null ? "N/A" : report.getOs().getHostname()));
 
             List<String> targetUrls = AgentConfig.getReportTargetUrls();
-            boolean delivered = false;
+            int successCount = 0;
 
             for (String targetUrl : targetUrls) {
                 System.out.println("Attempting connection to: " + targetUrl);
@@ -93,25 +89,23 @@ public class AgentSender {
                     System.out.println("Response body: " + response.body());
 
                     if (statusCode >= 200 && statusCode < 300) {
-                        System.out.println("RESULT: REPORT ACCEPTED (Status " + statusCode + ")");
-                        delivered = true;
-                        break;
+                        System.out.println("RESULT: REPORT ACCEPTED by " + targetUrl + " (Status " + statusCode + ")");
+                        successCount++;
                     } else if (statusCode == 502 || statusCode == 503 || statusCode == 504) {
-                        System.err.println("RESULT: BACKEND WARMING UP (HTTP " + statusCode + ")");
-                        System.err.println("Notice: Render free-tier instance is cold-starting. Next cycle will retry automatically.");
+                        System.err.println("RESULT: BACKEND WARMING UP (HTTP " + statusCode + ") for " + targetUrl);
+                        System.err.println("Notice: Instance is cold-starting. Next cycle will retry automatically.");
                     } else {
-                        System.err.println("RESULT: REPORT REJECTED (HTTP " + statusCode + ")");
+                        System.err.println("RESULT: REPORT REJECTED (HTTP " + statusCode + ") for " + targetUrl);
                         System.err.println("Response details: " + response.body());
                     }
 
                 } catch (ConnectException e) {
-                    System.err.println("Connection failed to " + targetUrl + ": " + e.getMessage());
+                    System.err.println("Target unreachable (server not running or port closed): " + targetUrl);
                 } catch (HttpConnectTimeoutException e) {
                     System.err.println("Connection timed out to " + targetUrl + ": " + e.getMessage());
                 } catch (HttpTimeoutException e) {
                     System.err.println("Request timed out waiting for response from " + targetUrl + " ("
                             + AgentConfig.REQUEST_TIMEOUT_SECONDS + "s limit): " + e.getMessage());
-                    System.err.println("Notice: Cloud backend may still be spinning up from sleep. The agent will retry on next cycle.");
                 } catch (IOException e) {
                     System.err.println("I/O error communicating with " + targetUrl + ": " + e.getMessage());
                 } catch (InterruptedException e) {
@@ -123,8 +117,10 @@ public class AgentSender {
                 }
             }
 
-            if (!delivered) {
-                System.err.println("WARNING: Could not deliver report in this cycle to: " + targetUrls);
+            if (successCount > 0) {
+                System.out.println("RESULT: Telemetry cycle delivered to " + successCount + " target backend(s).");
+            } else {
+                System.err.println("WARNING: Could not deliver report in this cycle to any configured target.");
                 System.err.println("The agent will automatically retry in " + (AgentConfig.MONITORING_INTERVAL_MS / 1000) + " seconds.");
             }
 

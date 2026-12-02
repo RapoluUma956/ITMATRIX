@@ -115,9 +115,8 @@ const TerminalWindow = forwardRef(function TerminalWindow(
   return (
     <div
       ref={containerRef}
-      className={`h-full w-full overflow-hidden rounded-b-xl bg-[#0A0E17] p-2 text-left select-text ${className}`}
+      className={`h-full w-full overflow-hidden rounded-b-xl bg-[#0A0E17] p-2 text-left select-text cursor-text ${className}`}
       style={{ minHeight: "440px" }}
-      tabIndex={0}
       onClick={() => termRef.current?.focus()}
     />
   );

@@ -9,6 +9,7 @@ export default function TerminalModal({ isOpen, onClose, device, employee }) {
   const [terminalSize, setTerminalSize] = useState({ cols: 120, rows: 30 });
   const [copied, setCopied] = useState(false);
   const [sessionError, setSessionError] = useState(null);
+  const [reconnectNonce, setReconnectNonce] = useState(0);
 
   const terminalRef = useRef(null);
   const connRef = useRef(null);
@@ -21,7 +22,7 @@ export default function TerminalModal({ isOpen, onClose, device, employee }) {
   const employeeId = employee?.employeeId || employee?.emp_id || "";
 
   useEffect(() => {
-    if (!isOpen || !serialNumber) {
+    if (!isOpen || (!serialNumber && !deviceId)) {
       if (connRef.current) {
         connRef.current.disconnect();
         connRef.current = null;
@@ -47,8 +48,16 @@ export default function TerminalModal({ isOpen, onClose, device, employee }) {
         if (msg) setStatusMessage(msg);
         if (newStatus === "error" || newStatus === "disconnected") {
           setSessionError(msg);
-        } else if (newStatus === "active" || newStatus === "connected") {
+        } else if (
+          newStatus === "connecting" ||
+          newStatus === "initializing" ||
+          newStatus === "active" ||
+          newStatus === "connected"
+        ) {
           setSessionError(null);
+          if (newStatus === "active" || newStatus === "connected") {
+            setTimeout(() => terminalRef.current?.focus(), 50);
+          }
         }
       },
       onError: (err) => {
@@ -64,7 +73,7 @@ export default function TerminalModal({ isOpen, onClose, device, employee }) {
         connRef.current = null;
       }
     };
-  }, [isOpen, deviceId, serialNumber, shell]);
+  }, [isOpen, deviceId, serialNumber, shell, reconnectNonce]);
 
   if (!isOpen) return null;
 
@@ -106,9 +115,7 @@ export default function TerminalModal({ isOpen, onClose, device, employee }) {
       terminalRef.current.clear();
     }
     setSessionError(null);
-    if (connRef.current) {
-      connRef.current.reconnect();
-    }
+    setReconnectNonce((prev) => prev + 1);
   };
 
   const handleShellChange = (newShell) => {
@@ -133,23 +140,29 @@ export default function TerminalModal({ isOpen, onClose, device, employee }) {
       case "active":
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Connected
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Ready for Input
           </span>
         );
-      case "connecting":
       case "initializing":
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-400 border border-amber-500/30">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-            Connecting...
+            Initializing Shell...
+          </span>
+        );
+      case "connecting":
+        return (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-400 border border-amber-500/30">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+            Connecting to Relay...
           </span>
         );
       case "error":
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-400 border border-rose-500/30">
             <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
-            Error
+            Connection Error
           </span>
         );
       default:
@@ -333,7 +346,7 @@ export default function TerminalModal({ isOpen, onClose, device, employee }) {
         {/* Bottom Footer Status Bar */}
         <div className="flex items-center justify-between border-t border-slate-800 bg-[#0F172A] px-5 py-2 text-xs text-slate-400">
           <div className="flex items-center gap-2">
-            <span className={`h-2 w-2 rounded-full ${status === "active" ? "bg-emerald-400" : status === "connecting" ? "bg-amber-400" : "bg-slate-500"}`} />
+            <span className={`h-2 w-2 rounded-full ${status === "active" ? "bg-emerald-400" : (status === "connecting" || status === "initializing") ? "bg-amber-400 animate-pulse" : status === "error" ? "bg-rose-400" : "bg-slate-500"}`} />
             <span className="font-mono text-[11px] text-slate-300">
               {shell === "powershell" ? "Windows PowerShell 5/7" : "Windows Command Prompt (cmd.exe)"}
             </span>

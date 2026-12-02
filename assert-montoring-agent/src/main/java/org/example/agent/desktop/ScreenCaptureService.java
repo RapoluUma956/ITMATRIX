@@ -14,19 +14,32 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /**
- * Captures the employee's screen using Java Robot, downscales to standard resolution
- * preserving aspect ratio, and applies high-efficiency JPEG compression (quality 0.55).
- * Generates ~30-60 KB frames at 12-15 FPS, preventing buffer overflow (Error 1009)
- * while maintaining crisp readability for remote IT administration.
+ * Captures the employee's <em>entire desktop</em> (the union of all monitors) with Java Robot, downscales it
+ * preserving aspect ratio and JPEG-encodes it.
+ *
+ * <p>Pacing: a frame is only produced when the previous one has left the machine. {@link FrameSink#offer}
+ * returns false when the link is busy; the loop then backs off instead of piling frames up (which previously
+ * produced multi-second latency and starved control messages).
  */
 public class ScreenCaptureService {
 
+    /** Receives encoded frames. Return false if the frame could not be sent right now (link busy). */
+    @FunctionalInterface
+    public interface FrameSink {
+        boolean offer(ByteBuffer jpegFrame);
+    }
+
+    private static final int MAX_WIDTH = Integer.getInteger("agent.desktop.maxWidth", 1600);
+    private static final long MIN_FRAME_INTERVAL_MS = 70;   // ~14 FPS
+    private static final long MAX_FRAME_INTERVAL_MS = 400;  // backoff ceiling on slow links
+    private static final long CAPTURE_FAILURE_REPORT_MS = 5000;
+
     private final Robot robot;
-    private final Dimension screenSize;
-    private final Rectangle screenRect;
-    private final int targetWidth;
-    private final int targetHeight;
-    private final float compressionQuality;
+    private final float compressionQuality = 0.55f;
+
+    private volatile Rectangle bounds;
+    private volatile int targetWidth;
+    private volatile int targetHeight;
 
     private final AtomicBoolean isStreaming = new AtomicBoolean(false);
     private Thread captureThread;
@@ -36,51 +49,100 @@ public class ScreenCaptureService {
             throw new AWTException("GraphicsEnvironment is headless; cannot capture screen.");
         }
         this.robot = new Robot();
-        this.screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        this.screenRect = new Rectangle(screenSize);
+        updateBounds();
+    }
 
-        // Calculate downscaled dimensions preserving aspect ratio (max width 1366)
-        if (screenSize.width > 1366) {
-            double scale = 1366.0 / screenSize.width;
-            this.targetWidth = 1366;
-            this.targetHeight = (int) Math.round(screenSize.height * scale);
-        } else {
-            this.targetWidth = screenSize.width;
-            this.targetHeight = screenSize.height;
+    /** Union of every monitor (can start at negative coordinates when a monitor sits left of / above the primary). */
+    public static Rectangle virtualDesktopBounds() {
+        Rectangle union = new Rectangle();
+        for (GraphicsDevice gd : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+            union = union.union(gd.getDefaultConfiguration().getBounds());
         }
-        this.compressionQuality = 0.55f;
+        if (union.isEmpty()) {
+            union = new Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
+        }
+        return union;
+    }
+
+    /** Recomputes bounds + output size; returns true if they changed. */
+    private boolean updateBounds() {
+        Rectangle b = virtualDesktopBounds();
+        boolean changed = !b.equals(this.bounds);
+        this.bounds = b;
+        if (b.width > MAX_WIDTH) {
+            this.targetWidth = MAX_WIDTH;
+            this.targetHeight = Math.max(1, (int) Math.round(b.height * (MAX_WIDTH / (double) b.width)));
+        } else {
+            this.targetWidth = b.width;
+            this.targetHeight = b.height;
+        }
+        return changed;
+    }
+
+    /** Desktop area that normalised admin mouse coordinates map onto. */
+    public Rectangle getBounds() {
+        return new Rectangle(bounds);
     }
 
     public int getScreenWidth() {
-        return screenSize.width;
+        return bounds.width;
     }
 
     public int getScreenHeight() {
-        return screenSize.height;
+        return bounds.height;
     }
 
-    public synchronized void start(Consumer<ByteBuffer> frameConsumer) {
+    /**
+     * Starts streaming on a daemon thread.
+     *
+     * @param sink              receives JPEG frames
+     * @param onResolutionChange called (off the capture path) when the desktop size changes mid-session
+     * @param onFailure         called once if capture keeps failing (e.g. locked workstation / secure desktop)
+     */
+    public synchronized void start(FrameSink sink, Consumer<Rectangle> onResolutionChange, Consumer<String> onFailure) {
         if (isStreaming.get()) {
             return;
         }
         isStreaming.set(true);
 
         captureThread = new Thread(() -> {
-            long targetFrameIntervalMs = 70; // ~14 FPS
+            long interval = MIN_FRAME_INTERVAL_MS;
+            long failingSince = 0;
+            boolean failureReported = false;
 
             while (isStreaming.get()) {
                 long start = System.currentTimeMillis();
                 try {
-                    ByteBuffer frameBuffer = captureFrame();
-                    if (frameBuffer != null && isStreaming.get()) {
-                        frameConsumer.accept(frameBuffer);
+                    if (updateBounds() && onResolutionChange != null) {
+                        onResolutionChange.accept(getBounds());
                     }
+                    ByteBuffer frame = captureFrame();
+                    if (frame != null && isStreaming.get()) {
+                        boolean sent = sink.offer(frame);
+                        interval = sent ? Math.max(MIN_FRAME_INTERVAL_MS, interval - 10)
+                                : Math.min(MAX_FRAME_INTERVAL_MS, interval + 40);
+                    }
+                    if (failingSince != 0) {
+                        System.out.println("[ScreenCapture] Capture recovered.");
+                    }
+                    failingSince = 0;
+                    failureReported = false;
                 } catch (Exception e) {
-                    System.err.println("[ScreenCapture] Error capturing frame: " + e.getMessage());
+                    long now = System.currentTimeMillis();
+                    if (failingSince == 0) {
+                        failingSince = now;
+                        System.err.println("[ScreenCapture] Error capturing frame: " + e);
+                    }
+                    if (!failureReported && now - failingSince >= CAPTURE_FAILURE_REPORT_MS) {
+                        failureReported = true;
+                        if (onFailure != null) {
+                            onFailure.accept("Screen capture is failing (the workstation may be locked or showing a secure prompt): "
+                                    + e.getMessage());
+                        }
+                    }
                 }
 
-                long elapsed = System.currentTimeMillis() - start;
-                long sleepTime = targetFrameIntervalMs - elapsed;
+                long sleepTime = interval - (System.currentTimeMillis() - start);
                 if (sleepTime > 0) {
                     try {
                         Thread.sleep(sleepTime);
@@ -108,26 +170,28 @@ public class ScreenCaptureService {
         return isStreaming.get();
     }
 
-    /**
-     * Captures a single frame, rescales if necessary, and compresses as JPEG.
-     */
+    /** Captures a single frame, rescales if necessary, and compresses as JPEG. */
     public ByteBuffer captureFrame() throws Exception {
-        BufferedImage rawImage = robot.createScreenCapture(screenRect);
+        final Rectangle rect = bounds;
+        final int tw = targetWidth;
+        final int th = targetHeight;
+
+        BufferedImage rawImage = robot.createScreenCapture(rect);
         if (rawImage == null) return null;
 
         BufferedImage finalImage;
-        if (rawImage.getWidth() == targetWidth && rawImage.getHeight() == targetHeight) {
+        if (rawImage.getWidth() == tw && rawImage.getHeight() == th) {
             finalImage = rawImage;
         } else {
-            finalImage = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);
+            finalImage = new BufferedImage(tw, th, BufferedImage.TYPE_INT_RGB);
             Graphics2D g2d = finalImage.createGraphics();
             g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED);
-            g2d.drawImage(rawImage, 0, 0, targetWidth, targetHeight, null);
+            g2d.drawImage(rawImage, 0, 0, tw, th, null);
             g2d.dispose();
         }
 
-        ByteArrayOutputStream baos = new ByteArrayOutputStream(64 * 1024);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream(96 * 1024);
         Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpg");
         if (!writers.hasNext()) {
             ImageIO.write(finalImage, "jpg", baos);

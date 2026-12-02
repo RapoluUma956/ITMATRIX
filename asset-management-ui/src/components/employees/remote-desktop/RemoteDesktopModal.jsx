@@ -12,6 +12,8 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
   const [clipboardText, setClipboardText] = useState("");
   const [fileProgress, setFileProgress] = useState(null); // { fileName, percent }
   const [fps, setFps] = useState(0);
+  const [reconnectNonce, setReconnectNonce] = useState(0);
+  const [warning, setWarning] = useState("");
 
   const modalRef = useRef(null);
   const connRef = useRef(null);
@@ -43,7 +45,7 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
 
   // Connect on modal open
   useEffect(() => {
-    if (!isOpen || !serialNumber) {
+    if (!isOpen || (!serialNumber && !deviceId)) {
       if (connRef.current) {
         connRef.current.disconnect();
         connRef.current = null;
@@ -54,10 +56,12 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
     setStatus("connecting");
     setStatusMessage("Connecting to employee monitoring agent...");
     setCurrentFrame(null);
+    setWarning("");
 
     const conn = createRemoteDesktopConnection({
       deviceId,
       serialNumber,
+      onWarning: (text) => setWarning(text),
       onFrame: (bitmap) => {
         setCurrentFrame(bitmap);
         frameCountRef.current += 1;
@@ -89,7 +93,7 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
         connRef.current = null;
       }
     };
-  }, [isOpen, deviceId, serialNumber]);
+  }, [isOpen, deviceId, serialNumber, reconnectNonce]);
 
   // Handle Fullscreen toggle
   const toggleFullscreen = () => {
@@ -200,16 +204,16 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
 
           {/* Center: Live Status Indicator */}
           <div className="hidden md:flex items-center gap-2">
-            {status === "connecting" && (
+            {(status === "connecting" || status === "connected" || status === "request_pending") && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
                 <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-                Connecting...
+                {status === "request_pending" ? "Requesting Consent..." : "Connecting..."}
               </span>
             )}
-            {status === "pending_approval" && (
+            {(status === "awaiting_consent" || status === "pending_approval") && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 animate-pulse">
                 <span className="h-2 w-2 rounded-full bg-amber-400" />
-                Awaiting Employee Consent
+                Consent Dialog Displayed
               </span>
             )}
             {status === "active" && (
@@ -218,10 +222,21 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
                 Live Remote Desktop
               </span>
             )}
-            {status === "rejected" && (
+            {(status === "rejected" || status === "denied") && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30">
                 <span className="h-2 w-2 rounded-full bg-rose-400" />
                 Declined by Employee
+              </span>
+            )}
+            {status === "expired" && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                <span className="h-2 w-2 rounded-full bg-amber-400" />
+                Consent Timed Out
+              </span>
+            )}
+            {status === "cancelled" && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-700/50 text-slate-300 border border-slate-600">
+                Session Cancelled
               </span>
             )}
             {status === "disconnected" && (
@@ -310,6 +325,10 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
           </div>
         </div>
 
+        {warning && status === "active" && (
+          <div className="bg-amber-600 text-white text-xs px-4 py-2">{warning}</div>
+        )}
+
         {/* File Transfer Toast */}
         {fileProgress && (
           <div className="bg-blue-600 text-white text-xs px-4 py-2 flex items-center justify-between">
@@ -337,15 +356,17 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
             />
           ) : (
             <div className="max-w-md w-full mx-4 p-8 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl text-center text-slate-300">
-              {status === "connecting" && (
+              {(status === "connecting" || status === "connected" || status === "request_pending") && (
                 <div className="flex flex-col items-center">
                   <div className="w-12 h-12 rounded-full border-4 border-blue-500/20 border-t-blue-500 animate-spin mb-4" />
-                  <h3 className="text-base font-bold text-white mb-1">Connecting to Remote Agent</h3>
+                  <h3 className="text-base font-bold text-white mb-1">
+                    {status === "request_pending" ? "Requesting Employee Consent" : "Connecting to Remote Agent"}
+                  </h3>
                   <p className="text-xs text-slate-400">{statusMessage}</p>
                 </div>
               )}
 
-              {status === "pending_approval" && (
+              {(status === "awaiting_consent" || status === "pending_approval") && (
                 <div className="flex flex-col items-center">
                   <div className="relative w-16 h-16 flex items-center justify-center mb-4">
                     <span className="absolute inset-0 rounded-full bg-amber-400/20 animate-ping" />
@@ -355,16 +376,16 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
                       </svg>
                     </div>
                   </div>
-                  <h3 className="text-base font-bold text-white mb-2">Awaiting Employee Approval</h3>
+                  <h3 className="text-base font-bold text-white mb-2">Consent Dialog Displayed on Employee Desktop</h3>
                   <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                    A consent dialog has appeared on the employee's screen ({serialNumber}).
-                    The employee must click <strong className="text-blue-400">"Allow Access"</strong> before remote control begins.
+                    A consent prompt has appeared on the employee's screen ({deviceName} • {serialNumber}).
+                    The employee must click <strong className="text-blue-400">"Allow Access"</strong> before remote screen viewing begins.
                   </p>
                   <div className="text-[11px] text-slate-500 italic">Auto-declines in 60s if unattended</div>
                 </div>
               )}
 
-              {status === "rejected" && (
+              {(status === "rejected" || status === "denied") && (
                 <div className="flex flex-col items-center">
                   <div className="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mb-4">
                     <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -377,33 +398,46 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
                   </p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setStatus("connecting");
-                      connRef.current?.disconnect();
-                      // Re-trigger connection
-                      const newConn = createRemoteDesktopConnection({
-                        deviceId,
-                        serialNumber,
-                        onFrame: (bitmap) => {
-                          setCurrentFrame(bitmap);
-                          frameCountRef.current += 1;
-                        },
-                        onStatusChange: (newStatus, msg) => {
-                          setStatus(newStatus);
-                          if (msg) setStatusMessage(msg);
-                        },
-                        onError: (errMsg) => {
-                          setStatus("error");
-                          setStatusMessage(errMsg);
-                        },
-                        onResolution: (w, h) => setResolution({ width: w, height: h }),
-                      });
-                      connRef.current = newConn;
-                    }}
+                    onClick={() => setReconnectNonce((n) => n + 1)}
                     className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors"
                   >
                     Request Access Again
                   </button>
+                </div>
+              )}
+
+              {status === "expired" && (
+                <div className="flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mb-4">
+                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-base font-bold text-white mb-2">Consent Request Expired</h3>
+                  <p className="text-xs text-slate-400 mb-6">
+                    {statusMessage || "The consent request timed out after 60 seconds without employee response."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setReconnectNonce((n) => n + 1)}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors"
+                  >
+                    Send Request Again
+                  </button>
+                </div>
+              )}
+
+              {status === "cancelled" && (
+                <div className="flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center mb-4">
+                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </div>
+                  <h3 className="text-base font-bold text-white mb-2">Request Cancelled</h3>
+                  <p className="text-xs text-slate-400 mb-6">
+                    {statusMessage || "The remote desktop request was cancelled."}
+                  </p>
                 </div>
               )}
 
@@ -430,28 +464,7 @@ export default function RemoteDesktopModal({ isOpen, onClose, device, employee }
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setStatus("connecting");
-                        connRef.current?.disconnect();
-                        const newConn = createRemoteDesktopConnection({
-                          deviceId,
-                          serialNumber,
-                          onFrame: (bitmap) => {
-                            setCurrentFrame(bitmap);
-                            frameCountRef.current += 1;
-                          },
-                          onStatusChange: (newStatus, msg) => {
-                            setStatus(newStatus);
-                            if (msg) setStatusMessage(msg);
-                          },
-                          onError: (errMsg) => {
-                            setStatus("error");
-                            setStatusMessage(errMsg);
-                          },
-                          onResolution: (w, h) => setResolution({ width: w, height: h }),
-                        });
-                        connRef.current = newConn;
-                      }}
+                      onClick={() => setReconnectNonce((n) => n + 1)}
                       className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors"
                     >
                       Reconnect

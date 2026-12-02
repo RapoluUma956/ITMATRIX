@@ -21,6 +21,7 @@ public class RemoteDesktopMessage {
     private String adminName;
     private String adminEmail;
     private String payload; // text, base64 dataUrl, or json payload
+    private String detail;  // human readable reason accompanying a status carried in payload
 
     // Screen info
     private Integer screenWidth;

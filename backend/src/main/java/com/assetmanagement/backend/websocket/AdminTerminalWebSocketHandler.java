@@ -5,9 +5,6 @@ import com.assetmanagement.backend.entity.RemoteTerminalSession;
 import com.assetmanagement.backend.entity.User;
 import com.assetmanagement.backend.repository.DeviceRepository;
 import com.assetmanagement.backend.repository.RemoteTerminalSessionRepository;
-import com.assetmanagement.backend.repository.UserRepository;
-import com.assetmanagement.backend.security.JwtClaims;
-import com.assetmanagement.backend.security.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,25 +27,23 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
     private final ActiveAgentRegistry activeAgentRegistry;
     private final TerminalSessionRegistry terminalSessionRegistry;
     private final DeviceRepository deviceRepository;
-    private final UserRepository userRepository;
+    private final WebSocketAuthService authService;
     private final RemoteTerminalSessionRepository sessionRepository;
-    private final JwtService jwtService;
+
     private final ObjectMapper objectMapper;
 
     public AdminTerminalWebSocketHandler(
             ActiveAgentRegistry activeAgentRegistry,
             TerminalSessionRegistry terminalSessionRegistry,
             DeviceRepository deviceRepository,
-            UserRepository userRepository,
+            WebSocketAuthService authService,
             RemoteTerminalSessionRepository sessionRepository,
-            JwtService jwtService,
             ObjectMapper objectMapper) {
         this.activeAgentRegistry = activeAgentRegistry;
         this.terminalSessionRegistry = terminalSessionRegistry;
         this.deviceRepository = deviceRepository;
-        this.userRepository = userRepository;
+        this.authService = authService;
         this.sessionRepository = sessionRepository;
-        this.jwtService = jwtService;
         this.objectMapper = objectMapper;
     }
 
@@ -60,29 +55,9 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
         try {
             Map<String, String> params = parseQueryParams(session.getUri());
 
-            String token = params.get("token");
-            if (token == null || token.isBlank()) {
-                sendErrorAndClose(session, null, "Authentication required: missing token parameter", 4001);
-                return;
-            }
-
-            // 1. Authenticate admin user
-            JwtClaims claims;
-            try {
-                claims = jwtService.validateAndParse(token);
-            } catch (Exception e) {
-                sendErrorAndClose(session, null, "Authentication failed: invalid or expired token", 4001);
-                return;
-            }
-
-            User adminUser = userRepository.findById(claims.userId())
-                    .filter(u -> "ACTIVE".equalsIgnoreCase(u.getAccountStatus()))
-                    .orElse(null);
-
-            if (adminUser == null) {
-                sendErrorAndClose(session, null, "Unauthorized: user account is inactive or not found", 4003);
-                return;
-            }
+            // 1. Authenticate + authorise (valid token, active account, WRITE on Employees & Devices).
+            //    No anonymous / "first active user" fallback: this endpoint runs commands on employee laptops.
+            User adminUser = authService.authenticate(session, params);
 
             // 2. Resolve target device
             String deviceIdStr = params.get("deviceId");
@@ -99,7 +74,7 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
                 devOpt = deviceRepository.findById(deviceId);
             }
             if (devOpt.isEmpty() && serialNumber != null && !serialNumber.isBlank()) {
-                devOpt = deviceRepository.findBySerialNumber(serialNumber.trim());
+                devOpt = deviceRepository.findBySerialNumberIgnoreCase(serialNumber.trim());
             }
 
             if (devOpt.isEmpty()) {
@@ -108,6 +83,7 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
             }
 
             Device device = devOpt.get();
+            authService.authorizeDevice(adminUser, device);
             deviceId = device.getDeviceId();
             serialNumber = device.getSerialNumber();
 
@@ -166,6 +142,9 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
                     .timestamp(System.currentTimeMillis())
                     .build());
 
+        } catch (WebSocketAuthService.AuthFailure af) {
+            log.warn("[AdminTerminalWS] Rejected connection {}: {}", session.getId(), af.getMessage());
+            sendErrorAndClose(session, null, af.getMessage(), af.closeCode);
         } catch (Exception e) {
             log.error("[AdminTerminalWS] Error during admin handshake: {}", e.getMessage(), e);
             sendErrorAndClose(session, null, "Internal relay error: " + e.getMessage(), 4500);
@@ -197,6 +176,7 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
                         break;
 
                     case "TERMINAL_DISCONNECT":
+                        msg.setSessionId(pair.sessionId);
                         sendJson(pair.agentSession, msg);
                         terminalSessionRegistry.remove(pair.sessionId);
                         updateSessionClosed(pair.sessionId);
