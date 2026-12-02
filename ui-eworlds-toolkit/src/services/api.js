@@ -1,6 +1,14 @@
+/**
+ * Centralized API & Backend URL Configuration
+ * Supports both LOCAL DEVELOPMENT (http://localhost:8080)
+ * and PRODUCTION (Render Cloud Deployment).
+ */
+
 export function normalizeApiBaseUrl(raw) {
   if (!raw || typeof raw !== "string") {
-    return "https://asset-management-backend-o8dh.onrender.com/api/v1";
+    return import.meta.env.DEV
+      ? "http://localhost:8080/api/v1"
+      : "https://asset-management-backend-o8dh.onrender.com/api/v1";
   }
   let url = raw.trim().replace(/\/+$/, "");
   if (!url.endsWith("/api/v1") && !url.endsWith("/api")) {
