@@ -20,12 +20,15 @@ function formatRelativeTime(dateString) {
 function resolveAlertStyling(alert) {
   const type = (alert.type || "").toUpperCase();
   const severity = (alert.severity || "").toUpperCase();
+  const title = (alert.title || "").toUpperCase();
+
+  const isLicense = type === "LICENSE" || type.includes("LICENSE") || title.includes("LICENSE");
 
   let icon = "shield-alert";
-  if (type === "VULNERABILITY") icon = "shield-alert";
+  if (isLicense) icon = "key";
+  else if (type === "VULNERABILITY") icon = "shield-alert";
   else if (type === "DISK") icon = "database";
   else if (type === "DEVICE") icon = "wifi";
-  else if (type === "LICENSE") icon = "key";
   else if (type === "WARRANTY") icon = "shield-check";
   else if (alert.icon) icon = alert.icon;
 
@@ -47,7 +50,7 @@ function resolveAlertStyling(alert) {
   }
 
   return {
-    icon: alert.icon || icon,
+    icon: isLicense ? "key" : (alert.icon || icon),
     iconBg: alert.iconBg || iconBg,
     iconColor: alert.iconColor || iconColor,
   };

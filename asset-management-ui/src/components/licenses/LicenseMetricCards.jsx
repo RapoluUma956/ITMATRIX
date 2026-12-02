@@ -1,6 +1,7 @@
 import React from "react";
 import { MetricCards } from "../common";
 import {
+  KeyIcon,
   StackIcon,
   UsersIcon,
   UserSingleIcon,
@@ -15,7 +16,7 @@ export default function LicenseMetricCards({ metrics, loading = false }) {
       title: "Total Licenses",
       value: loading ? "—" : (metrics?.totalLicenses ?? 0),
       caption: "Active software",
-      icon: StackIcon,
+      icon: KeyIcon,
       iconColor: "#1976D2",
       iconBg: "#E3F2FD",
     },

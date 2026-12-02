@@ -32,7 +32,6 @@ export default function DeleteLaptopModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      closeOnBackdrop={false}
       title="Delete Laptop Device"
       subtitle="Confirm deletion of laptop hardware record from the system registry"
       size="md"

@@ -266,6 +266,7 @@ export default function LicenseTable({
     <DataTable
       data={licenses}
       columns={columns}
+      minWidth={800}
       keyField="licenseId"
       showSerialNo={true}
       serialNoHeader="#"

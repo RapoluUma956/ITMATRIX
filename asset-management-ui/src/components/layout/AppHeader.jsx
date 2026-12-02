@@ -238,11 +238,11 @@ export default function AppHeader() {
         <Link
           to="/dashboard"
           className="flex items-center shrink-0 select-none group focus:outline-none py-0.5"
-          title="TechAura - IT Asset Management"
+          title="ITMATRIX - IT Asset Management"
         >
           <img
-            src="/title.png"
-            alt="TechAura Logo"
+            src="/ITMATRIX_logo.png"
+            alt="ITMATRIX Logo"
             className="h-8 sm:h-8.5 md:h-9 w-auto max-w-[155px] sm:max-w-[170px] object-contain transition-transform duration-200 group-hover:scale-[1.02]"
           />
         </Link>

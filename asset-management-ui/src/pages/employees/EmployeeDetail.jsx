@@ -670,7 +670,7 @@ export default function EmployeeDetail() {
   }
 
   return (
-    <div className="space-y-6 text-[#24211D]">
+    <div className="space-y-6 text-[#24211D] w-full max-w-full min-w-0">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-sm animate-fadeIn">
@@ -754,7 +754,7 @@ export default function EmployeeDetail() {
       />
 
       {/* 3. Tab Contents with Loading State */}
-      <div className="min-h-[420px]">
+      <div className="min-h-[420px] w-full max-w-full min-w-0">
         {tabLoading && !hasActiveTabData ? (
           <div className="rounded-2xl border border-[#DCE5E1] bg-white p-8 shadow-sm animate-pulse space-y-4">
             <div className="h-6 w-48 rounded bg-slate-100" />

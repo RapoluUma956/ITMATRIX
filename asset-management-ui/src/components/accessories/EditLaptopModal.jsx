@@ -73,7 +73,6 @@ export default function EditLaptopModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      closeOnBackdrop={false}
       title="Edit Laptop Device"
       subtitle={`Update hardware identification and status for ${laptop.serialNumber}`}
       size="md"

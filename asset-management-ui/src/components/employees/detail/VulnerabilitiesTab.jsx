@@ -124,6 +124,7 @@ export default function VulnerabilitiesTab({ vulnerabilities = [] }) {
       <DataTable
         data={filteredData}
         columns={columns}
+        minWidth={850}
         keyField="id"
         showSerialNo={true}
         serialNoHeader="#"
