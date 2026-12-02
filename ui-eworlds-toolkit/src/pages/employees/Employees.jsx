@@ -122,6 +122,11 @@ export default function Employees() {
           email: emp.email,
           phone: emp.phone,
           role: emp.designation || emp.role || "—",
+          profileImage: emp.profileImage || null,
+          reportingManagerId:
+            emp.reportingManagerId ?? emp.reportsTo?.employeeId ?? null,
+          reportingManagerName:
+            emp.reportingManagerName || emp.reportsTo?.fullName || null,
           accountStatus: emp.status || "ACTIVE",
           deviceStatus:
             emp.device?.connectionStatus ||

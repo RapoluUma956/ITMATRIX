@@ -62,8 +62,16 @@ export default function EmployeeTable({
         const initials = getInitials(emp.employeeName);
         return (
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBF3FB] font-bold text-xs text-[#0065BD] ring-2 ring-white shadow-xs">
-              {initials}
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EBF3FB] font-bold text-xs text-[#0065BD] ring-2 ring-white shadow-xs">
+              {emp.profileImage ? (
+                <img
+                  src={emp.profileImage}
+                  alt={emp.employeeName || "Employee"}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                initials
+              )}
             </div>
             <div>
               <div className="font-bold text-sm text-[#1C252E] group-hover:text-[#0065BD] transition-colors">
@@ -84,6 +92,16 @@ export default function EmployeeTable({
       render: (emp) => (
         <span className="text-sm font-medium text-[#334155]">
           {emp.role || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "reportingManagerName",
+      header: "Reporting Manager",
+      width: "165px",
+      render: (emp) => (
+        <span className="text-sm font-medium text-[#334155]">
+          {emp.reportingManagerName || "—"}
         </span>
       ),
     },
@@ -186,7 +204,7 @@ export default function EmployeeTable({
       data={employees}
       columns={columns}
       keyField="id"
-      minWidth={850}
+      minWidth={980}
       showSerialNo={true}
       serialNoHeader="#"
       currentPage={currentPage}

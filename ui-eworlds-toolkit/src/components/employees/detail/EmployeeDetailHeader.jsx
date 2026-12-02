@@ -150,8 +150,16 @@ export default function EmployeeDetailHeader({
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             {/* Avatar with status indicator */}
             <div className="relative shrink-0">
-              <div className="flex h-18 w-18 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1C252E] to-[#0065BD] text-xl font-extrabold text-white shadow-md ring-4 ring-[#EBF3FB]">
-                {initials}
+              <div className="flex h-18 w-18 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#1C252E] to-[#0065BD] text-xl font-extrabold text-white shadow-md ring-4 ring-[#EBF3FB]">
+                {employee.profileImage ? (
+                  <img
+                    src={employee.profileImage}
+                    alt={employee.employeeName || "Employee"}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  initials
+                )}
               </div>
               <span
                 className={`absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-2 border-white ${
@@ -230,12 +238,10 @@ export default function EmployeeDetailHeader({
                   </div>
                 )}
 
-                {employee.manager && (
-                  <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAFAFA] px-2.5 py-1 text-[#5C7370] border border-[#EBF0EE]">
-                    <span className="font-semibold text-[#1C252E]">Reports to:</span>
-                    <span>{employee.manager}</span>
-                  </div>
-                )}
+                <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAFAFA] px-2.5 py-1 text-[#5C7370] border border-[#EBF0EE]">
+                  <span className="font-semibold text-[#1C252E]">Reports to:</span>
+                  <span>{employee.manager || "Unassigned"}</span>
+                </div>
               </div>
             </div>
           </div>
