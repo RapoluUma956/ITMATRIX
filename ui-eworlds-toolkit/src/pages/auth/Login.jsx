@@ -94,7 +94,7 @@ export default function Login() {
           <img
             src="/ITMATRIX_logo.png"
             alt="ITMATRIX Logo"
-            className="h-12 sm:h-14 w-auto object-contain mb-3"
+            className="h-24 sm:h-26 w-auto object-contain mb-3"
           />
           <Typography
             variant="h5"

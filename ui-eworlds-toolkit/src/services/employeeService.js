@@ -80,5 +80,24 @@ export const employeeService = {
   unassignEmployeeDevice(employeeId) {
     return api.delete(`/employees/${employeeId}/device`);
   },
+
+  // 15. Update Reporting Manager
+  updateReportingManager(employeeId, reportingManagerId) {
+    return api.patch(`/employees/${employeeId}/reporting-manager`, {
+      reportingManagerId,
+    });
+  },
+
+  // 16. Get Direct Reports for Manager
+  getDirectReports(managerId) {
+    return api.get(`/employees/${managerId}/direct-reports`);
+  },
+
+  // 17. Update Profile Image
+  updateProfileImage(employeeId, profileImage) {
+    return api.patch(`/employees/${employeeId}/profile-image`, {
+      profileImage,
+    });
+  },
 };
 

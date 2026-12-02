@@ -356,8 +356,16 @@ export default function AppHeader() {
             }`}
             title={`${profileName} (${profileRole})`}
           >
-            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#0065BD] text-xs font-bold text-white shadow-xs">
-              {profileInitials}
+            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center overflow-hidden rounded-full bg-[#0065BD] text-xs font-bold text-white shadow-xs">
+              {user?.profileImage ? (
+                <img
+                  src={user.profileImage}
+                  alt={profileName}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                profileInitials
+              )}
             </div>
             <div className="hidden text-left text-xs sm:block">
               <p className="font-bold leading-tight text-[#1C252E]">{profileName}</p>

@@ -605,6 +605,7 @@ export default function EmployeeDetail() {
   // Unified header employee object
   const headerEmployee = useMemo(() => {
     if (!profile) return null;
+    const activeDev = deviceData?.device || profile.assignedDevice;
     return {
       id: profile.employeeId,
       employeeId: profile.employeeCode || `EMP-${profile.employeeId}`,
@@ -616,11 +617,20 @@ export default function EmployeeDetail() {
       role: profile.designation || "Engineering",
       department: profile.department || "Enterprise Engineering",
       officeLocation: profile.location || "Corporate Headquarters",
-      manager: profile.reportsTo?.fullName || "IT Endpoint Administrator",
+      manager:
+        profile.reportsTo?.fullName ||
+        profile.reportingManagerName ||
+        null,
+      reportingManagerId:
+        profile.reportingManagerId ?? profile.reportsTo?.employeeId ?? null,
+      profileImage: profile.profileImage || null,
+      serialNumber: activeDev?.serialNumber || null,
+      deviceName: activeDev?.deviceName || null,
+      assignedDevice: profile.assignedDevice || null,
       joinedDate: profile.dateOfJoining || "—",
       accountStatus: profile.employmentStatus || "ACTIVE",
     };
-  }, [profile]);
+  }, [profile, deviceData]);
 
   // Unified header device object
   const headerDevice = useMemo(() => {
@@ -775,6 +785,7 @@ export default function EmployeeDetail() {
                   networkAdapters={deviceData.networkAdapters}
                   deviceHistory={deviceData.deviceHistory}
                   rawDbDevice={deviceData.rawDbDevice}
+                  employee={profile?.employee || headerEmployee}
                 />
               ) : (
                 <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-12 text-center space-y-4">
