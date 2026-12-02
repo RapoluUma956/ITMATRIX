@@ -132,6 +132,7 @@ public class UserService {
         user.setPasswordHash(passwordEncoder.encode(rawPassword));
 
         user.setDesignation(request.designation());
+        user.setReportingManager(resolveReportingManager(userRepository, request.reportingManagerId(), null));
         user.setDateOfJoining(request.dateOfJoining() != null ? request.dateOfJoining() : LocalDate.now());
         user.setAccountStatus("ACTIVE");
         user.setMustChangePassword(true);
@@ -176,6 +177,11 @@ public class UserService {
         }
 
         user.setDesignation(request.designation());
+        if (request.reportingManagerId() != null) {
+            user.setReportingManager(request.reportingManagerId() <= 0
+                    ? null
+                    : resolveReportingManager(userRepository, request.reportingManagerId(), userId));
+        }
         if (request.dateOfJoining() != null) {
             user.setDateOfJoining(request.dateOfJoining());
         }
@@ -209,10 +215,59 @@ public class UserService {
             deviceAssignmentRepository.deleteAll(assignments);
         }
 
+        // Clear self-referencing reporting_manager pointers to this user before deletion
+        userRepository.clearReportingManagerByManagerId(id);
+
         // Delete user roles for this user so foreign key constraint is satisfied
         userRoleRepository.deleteByUser(user);
 
         userRepository.delete(user);
+    }
+
+    @Transactional
+    public UserResponse updateReportingManager(Long userId, Long reportingManagerId) {
+        User user = getUserEntityById(userId);
+        user.setReportingManager(reportingManagerId == null || reportingManagerId <= 0
+                ? null
+                : resolveReportingManager(userRepository, reportingManagerId, userId));
+        User saved = userRepository.save(user);
+        DeviceAssignment da = deviceAssignmentRepository.findByUser_UserIdAndStatus(userId, "ACTIVE").orElse(null);
+        Device dev = da != null ? da.getDevice() : deviceRepository.findByCurrentUserId(userId).orElse(null);
+        return toResponse(saved, da, dev);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserResponse> getDirectReports(Long managerId) {
+        getUserEntityById(managerId);
+        return userRepository.findByReportingManager_UserId(managerId).stream()
+                .map(u -> {
+                    DeviceAssignment da = deviceAssignmentRepository.findByUser_UserIdAndStatus(u.getUserId(), "ACTIVE").orElse(null);
+                    Device dev = da != null ? da.getDevice() : deviceRepository.findByCurrentUserId(u.getUserId()).orElse(null);
+                    return toResponse(u, da, dev);
+                })
+                .toList();
+    }
+
+    public static User resolveReportingManager(UserRepository repo, Long reportingManagerId, Long selfUserId) {
+        if (reportingManagerId == null || reportingManagerId <= 0) {
+            return null;
+        }
+        if (selfUserId != null && reportingManagerId.equals(selfUserId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "An employee cannot be their own reporting manager");
+        }
+        return repo.findById(reportingManagerId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Reporting manager not found with id: " + reportingManagerId));
+    }
+
+    public static String formatFullName(User user) {
+        if (user == null) {
+            return null;
+        }
+        String first = user.getFirstName() != null ? user.getFirstName().trim() : "";
+        String last = user.getLastName() != null ? user.getLastName().trim() : "";
+        String combined = (first + " " + last).trim();
+        return combined.isEmpty() ? null : combined;
     }
 
     @Transactional
@@ -331,6 +386,10 @@ public class UserService {
             vulnerabilities = vulnerabilityRepository.findByDevice_DeviceId(device.getDeviceId());
         }
 
+        User manager = user.getReportingManager();
+        Long reportingManagerId = manager != null ? manager.getUserId() : null;
+        String reportingManagerName = formatFullName(manager);
+
         return new EmployeeDetailResponse(
                 user.getUserId(),
                 user.getEmployeeCode(),
@@ -348,7 +407,9 @@ public class UserService {
                 assignmentHistory,
                 networkAdapters,
                 installedSoftware,
-                vulnerabilities
+                vulnerabilities,
+                reportingManagerId,
+                reportingManagerName
         );
     }
 
@@ -391,6 +452,10 @@ public class UserService {
         String assignedConnectionStatus = dev != null ? dev.getConnectionStatus() : null;
         LocalDate assignedWarrantyDate = dev != null ? dev.getWarrantyEndDate() : null;
 
+        User manager = user.getReportingManager();
+        Long reportingManagerId = manager != null ? manager.getUserId() : null;
+        String reportingManagerName = formatFullName(manager);
+
         return new UserResponse(
                 user.getUserId(),
                 user.getEmployeeCode(),
@@ -408,7 +473,9 @@ public class UserService {
                 assignedDeviceName,
                 assignedDeviceStatus,
                 assignedConnectionStatus,
-                assignedWarrantyDate
+                assignedWarrantyDate,
+                reportingManagerId,
+                reportingManagerName
         );
     }
 }

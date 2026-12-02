@@ -36,8 +36,26 @@ public class EmployeeDtos {
             String designation,
             String role,
             String status,
-            EmployeeDeviceSummaryDto device
-    ) {}
+            EmployeeDeviceSummaryDto device,
+            Long reportingManagerId,
+            String reportingManagerName
+    ) {
+        public EmployeeSummaryDto(
+                Long employeeId,
+                String employeeCode,
+                String firstName,
+                String lastName,
+                String fullName,
+                String email,
+                String phone,
+                String designation,
+                String role,
+                String status,
+                EmployeeDeviceSummaryDto device
+        ) {
+            this(employeeId, employeeCode, firstName, lastName, fullName, email, phone, designation, role, status, device, null, null);
+        }
+    }
 
     public record EmployeeDeviceSummaryDto(
             Long deviceId,
@@ -102,8 +120,28 @@ public class EmployeeDtos {
             Long deviceId,
             String password,
             Long roleId,
-            String roleName
-    ) {}
+            String roleName,
+            Long reportingManagerId
+    ) {
+        public CreateEmployeeRequest(
+                String employeeCode,
+                String firstName,
+                String lastName,
+                String email,
+                String phone,
+                String designation,
+                LocalDate dateOfJoining,
+                DeviceAssignmentModeRequest deviceAssignment,
+                String serialNumber,
+                Long deviceId,
+                String password,
+                Long roleId,
+                String roleName
+        ) {
+            this(employeeCode, firstName, lastName, email, phone, designation, dateOfJoining,
+                    deviceAssignment, serialNumber, deviceId, password, roleId, roleName, null);
+        }
+    }
 
     public record UpdateEmployeeRequest(
             @NotBlank(message = "Employee code is required")
@@ -122,8 +160,28 @@ public class EmployeeDtos {
             String serialNumber,
             Long deviceId,
             Long roleId,
-            String roleName
-    ) {}
+            String roleName,
+            Long reportingManagerId
+    ) {
+        public UpdateEmployeeRequest(
+                String employeeCode,
+                String firstName,
+                String lastName,
+                String email,
+                String phone,
+                String designation,
+                LocalDate dateOfJoining,
+                String accountStatus,
+                DeviceAssignmentModeRequest deviceAssignment,
+                String serialNumber,
+                Long deviceId,
+                Long roleId,
+                String roleName
+        ) {
+            this(employeeCode, firstName, lastName, email, phone, designation, dateOfJoining,
+                    accountStatus, deviceAssignment, serialNumber, deviceId, roleId, roleName, null);
+        }
+    }
 
     public record CreateEmployeeResponse(
             String message,
@@ -139,8 +197,23 @@ public class EmployeeDtos {
             String email,
             String designation,
             String status,
-            String role
-    ) {}
+            String role,
+            Long reportingManagerId,
+            String reportingManagerName
+    ) {
+        public EmployeeCreatedDto(
+                Long employeeId,
+                String employeeCode,
+                String firstName,
+                String lastName,
+                String email,
+                String designation,
+                String status,
+                String role
+        ) {
+            this(employeeId, employeeCode, firstName, lastName, email, designation, status, role, null, null);
+        }
+    }
 
     public record AssignedDeviceSummaryDto(
             Long deviceId,
@@ -164,8 +237,33 @@ public class EmployeeDtos {
             LocalDate dateOfJoining,
             EmployeeReportsToDto reportsTo,
             EmployeeAssignedDeviceDto assignedDevice,
-            EmployeeSummaryCountsDto summary
-    ) {}
+            EmployeeSummaryCountsDto summary,
+            Long reportingManagerId,
+            String reportingManagerName
+    ) {
+        public EmployeeProfileResponse(
+                Long employeeId,
+                String employeeCode,
+                String firstName,
+                String lastName,
+                String fullName,
+                String email,
+                String phone,
+                String designation,
+                String department,
+                String location,
+                String employmentStatus,
+                LocalDate dateOfJoining,
+                EmployeeReportsToDto reportsTo,
+                EmployeeAssignedDeviceDto assignedDevice,
+                EmployeeSummaryCountsDto summary
+        ) {
+            this(employeeId, employeeCode, firstName, lastName, fullName, email, phone, designation,
+                    department, location, employmentStatus, dateOfJoining, reportsTo, assignedDevice, summary,
+                    reportsTo != null ? reportsTo.employeeId() : null,
+                    reportsTo != null ? reportsTo.fullName() : null);
+        }
+    }
 
     public record EmployeeReportsToDto(
             Long employeeId,

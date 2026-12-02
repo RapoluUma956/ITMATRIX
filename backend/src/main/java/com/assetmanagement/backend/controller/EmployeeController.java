@@ -1,11 +1,14 @@
 package com.assetmanagement.backend.controller;
 
+import com.assetmanagement.backend.dto.ReportingManagerRequest;
 import com.assetmanagement.backend.dto.employee.EmployeeDtos.*;
 import com.assetmanagement.backend.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping({"/api/v1/employees", "/api/employees"})
@@ -143,6 +146,21 @@ public class EmployeeController {
     @DeleteMapping("/{id}/device")
     public ResponseEntity<UnassignDeviceResponse> unassignDevice(@PathVariable Long id) {
         return ResponseEntity.ok(employeeService.unassignDevice(id));
+    }
+
+    // 13. Update Reporting Manager
+    @PatchMapping("/{id}/reporting-manager")
+    public ResponseEntity<EmployeeProfileResponse> updateReportingManager(
+            @PathVariable Long id,
+            @RequestBody ReportingManagerRequest request) {
+        return ResponseEntity.ok(employeeService.updateReportingManager(
+                id, request != null ? request.reportingManagerId() : null));
+    }
+
+    // 14. Direct Reports for Manager
+    @GetMapping("/{id}/direct-reports")
+    public ResponseEntity<List<EmployeeSummaryDto>> getDirectReports(@PathVariable Long id) {
+        return ResponseEntity.ok(employeeService.getDirectReports(id));
     }
 }
 

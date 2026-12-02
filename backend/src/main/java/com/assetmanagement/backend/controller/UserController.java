@@ -2,6 +2,7 @@ package com.assetmanagement.backend.controller;
 
 import com.assetmanagement.backend.dto.AssignDeviceRequest;
 import com.assetmanagement.backend.dto.EmployeeDetailResponse;
+import com.assetmanagement.backend.dto.ReportingManagerRequest;
 import com.assetmanagement.backend.dto.UserRequest;
 import com.assetmanagement.backend.dto.UserResponse;
 import com.assetmanagement.backend.service.UserService;
@@ -82,6 +83,18 @@ public class UserController {
             @PathVariable Long id,
             @Valid @RequestBody UserRequest request) {
         return ResponseEntity.ok(userService.updateUser(id, request));
+    }
+
+    @PatchMapping("/{id}/reporting-manager")
+    public ResponseEntity<UserResponse> updateReportingManager(
+            @PathVariable Long id,
+            @RequestBody ReportingManagerRequest request) {
+        return ResponseEntity.ok(userService.updateReportingManager(id, request != null ? request.reportingManagerId() : null));
+    }
+
+    @GetMapping("/{id}/direct-reports")
+    public ResponseEntity<List<UserResponse>> getDirectReports(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getDirectReports(id));
     }
 
     @DeleteMapping("/{id}")

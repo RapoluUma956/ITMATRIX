@@ -34,7 +34,9 @@ public record UserRequest(
 
         String serialNumber,
 
-        Long deviceId
+        Long deviceId,
+
+        Long reportingManagerId
 ) {
         public UserRequest(
                 String employeeCode,
@@ -46,7 +48,7 @@ public record UserRequest(
                 String designation,
                 LocalDate dateOfJoining
         ) {
-                this(employeeCode, firstName, lastName, email, phone, password, designation, dateOfJoining, null, null);
+                this(employeeCode, firstName, lastName, email, phone, password, designation, dateOfJoining, null, null, null);
         }
 
         public UserRequest(
@@ -60,6 +62,21 @@ public record UserRequest(
                 LocalDate dateOfJoining,
                 String serialNumber
         ) {
-                this(employeeCode, firstName, lastName, email, phone, password, designation, dateOfJoining, serialNumber, null);
+                this(employeeCode, firstName, lastName, email, phone, password, designation, dateOfJoining, serialNumber, null, null);
+        }
+
+        public UserRequest(
+                String employeeCode,
+                String firstName,
+                String lastName,
+                String email,
+                String phone,
+                String password,
+                String designation,
+                LocalDate dateOfJoining,
+                String serialNumber,
+                Long deviceId
+        ) {
+                this(employeeCode, firstName, lastName, email, phone, password, designation, dateOfJoining, serialNumber, deviceId, null);
         }
 }

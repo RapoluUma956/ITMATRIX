@@ -232,6 +232,7 @@ public class EmployeeService {
                     ? userRoles.get(0).getRole().getRoleName()
                     : "EMPLOYEE";
 
+            User reportingManager = user.getReportingManager();
             EmployeeSummaryDto dto = new EmployeeSummaryDto(
                     user.getUserId(),
                     user.getEmployeeCode(),
@@ -243,7 +244,9 @@ public class EmployeeService {
                     user.getDesignation() != null ? user.getDesignation() : "Employee",
                     assignedRoleName,
                     user.getAccountStatus() != null ? user.getAccountStatus() : "ACTIVE",
-                    deviceDto
+                    deviceDto,
+                    reportingManager != null ? reportingManager.getUserId() : null,
+                    UserService.formatFullName(reportingManager)
             );
             list.add(dto);
         }
@@ -432,6 +435,7 @@ public class EmployeeService {
         user.setEmail(request.email().trim());
         user.setPhone(request.phone() != null ? request.phone().trim() : "");
         user.setDesignation(request.designation() != null ? request.designation().trim() : "Software Engineer");
+        user.setReportingManager(UserService.resolveReportingManager(userRepository, request.reportingManagerId(), null));
         user.setDateOfJoining(request.dateOfJoining() != null ? request.dateOfJoining() : LocalDate.now());
         user.setAccountStatus("ACTIVE");
         user.setMustChangePassword(true);
@@ -531,6 +535,7 @@ public class EmployeeService {
 
         String finalRoleName = assignedRole != null ? assignedRole.getRoleName() : "EMPLOYEE";
 
+        User savedManager = savedUser.getReportingManager();
         EmployeeCreatedDto empDto = new EmployeeCreatedDto(
                 savedUser.getUserId(),
                 savedUser.getEmployeeCode(),
@@ -539,7 +544,9 @@ public class EmployeeService {
                 savedUser.getEmail(),
                 savedUser.getDesignation(),
                 savedUser.getAccountStatus(),
-                finalRoleName
+                finalRoleName,
+                savedManager != null ? savedManager.getUserId() : null,
+                UserService.formatFullName(savedManager)
         );
 
         return new CreateEmployeeResponse("Employee created successfully", empDto, assignedDeviceDto);
@@ -579,6 +586,11 @@ public class EmployeeService {
         user.setLastName(request.lastName() != null ? request.lastName().trim() : "");
         user.setPhone(request.phone() != null ? request.phone().trim() : "");
         user.setDesignation(request.designation() != null ? request.designation().trim() : "Software Engineer");
+        if (request.reportingManagerId() != null) {
+            user.setReportingManager(request.reportingManagerId() <= 0
+                    ? null
+                    : UserService.resolveReportingManager(userRepository, request.reportingManagerId(), employeeId));
+        }
 
         if (request.dateOfJoining() != null) {
             user.setDateOfJoining(request.dateOfJoining());
@@ -745,8 +757,71 @@ public class EmployeeService {
         // 8. Delete user roles
         userRoleRepository.deleteByUser(user);
 
+        // 8.5. Clear self-referencing reporting_manager pointers before deleting user
+        userRepository.clearReportingManagerByManagerId(employeeId);
+
         // 9. Delete user
         userRepository.delete(user);
+    }
+
+    @Transactional
+    public EmployeeProfileResponse updateReportingManager(Long employeeId, Long reportingManagerId) {
+        authorizationService.validateAccess("EMPLOYEES_DEVICES", "WRITE");
+        User user = getUserOrThrow(employeeId);
+        user.setReportingManager(reportingManagerId == null || reportingManagerId <= 0
+                ? null
+                : UserService.resolveReportingManager(userRepository, reportingManagerId, employeeId));
+        userRepository.save(user);
+        return getEmployeeProfile(employeeId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmployeeSummaryDto> getDirectReports(Long managerId) {
+        authorizationService.validateEmployeeAccess(managerId, "EMPLOYEES_DEVICES", "READ");
+        getUserOrThrow(managerId);
+        List<User> reports = userRepository.findByReportingManager_UserId(managerId);
+        List<EmployeeSummaryDto> dtos = new ArrayList<>();
+        for (User u : reports) {
+            DeviceAssignment activeDa = deviceAssignmentRepository.findByUser_UserIdAndStatus(u.getUserId(), "ACTIVE").orElse(null);
+            Device device = activeDa != null ? activeDa.getDevice() : deviceRepository.findByCurrentUserId(u.getUserId()).orElse(null);
+            String fullName = UserService.formatFullName(u);
+            if (fullName == null) {
+                fullName = "Employee " + u.getUserId();
+            }
+            EmployeeDeviceSummaryDto deviceDto = null;
+            if (device != null) {
+                String devName = device.getDeviceName() != null && !device.getDeviceName().isBlank()
+                        ? device.getDeviceName()
+                        : ((device.getBrand() != null ? device.getBrand() : "") + " " + (device.getModel() != null ? device.getModel() : "Laptop")).trim();
+                deviceDto = new EmployeeDeviceSummaryDto(
+                        device.getDeviceId(),
+                        devName,
+                        device.getSerialNumber(),
+                        device.getDeviceStatus() != null ? device.getDeviceStatus() : "ACTIVE",
+                        heartbeatMonitorService.resolveEffectiveStatus(device),
+                        device.getWarrantyEndDate()
+                );
+            }
+            List<UserRole> roles = userRoleRepository.findByUser(u);
+            String assignedRole = (roles != null && !roles.isEmpty()) ? roles.get(0).getRole().getRoleName() : "EMPLOYEE";
+            User rm = u.getReportingManager();
+            dtos.add(new EmployeeSummaryDto(
+                    u.getUserId(),
+                    u.getEmployeeCode(),
+                    u.getFirstName(),
+                    u.getLastName(),
+                    fullName,
+                    u.getEmail(),
+                    u.getPhone(),
+                    u.getDesignation() != null ? u.getDesignation() : "Employee",
+                    assignedRole,
+                    u.getAccountStatus() != null ? u.getAccountStatus() : "ACTIVE",
+                    deviceDto,
+                    rm != null ? rm.getUserId() : null,
+                    UserService.formatFullName(rm)
+            ));
+        }
+        return dtos;
     }
 
     // =========================================================
@@ -801,11 +876,16 @@ public class EmployeeService {
             fullName = user.getFirstName();
         }
 
-        EmployeeReportsToDto reportsTo = new EmployeeReportsToDto(
-                1L,
-                "IT Director",
-                "Director of Infrastructure"
-        );
+        User reportingManager = user.getReportingManager();
+        Long reportingManagerId = reportingManager != null ? reportingManager.getUserId() : null;
+        String reportingManagerName = UserService.formatFullName(reportingManager);
+        EmployeeReportsToDto reportsTo = reportingManager != null
+                ? new EmployeeReportsToDto(
+                        reportingManager.getUserId(),
+                        reportingManagerName,
+                        reportingManager.getDesignation() != null ? reportingManager.getDesignation() : "Manager"
+                )
+                : null;
 
         return new EmployeeProfileResponse(
                 user.getUserId(),
@@ -822,7 +902,9 @@ public class EmployeeService {
                 user.getDateOfJoining() != null ? user.getDateOfJoining() : LocalDate.of(2023, 11, 18),
                 reportsTo,
                 assignedDeviceDto,
-                summaryCounts
+                summaryCounts,
+                reportingManagerId,
+                reportingManagerName
         );
     }
 

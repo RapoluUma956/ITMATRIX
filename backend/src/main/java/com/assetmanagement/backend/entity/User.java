@@ -1,5 +1,6 @@
 package com.assetmanagement.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -45,6 +46,14 @@ public class User {
 
     @Column(name = "designation", length = 100)
     private String designation;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "reporting_manager_id",
+            foreignKey = @ForeignKey(name = "fk_users_reporting_manager")
+    )
+    @JsonIgnore
+    private User reportingManager;
 
     @Column(name = "profile_image", length = 500)
     private String profileImage;
@@ -135,6 +144,14 @@ public class User {
 
     public void setDesignation(String designation) {
         this.designation = designation;
+    }
+
+    public User getReportingManager() {
+        return reportingManager;
+    }
+
+    public void setReportingManager(User reportingManager) {
+        this.reportingManager = reportingManager;
     }
 
     public String getProfileImage() {

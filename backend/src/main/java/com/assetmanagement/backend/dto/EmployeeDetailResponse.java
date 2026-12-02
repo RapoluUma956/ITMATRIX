@@ -25,6 +25,32 @@ public record EmployeeDetailResponse(
         List<DeviceAssignmentDto> assignmentHistory,
         List<DeviceNetwork> networkAdapters,
         List<InstalledSoftware> installedSoftware,
-        List<Vulnerability> vulnerabilities
-) {}
+        List<Vulnerability> vulnerabilities,
+        Long reportingManagerId,
+        String reportingManagerName
+) {
+        public EmployeeDetailResponse(
+                Long userId,
+                String employeeCode,
+                String firstName,
+                String lastName,
+                String email,
+                String phone,
+                String designation,
+                String accountStatus,
+                LocalDate dateOfJoining,
+                LocalDateTime createdAt,
+                LocalDateTime updatedAt,
+                Device device,
+                DeviceAssignmentDto currentAssignment,
+                List<DeviceAssignmentDto> assignmentHistory,
+                List<DeviceNetwork> networkAdapters,
+                List<InstalledSoftware> installedSoftware,
+                List<Vulnerability> vulnerabilities
+        ) {
+                this(userId, employeeCode, firstName, lastName, email, phone, designation, accountStatus,
+                                dateOfJoining, createdAt, updatedAt, device, currentAssignment, assignmentHistory,
+                                networkAdapters, installedSoftware, vulnerabilities, null, null);
+        }
+}
 
