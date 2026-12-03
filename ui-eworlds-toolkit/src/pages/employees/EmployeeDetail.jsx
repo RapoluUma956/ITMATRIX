@@ -17,6 +17,7 @@ import {
 import { Modal, Button, ErrorState } from "../../components/common";
 import useAutoRefresh from "../../hooks/useAutoRefresh";
 import { usePermission } from "../../hooks/usePermission";
+import { useAuth } from "../../hooks/useAuth";
 
 function formatUptime(seconds) {
   if (!seconds && seconds !== 0) return "—";
@@ -33,6 +34,7 @@ export default function EmployeeDetail() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { canWrite } = usePermission();
+  const { user: authUser, updateUserProfileImage } = useAuth();
   const canWriteEmployees = canWrite("EMPLOYEES_DEVICES");
 
   // Tab state synced with search param ?tab=
@@ -708,6 +710,30 @@ export default function EmployeeDetail() {
         onExport={handleExportSpecs}
         onEdit={() => setIsEditModalOpen(true)}
         onDelete={() => setIsDeleteModalOpen(true)}
+        onProfileImageChange={
+          canWriteEmployees ||
+          (authUser?.id != null && Number(authUser.id) === Number(headerEmployee?.id))
+            ? async (profileImage) => {
+                const updated = await employeeService.updateProfileImage(
+                  headerEmployee.id,
+                  profileImage
+                );
+                if (updated) {
+                  setProfile(updated);
+                } else {
+                  await fetchProfile(true);
+                }
+                if (
+                  authUser?.id != null &&
+                  Number(authUser.id) === Number(headerEmployee?.id)
+                ) {
+                  updateUserProfileImage(updated?.profileImage ?? profileImage);
+                }
+                setToastMessage("Profile image updated successfully!");
+                setTimeout(() => setToastMessage(""), 5000);
+              }
+            : null
+        }
       />
 
       {/* Device Assignment Quick Actions Bar */}
@@ -942,10 +968,16 @@ export default function EmployeeDetail() {
         employee={headerEmployee}
         onClose={() => setIsEditModalOpen(false)}
         onSave={async (employeeId, payload) => {
-          await employeeService.updateEmployee(employeeId, payload);
+          const updated = await employeeService.updateEmployee(employeeId, payload);
           setIsEditModalOpen(false);
           setToastMessage("Employee details updated successfully!");
-          await fetchProfile();
+          if (updated) {
+            setProfile(updated);
+          }
+          if (authUser?.id != null && Number(authUser.id) === Number(employeeId)) {
+            updateUserProfileImage(updated?.profileImage ?? (payload.profileImage || null));
+          }
+          await fetchProfile(true);
           await fetchActiveTabData();
           setTimeout(() => setToastMessage(""), 5000);
         }}

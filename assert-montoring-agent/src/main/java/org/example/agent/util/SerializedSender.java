@@ -1,5 +1,8 @@
 package org.example.agent.util;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.net.http.WebSocket;
 import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
@@ -18,6 +21,8 @@ import java.util.function.Function;
  * naturally throttled (stale frames are dropped, never queued) when the link is slow.
  */
 public final class SerializedSender {
+
+    private static final Logger log = LoggerFactory.getLogger(SerializedSender.class);
 
     private final String tag;
     private WebSocket socket;
@@ -92,7 +97,7 @@ public final class SerializedSender {
                 long now = System.currentTimeMillis();
                 if (now - lastErrorLogAt > 5000) {
                     lastErrorLogAt = now;
-                    System.err.println("[" + tag + "] WebSocket send failed: " + t);
+                    log.error("[{}] WebSocket send failed: {}", tag, t.toString());
                 }
             }
         });

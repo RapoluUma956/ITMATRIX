@@ -55,7 +55,7 @@ public class User {
     @JsonIgnore
     private User reportingManager;
 
-    @Column(name = "profile_image", length = 500)
+    @Column(name = "profile_image", columnDefinition = "TEXT")
     private String profileImage;
 
     @Column(name = "date_of_joining")

@@ -1,5 +1,8 @@
 package org.example.agent.desktop;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.awt.*;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.InputEvent;
@@ -22,6 +25,7 @@ import java.util.function.Supplier;
  */
 public class RemoteInputService {
 
+    private static final Logger log = LoggerFactory.getLogger(RemoteInputService.class);
     private static final long MAX_TRANSFER_BYTES = 100L * 1024 * 1024;
 
     private final Robot robot;
@@ -121,7 +125,7 @@ public class RemoteInputService {
                     break;
             }
         } catch (Exception e) {
-            System.err.println("[RemoteInput] Error executing input action '" + inputType + "': " + e.getMessage());
+            log.error("Error executing input action '{}': {}", inputType, e.getMessage());
         }
     }
 
@@ -140,9 +144,9 @@ public class RemoteInputService {
         try {
             StringSelection selection = new StringSelection(text);
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
-            System.out.println("[RemoteInput] Clipboard synchronized from admin (" + text.length() + " chars).");
+            log.info("Clipboard synchronized from admin ({} chars).", text.length());
         } catch (Exception e) {
-            System.err.println("[RemoteInput] Failed to set clipboard: " + e.getMessage());
+            log.error("Failed to set clipboard: {}", e.getMessage());
         }
     }
 
@@ -150,8 +154,7 @@ public class RemoteInputService {
         if (fileName == null || fileName.isBlank()) return;
         try {
             if (fileSize != null && fileSize > MAX_TRANSFER_BYTES) {
-                System.err.println("[RemoteInput] Rejected file transfer '" + fileName + "': " + fileSize
-                        + " bytes exceeds the " + MAX_TRANSFER_BYTES + " byte limit.");
+                log.warn("Rejected file transfer '{}': {} bytes exceeds the {} byte limit.", fileName, fileSize, MAX_TRANSFER_BYTES);
                 return;
             }
             File targetFolder = new File(new File(System.getProperty("user.home"), "Downloads"), "AssetManagement_Transfers");
@@ -172,9 +175,9 @@ public class RemoteInputService {
             openFiles.put(fileName, new FileOutputStream(outFile));
             openFilePaths.put(fileName, outFile);
             openFileBytes.put(fileName, 0L);
-            System.out.println("[RemoteInput] Receiving file transfer: " + outFile.getAbsolutePath() + " (" + fileSize + " bytes)");
+            log.info("Receiving file transfer: {} ({} bytes)", outFile.getAbsolutePath(), fileSize);
         } catch (Exception e) {
-            System.err.println("[RemoteInput] Failed to start file receive: " + e.getMessage());
+            log.error("Failed to start file receive: {}", e.getMessage());
         }
     }
 
@@ -185,7 +188,7 @@ public class RemoteInputService {
             byte[] bytes = Base64.getDecoder().decode(base64Data);
             long total = openFileBytes.merge(fileName, (long) bytes.length, Long::sum);
             if (total > MAX_TRANSFER_BYTES) {
-                System.err.println("[RemoteInput] File transfer '" + fileName + "' exceeded size limit; discarding.");
+                log.warn("File transfer '{}' exceeded size limit; discarding.", fileName);
                 discardTransfer(fileName);
                 return;
             }
@@ -196,10 +199,10 @@ public class RemoteInputService {
                 openFiles.remove(fileName);
                 openFileBytes.remove(fileName);
                 File done = openFilePaths.remove(fileName);
-                System.out.println("[RemoteInput] Completed file transfer: " + (done != null ? done.getAbsolutePath() : fileName));
+                log.info("Completed file transfer: {}", done != null ? done.getAbsolutePath() : fileName);
             }
         } catch (Exception e) {
-            System.err.println("[RemoteInput] Failed to write file chunk: " + e.getMessage());
+            log.error("Failed to write file chunk: {}", e.getMessage());
             discardTransfer(fileName);
         }
     }

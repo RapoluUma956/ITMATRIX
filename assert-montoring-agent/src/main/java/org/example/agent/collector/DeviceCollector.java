@@ -13,11 +13,15 @@ import org.example.agent.model.SecurityInfo;
 import org.example.agent.model.SoftwareInfo;
 import org.example.agent.model.StorageInfo;
 import org.example.agent.model.VulnerabilityInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 public class DeviceCollector {
+
+    private static final Logger log = LoggerFactory.getLogger(DeviceCollector.class);
 
     private final SystemInfo systemInfo;
 
@@ -56,366 +60,103 @@ public class DeviceCollector {
 
     public AssetReport collect() {
 
-        System.out.println();
-        System.out.println("======================================");
-        System.out.println("       DEVICE COLLECTION STARTED");
-        System.out.println("======================================");
-
+        log.info("Device telemetry collection started.");
 
         AssetReport report = new AssetReport();
 
-
-        /*
-         * =========================================================
-         * DEVICE IDENTITY
-         * =========================================================
-         */
-
         collectDeviceIdentity(report);
 
-
-        /*
-         * =========================================================
-         * CPU
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting CPU information..."
-        );
-
+        log.debug("Collecting CPU information...");
         try {
-
             CpuInfo cpu = cpuCollector.collect();
-
             report.setCpu(cpu);
-
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting CPU information"
-            );
-
-            e.printStackTrace();
+            log.error("Error collecting CPU information", e);
         }
 
-
-        /*
-         * =========================================================
-         * MEMORY
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting memory information..."
-        );
-
+        log.debug("Collecting memory information...");
         try {
-
-            MemoryInfo memory =
-                    memoryCollector.collect();
-
+            MemoryInfo memory = memoryCollector.collect();
             report.setMemory(memory);
-
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting memory information"
-            );
-
-            e.printStackTrace();
+            log.error("Error collecting memory information", e);
         }
 
-
-        /*
-         * =========================================================
-         * STORAGE
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting storage information..."
-        );
-
+        log.debug("Collecting storage information...");
         try {
-
-            StorageInfo storage =
-                    storageCollector.collect();
-
+            StorageInfo storage = storageCollector.collect();
             report.setStorage(storage);
-
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting storage information"
-            );
-
-            e.printStackTrace();
+            log.error("Error collecting storage information", e);
         }
 
-
-        /*
-         * =========================================================
-         * BATTERY
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting battery information..."
-        );
-
+        log.debug("Collecting battery information...");
         try {
-
-            BatteryInfo battery =
-                    batteryCollector.collect();
-
+            BatteryInfo battery = batteryCollector.collect();
             report.setBattery(battery);
-
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting battery information"
-            );
-
-            e.printStackTrace();
+            log.error("Error collecting battery information", e);
         }
 
-
-        /*
-         * =========================================================
-         * OPERATING SYSTEM
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting OS information..."
-        );
-
+        log.debug("Collecting OS information...");
         try {
-
-            OsInfo os =
-                    osCollector.collect();
-
+            OsInfo os = osCollector.collect();
             report.setOs(os);
-
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting OS information"
-            );
-
-            e.printStackTrace();
+            log.error("Error collecting OS information", e);
         }
 
-
-        /*
-         * =========================================================
-         * BIOS
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting BIOS information..."
-        );
-
+        log.debug("Collecting BIOS information...");
         try {
-
-            BiosInfo bios =
-                    biosCollector.collect();
-
+            BiosInfo bios = biosCollector.collect();
             report.setBios(bios);
-
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting BIOS information"
-            );
-
-            e.printStackTrace();
+            log.error("Error collecting BIOS information", e);
         }
 
-
-        /*
-         * =========================================================
-         * SECURITY
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting security information..."
-        );
-
+        log.debug("Collecting security information...");
         try {
-
-            SecurityInfo security =
-                    securityCollector.collect();
-
+            SecurityInfo security = securityCollector.collect();
             report.setSecurity(security);
-
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting security information"
-            );
-
-            e.printStackTrace();
+            log.error("Error collecting security information", e);
         }
 
-
-        /*
-         * =========================================================
-         * PERFORMANCE
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting performance information..."
-        );
-
+        log.debug("Collecting performance information...");
         try {
-
-            PerformanceInfo performance =
-                    performanceCollector.collect();
-
+            PerformanceInfo performance = performanceCollector.collect();
             report.setPerformance(performance);
-
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting performance information"
-            );
-
-            e.printStackTrace();
+            log.error("Error collecting performance information", e);
         }
 
-
-        /*
-         * =========================================================
-         * VULNERABILITIES
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting vulnerability information..."
-        );
-
+        log.debug("Collecting vulnerability information...");
         try {
-
-            List<VulnerabilityInfo> vulnerabilities =
-                    vulnerabilityCollector.collect();
-
-            report.setVulnerabilities(
-                    vulnerabilities
-            );
-
+            List<VulnerabilityInfo> vulnerabilities = vulnerabilityCollector.collect();
+            report.setVulnerabilities(vulnerabilities);
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting vulnerability information"
-            );
-
-            e.printStackTrace();
-
-            report.setVulnerabilities(
-                    List.of()
-            );
+            log.error("Error collecting vulnerability information", e);
+            report.setVulnerabilities(List.of());
         }
 
-
-        /*
-         * =========================================================
-         * NETWORK
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting network information..."
-        );
-
+        log.debug("Collecting network information...");
         try {
-
-            List<NetworkInfo> networks =
-                    networkCollector.collect();
-
+            List<NetworkInfo> networks = networkCollector.collect();
             report.setNetworks(networks);
-
-            System.out.println(
-                    "Networks returned by NetworkCollector: "
-                            + networks.size()
-            );
-
-            System.out.println(
-                    "Networks inside AssetReport: "
-                            + report.getNetworks().size()
-            );
-
+            log.debug("Networks collected: {}", networks.size());
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting network information"
-            );
-
-            e.printStackTrace();
-
-            report.setNetworks(
-                    List.of()
-            );
+            log.error("Error collecting network information", e);
+            report.setNetworks(List.of());
         }
 
-
-        /*
-         * =========================================================
-         * INSTALLED SOFTWARE
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "Collecting installed software..."
-        );
-
+        log.debug("Collecting installed software...");
         try {
-
-            List<SoftwareInfo> software =
-                    softwareCollector.collect();
-
-            report.setInstalledSoftware(
-                    software
-            );
-
-            System.out.println(
-                    "Software returned by SoftwareCollector: "
-                            + software.size()
-            );
-
-            System.out.println(
-                    "Software inside AssetReport: "
-                            + report
-                            .getInstalledSoftware()
-                            .size()
-            );
-
+            List<SoftwareInfo> software = softwareCollector.collect();
+            report.setInstalledSoftware(software);
+            log.debug("Software collected: {}", software.size());
         } catch (Exception e) {
-
-            System.out.println(
-                    "Error collecting installed software"
-            );
-
-            e.printStackTrace();
-
-            report.setInstalledSoftware(
-                    List.of()
-            );
+            log.error("Error collecting installed software", e);
+            report.setInstalledSoftware(List.of());
         }
 
 
@@ -434,51 +175,13 @@ public class DeviceCollector {
         );
 
 
-        /*
-         * =========================================================
-         * FINAL OUTPUT
-         * =========================================================
-         */
-
-        System.out.println();
-        System.out.println(
-                "======================================"
-        );
-
-        System.out.println(
-                "       DEVICE COLLECTION COMPLETED"
-        );
-
-        System.out.println(
-                "======================================"
-        );
-
+        log.info("Device telemetry collection completed.");
 
         return report;
     }
 
-
-    /*
-     * =============================================================
-     * DEVICE IDENTITY COLLECTION
-     * =============================================================
-     */
-
-    private void collectDeviceIdentity(
-            AssetReport report) {
-
-        System.out.println();
-        System.out.println(
-                "======================================"
-        );
-
-        System.out.println(
-                "       DEVICE IDENTITY COLLECTION"
-        );
-
-        System.out.println(
-                "======================================"
-        );
+    private void collectDeviceIdentity(AssetReport report) {
+        log.debug("Collecting device identity...");
 
 
         try {
@@ -538,45 +241,12 @@ public class DeviceCollector {
             );
 
 
-            System.out.println();
-            System.out.println(
-                    "Brand         : "
-                            + report.getBrand()
-            );
-
-
-            System.out.println(
-                    "Model         : "
-                            + report.getModel()
-            );
-
-
-            System.out.println(
-                    "Serial Number : "
-                            + report.getSerialNumber()
-            );
-
-
-            System.out.println(
-                    "Asset Tag     : "
-                            + report.getAssetTag()
-            );
-
+            log.info("Device identity: brand={}, model={}, serial={}, assetTag={}",
+                    report.getBrand(), report.getModel(), report.getSerialNumber(), report.getAssetTag());
 
         } catch (Exception e) {
-
-            System.out.println();
-            System.out.println(
-                    "ERROR WHILE COLLECTING DEVICE IDENTITY"
-            );
-
-            e.printStackTrace();
+            log.error("Error while collecting device identity", e);
         }
-
-
-        System.out.println(
-                "======================================"
-        );
     }
 
 

@@ -312,6 +312,9 @@ export default function AddEmployeeModal({
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = "Please enter a valid email address";
     }
+    if (!formData.reportingManagerId || Number(formData.reportingManagerId) <= 0) {
+      newErrors.reportingManagerId = "Reporting manager is required";
+    }
 
     if (
       formData.deviceMode === "manual" &&
@@ -634,17 +637,22 @@ export default function AddEmployeeModal({
         {/* Row 5: Reporting Manager */}
         <div>
           <label className="block text-xs font-semibold text-[#1C252E]">
-            Reporting Manager
+            Reporting Manager <span className="text-red-500">*</span>
           </label>
           <select
             name="reportingManagerId"
             value={formData.reportingManagerId || ""}
             onChange={handleChange}
             disabled={submitting || loadingManagers}
-            className="mt-1.5 w-full rounded-xl border border-[#E5E7EB] bg-white py-2.5 px-3.5 text-sm font-medium transition-colors focus:border-[#0065BD] focus:outline-none focus:ring-2 focus:ring-[#0065BD]/20 disabled:bg-gray-50 disabled:text-gray-500"
+            required
+            className={`mt-1.5 w-full rounded-xl border bg-white py-2.5 px-3.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 disabled:bg-gray-50 disabled:text-gray-500 ${
+              errors.reportingManagerId
+                ? "border-red-500 focus:ring-red-200"
+                : "border-[#E5E7EB] focus:border-[#0065BD] focus:ring-[#0065BD]/20"
+            }`}
           >
             <option value="">
-              {loadingManagers ? "Loading managers..." : "-- Select Reporting Manager (Optional) --"}
+              {loadingManagers ? "Loading managers..." : "-- Select Reporting Manager --"}
             </option>
             {availableManagers.map((mgr) => {
               const name =
@@ -661,6 +669,9 @@ export default function AddEmployeeModal({
               );
             })}
           </select>
+          {errors.reportingManagerId && (
+            <p className="mt-1 text-xs text-red-500">{errors.reportingManagerId}</p>
+          )}
         </div>
 
         {/* Hardware Device Assignment Section */}

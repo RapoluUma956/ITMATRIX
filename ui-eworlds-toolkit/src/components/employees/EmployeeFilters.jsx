@@ -14,7 +14,7 @@ export default function EmployeeFilters({
           <SearchBar
             value={searchQuery}
             onChange={onSearchChange}
-            placeholder="Search by employee name, ID, role, device name, or serial number..."
+            placeholder="Search by employee name, ID, role, manager, device name, or serial number..."
             variant="long"
             size="md"
           />

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { employeeService } from "../../services/employeeService";
 import useAutoRefresh from "../../hooks/useAutoRefresh";
 import { usePermission } from "../../hooks/usePermission";
+import { useAuth } from "../../hooks/useAuth";
 import {
   EmployeeHeader,
   EmployeeMetricCards,
@@ -29,6 +30,7 @@ const DEFAULT_ROLES = [
 export default function Employees() {
   const navigate = useNavigate();
   const { canWrite } = usePermission();
+  const { user: authUser, updateUserProfileImage } = useAuth();
   const canWriteEmployees = canWrite("EMPLOYEES_DEVICES");
 
   // Metrics state
@@ -184,34 +186,26 @@ export default function Employees() {
     fetchEmployees();
   }, [fetchEmployees]);
 
-  // Distinct roles for filter dropdown
-  const roles = useMemo(() => {
-    const fromEmployees = employees
+  // Distinct roles accumulated across fetches so dropdown keeps all options while filtering
+  const [knownRoles, setKnownRoles] = useState(DEFAULT_ROLES);
+  useEffect(() => {
+    const incoming = employees
       .map((e) => e.role)
       .filter((r) => r && r !== "—");
-    return Array.from(new Set([...DEFAULT_ROLES, ...fromEmployees])).sort();
+    if (incoming.length > 0) {
+      setKnownRoles((prev) => Array.from(new Set([...prev, ...incoming])).sort());
+    }
   }, [employees]);
+  const roles = knownRoles;
 
-  // Reset pagination when filters change
+  // Reset pagination when search changes
   const handleSearchChange = (value) => {
     setSearchQuery(value);
-  };
-
-  const handleStatusChange = (value) => {
-    setStatusFilter(value);
-    setCurrentPage(1);
-  };
-
-  const handleRoleChange = (value) => {
-    setRoleFilter(value);
-    setCurrentPage(1);
   };
 
   const handleClearFilters = () => {
     setSearchQuery("");
     setDebouncedSearchQuery("");
-    setStatusFilter("ALL");
-    setRoleFilter("ALL");
     setCurrentPage(1);
   };
 
@@ -237,11 +231,14 @@ export default function Employees() {
   };
 
   const handleUpdateEmployee = async (employeeId, payload) => {
-    await employeeService.updateEmployee(employeeId, payload);
+    const updated = await employeeService.updateEmployee(employeeId, payload);
     setEditingEmployee(null);
     setSuccessToast(
       `Employee ${payload.firstName} ${payload.lastName || ""} updated successfully!`
     );
+    if (authUser?.id != null && Number(authUser.id) === Number(employeeId)) {
+      updateUserProfileImage(updated?.profileImage ?? (payload.profileImage || null));
+    }
     await fetchMetrics();
     await fetchEmployees();
 
@@ -325,6 +322,7 @@ export default function Employees() {
           totalPages={totalPages}
           onPageChange={setCurrentPage}
           onRowClick={handleRowClick}
+          onClearFilters={handleClearFilters}
           sortBy={sortBy}
           sortDir={sortDir}
           onSortChange={handleSortChange}

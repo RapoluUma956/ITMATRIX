@@ -11,16 +11,28 @@ import {
 } from "eworldes-ui-toolkit-v1.1.0";
 import Pagination from "./Pagination";
 
+function isEmptySortValue(val) {
+  if (val === null || val === undefined) return true;
+  if (typeof val === "string") {
+    const trimmed = val.trim().toLowerCase();
+    return trimmed === "" || trimmed === "—" || trimmed === "-" || trimmed === "n/a";
+  }
+  return typeof val === "number" && Number.isNaN(val);
+}
+
 /**
  * Helper to extract sortable value from row.
  */
 function getSortValue(row, col) {
-  if (typeof col.sortValue === "function") {
-    return col.sortValue(row);
+  let val =
+    typeof col.sortValue === "function" ? col.sortValue(row) : row?.[col.key];
+  if (isEmptySortValue(val)) return null;
+  if (val instanceof Date) {
+    const t = val.getTime();
+    return Number.isNaN(t) ? null : t;
   }
-  const val = row[col.key];
-  if (val === null || val === undefined) return "";
-  if (typeof val === "string") return val.toLowerCase();
+  if (typeof val === "boolean") return val ? 1 : 0;
+  if (typeof val === "string") return val.trim().toLowerCase();
   return val;
 }
 
@@ -111,8 +123,8 @@ export default function DataTable({
       const valB = getSortValue(b, col);
 
       if (valA === valB) return 0;
-      if (valA === "" || valA === null || valA === undefined) return 1;
-      if (valB === "" || valB === null || valB === undefined) return -1;
+      if (valA === null) return 1;
+      if (valB === null) return -1;
 
       if (typeof valA === "number" && typeof valB === "number") {
         return currentSortDir === "asc" ? valA - valB : valB - valA;

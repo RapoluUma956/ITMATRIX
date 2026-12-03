@@ -8,6 +8,8 @@ import com.assetmanagement.backend.security.AuthorizedScope;
 import com.assetmanagement.backend.security.JwtClaims;
 import com.assetmanagement.backend.security.JwtService;
 import com.assetmanagement.backend.service.RbacService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketSession;
 
@@ -28,6 +30,8 @@ import java.util.Set;
  */
 @Component
 public class WebSocketAuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(WebSocketAuthService.class);
 
     public static final String MODULE = "EMPLOYEES_DEVICES";
 
@@ -63,6 +67,7 @@ public class WebSocketAuthService {
             }
         }
         if (token == null || token.isBlank()) {
+            log.warn("WebSocket auth rejected on {}: missing session token", session.getUri());
             throw new AuthFailure(4001, "Authentication required: your session token is missing. Please sign in again.");
         }
 
@@ -70,19 +75,26 @@ public class WebSocketAuthService {
         try {
             claims = jwtService.validateAndParse(token);
         } catch (Exception e) {
+            log.warn("WebSocket auth rejected on {}: invalid/expired JWT ({})", session.getUri(), e.getMessage());
             throw new AuthFailure(4001, "Authentication failed: your session has expired. Please sign in again.");
         }
         if (claims.passwordChangeRequired()) {
+            log.warn("WebSocket auth rejected for userId={}: password change required", claims.userId());
             throw new AuthFailure(4003, "Password reset required before using remote access.");
         }
         User user = userRepository.findById(claims.userId())
                 .filter(u -> "ACTIVE".equalsIgnoreCase(u.getAccountStatus()))
-                .orElseThrow(() -> new AuthFailure(4003, "Unauthorized: user account is inactive or not found."));
+                .orElseThrow(() -> {
+                    log.warn("WebSocket auth rejected for userId={}: inactive or missing user", claims.userId());
+                    return new AuthFailure(4003, "Unauthorized: user account is inactive or not found.");
+                });
 
         Object level = rbacService.getEffectivePermissions(user).getOrDefault(MODULE, "HIDE");
         if (!"WRITE".equalsIgnoreCase(String.valueOf(level))) {
+            log.warn("WebSocket auth denied for user={} (level={} on {})", user.getEmail(), level, MODULE);
             throw new AuthFailure(4003, "Access denied: remote access requires write permission on Employees & Devices.");
         }
+        log.debug("WebSocket authenticated admin={} for {}", user.getEmail(), session.getUri());
         return user;
     }
 
@@ -92,6 +104,7 @@ public class WebSocketAuthService {
         if (scope.isAll()) return;
         Set<Long> allowed = authorizationService.resolveAuthorizedDeviceIds(scope);
         if (allowed == null || !allowed.contains(device.getDeviceId())) {
+            log.warn("WebSocket device access denied: user={} deviceId={}", user.getEmail(), device.getDeviceId());
             throw new AuthFailure(4003, "Access denied: this device is outside your authorised scope.");
         }
     }

@@ -1,6 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { StatusBadge, Button } from "../../common";
+
+const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 function getInitials(name = "") {
   return name
@@ -19,13 +22,58 @@ export default function EmployeeDetailHeader({
   onExport,
   onEdit,
   onDelete,
+  onProfileImageChange,
 }) {
   const navigate = useNavigate();
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    setImageFailed(false);
+    setPhotoError("");
+  }, [employee?.profileImage]);
 
   if (!employee) return null;
 
   const initials = getInitials(employee.employeeName);
+  const hasPhoto = Boolean(employee.profileImage) && !imageFailed;
+
+  const handlePhotoFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !onProfileImageChange) return;
+
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+      setPhotoError("Please select a PNG, JPG, WEBP, or GIF image.");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setPhotoError("Image size must be 2 MB or smaller.");
+      return;
+    }
+
+    setPhotoError("");
+    const reader = new FileReader();
+    reader.onload = async () => {
+      if (typeof reader.result !== "string") return;
+      try {
+        setUploadingPhoto(true);
+        setImageFailed(false);
+        await onProfileImageChange(reader.result);
+      } catch (err) {
+        setPhotoError(err?.message || "Failed to update profile picture.");
+      } finally {
+        setUploadingPhoto(false);
+      }
+    };
+    reader.onerror = () => {
+      setPhotoError("Could not read the selected image file.");
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleCopyEmail = () => {
     if (employee.email) {
@@ -150,18 +198,70 @@ export default function EmployeeDetailHeader({
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             {/* Avatar with status indicator */}
             <div className="relative shrink-0">
-              <div className="flex h-18 w-18 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#1C252E] to-[#0065BD] text-xl font-extrabold text-white shadow-md ring-4 ring-[#EBF3FB]">
-                {employee.profileImage ? (
+              <div
+                className={`group relative flex h-18 w-18 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#1C252E] to-[#0065BD] text-xl font-extrabold text-white shadow-md ring-4 ring-[#EBF3FB] ${
+                  onProfileImageChange ? "cursor-pointer" : ""
+                }`}
+                onClick={
+                  onProfileImageChange && !uploadingPhoto
+                    ? () => fileInputRef.current?.click()
+                    : undefined
+                }
+                title={
+                  onProfileImageChange
+                    ? "Click to upload profile photo"
+                    : employee.employeeName || "Employee"
+                }
+              >
+                {hasPhoto ? (
                   <img
                     src={employee.profileImage}
                     alt={employee.employeeName || "Employee"}
                     className="h-full w-full object-cover"
+                    onError={() => setImageFailed(true)}
                   />
                 ) : (
                   initials
                 )}
+
+                {onProfileImageChange && (
+                  <div
+                    className={`absolute inset-0 flex items-center justify-center bg-[#1C252E]/55 transition-opacity ${
+                      uploadingPhoto ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                    }`}
+                  >
+                    {uploadingPhoto ? (
+                      <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    ) : (
+                      <svg
+                        className="h-5 w-5 text-white"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                      </svg>
+                    )}
+                  </div>
+                )}
               </div>
-              <span
+
+              {onProfileImageChange && (
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handlePhotoFileSelect}
+                  disabled={uploadingPhoto}
+                  className="hidden"
+                />
+              )}
+
+                <span
                 className={`absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-2 border-white ${
                   (employee.accountStatus || "").toLowerCase() === "active"
                     ? "bg-emerald-500"
@@ -173,6 +273,9 @@ export default function EmployeeDetailHeader({
 
             {/* Employee Titles & Key Meta */}
             <div className="space-y-1.5">
+              {photoError && (
+                <p className="text-xs font-medium text-red-600">{photoError}</p>
+              )}
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-2xl font-extrabold text-[#1C252E] tracking-tight">
                   {employee.employeeName}

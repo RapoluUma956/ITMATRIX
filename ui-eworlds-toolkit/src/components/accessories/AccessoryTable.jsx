@@ -51,6 +51,7 @@ export default function AccessoryTable({
     {
       key: "accessoryName",
       header: "Accessory Name",
+      sortValue: (item) => item.accessoryName || item.productName || "",
       render: (item) => (
         <div>
           <div className="font-bold text-sm text-[#1C252E] group-hover:text-[#0065BD] transition-colors">
@@ -105,6 +106,7 @@ export default function AccessoryTable({
       key: "repairQuantity",
       header: "In Repair",
       align: "center",
+      sortValue: (item) => Number(item.repairQuantity ?? item.damagedQuantity ?? 0),
       render: (item) => (
         <span className="font-semibold text-sm text-[#F97316]">
           {item.repairQuantity ?? item.damagedQuantity ?? 0}

@@ -196,8 +196,12 @@ public class EmployeeService {
                 .filter(d -> d.getCurrentUserId() != null)
                 .collect(Collectors.toMap(Device::getCurrentUserId, d -> d, (e, r) -> e));
 
+        Map<Long, LocalDateTime> createdAtByUserId = new HashMap<>();
         List<EmployeeSummaryDto> list = new ArrayList<>();
         for (User user : users) {
+            if (user.getUserId() != null && user.getCreatedAt() != null) {
+                createdAtByUserId.put(user.getUserId(), user.getCreatedAt());
+            }
             DeviceAssignment activeDa = activeAssignmentsByUser.get(user.getUserId());
             Device device = activeDa != null ? activeDa.getDevice() : devicesByUserId.get(user.getUserId());
 
@@ -246,22 +250,36 @@ public class EmployeeService {
                     user.getAccountStatus() != null ? user.getAccountStatus() : "ACTIVE",
                     deviceDto,
                     reportingManager != null ? reportingManager.getUserId() : null,
-                    UserService.formatFullName(reportingManager)
+                    UserService.formatFullName(reportingManager),
+                    user.getProfileImage()
             );
             list.add(dto);
         }
 
-        // Apply Status Filter
+        // Apply Status Filter (supports both account status e.g. ACTIVE/INACTIVE and device status e.g. ONLINE/OFFLINE/UNASSIGNED)
         if (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status)) {
+            String filterStatus = status.trim();
             list = list.stream()
-                    .filter(e -> status.equalsIgnoreCase(e.status()))
+                    .filter(e -> {
+                        if ("UNASSIGNED".equalsIgnoreCase(filterStatus)) {
+                            return e.device() == null;
+                        }
+                        if ("ONLINE".equalsIgnoreCase(filterStatus) || "OFFLINE".equalsIgnoreCase(filterStatus)) {
+                            return e.device() != null && filterStatus.equalsIgnoreCase(e.device().connectionStatus());
+                        }
+                        return filterStatus.equalsIgnoreCase(e.status())
+                                || (e.device() != null && (
+                                        filterStatus.equalsIgnoreCase(e.device().connectionStatus())
+                                        || filterStatus.equalsIgnoreCase(e.device().deviceStatus())));
+                    })
                     .collect(Collectors.toList());
         }
 
         // Apply Role Filter
         if (role != null && !role.isBlank() && !"ALL".equalsIgnoreCase(role)) {
+            String filterRole = role.trim();
             list = list.stream()
-                    .filter(e -> role.equalsIgnoreCase(e.role()) || role.equalsIgnoreCase(e.designation()))
+                    .filter(e -> filterRole.equalsIgnoreCase(e.role()) || filterRole.equalsIgnoreCase(e.designation()))
                     .collect(Collectors.toList());
         }
 
@@ -272,33 +290,21 @@ public class EmployeeService {
                 boolean matchesName = e.fullName() != null && e.fullName().toLowerCase().contains(q);
                 boolean matchesCode = e.employeeCode() != null && e.employeeCode().toLowerCase().contains(q);
                 boolean matchesEmail = e.email() != null && e.email().toLowerCase().contains(q);
-                boolean matchesRole = e.role() != null && e.role().toLowerCase().contains(q);
+                boolean matchesRole = (e.role() != null && e.role().toLowerCase().contains(q))
+                        || (e.designation() != null && e.designation().toLowerCase().contains(q));
+                boolean matchesManager = e.reportingManagerName() != null
+                        && e.reportingManagerName().toLowerCase().contains(q);
                 boolean matchesDevice = e.device() != null && (
                         (e.device().deviceName() != null && e.device().deviceName().toLowerCase().contains(q)) ||
-                        (e.device().serialNumber() != null && e.device().serialNumber().toLowerCase().contains(q))
+                        (e.device().serialNumber() != null && e.device().serialNumber().toLowerCase().contains(q)) ||
+                        (e.device().connectionStatus() != null && e.device().connectionStatus().toLowerCase().contains(q))
                 );
-                return matchesName || matchesCode || matchesEmail || matchesRole || matchesDevice;
+                return matchesName || matchesCode || matchesEmail || matchesRole || matchesManager || matchesDevice;
             }).collect(Collectors.toList());
         }
 
         // Sorting
-        Comparator<EmployeeSummaryDto> comparator = Comparator.comparing(
-                e -> e.employeeCode() != null ? e.employeeCode() : "",
-                String.CASE_INSENSITIVE_ORDER
-        );
-        if ("firstName".equalsIgnoreCase(sortBy)) {
-            comparator = Comparator.comparing(e -> e.firstName() != null ? e.firstName() : "", String.CASE_INSENSITIVE_ORDER);
-        } else if ("fullName".equalsIgnoreCase(sortBy) || "employeeName".equalsIgnoreCase(sortBy)) {
-            comparator = Comparator.comparing(e -> e.fullName() != null ? e.fullName() : "", String.CASE_INSENSITIVE_ORDER);
-        } else if ("email".equalsIgnoreCase(sortBy)) {
-            comparator = Comparator.comparing(e -> e.email() != null ? e.email() : "", String.CASE_INSENSITIVE_ORDER);
-        } else if ("designation".equalsIgnoreCase(sortBy) || "role".equalsIgnoreCase(sortBy)) {
-            comparator = Comparator.comparing(e -> e.role() != null ? e.role() : "", String.CASE_INSENSITIVE_ORDER);
-        }
-        if ("desc".equalsIgnoreCase(sortDir)) {
-            comparator = comparator.reversed();
-        }
-        list.sort(comparator);
+        list.sort(buildEmployeeSortComparator(sortBy, sortDir, createdAtByUserId));
 
         long totalElements = list.size();
         int safePage = Math.max(0, page);
@@ -436,6 +442,9 @@ public class EmployeeService {
         user.setPhone(request.phone() != null ? request.phone().trim() : "");
         user.setDesignation(request.designation() != null ? request.designation().trim() : "Software Engineer");
         user.setReportingManager(UserService.resolveReportingManager(userRepository, request.reportingManagerId(), null));
+        if (request.profileImage() != null) {
+            user.setProfileImage(resolveAndValidateProfileImage(request.profileImage()));
+        }
         user.setDateOfJoining(request.dateOfJoining() != null ? request.dateOfJoining() : LocalDate.now());
         user.setAccountStatus("ACTIVE");
         user.setMustChangePassword(true);
@@ -546,7 +555,8 @@ public class EmployeeService {
                 savedUser.getAccountStatus(),
                 finalRoleName,
                 savedManager != null ? savedManager.getUserId() : null,
-                UserService.formatFullName(savedManager)
+                UserService.formatFullName(savedManager),
+                savedUser.getProfileImage()
         );
 
         return new CreateEmployeeResponse("Employee created successfully", empDto, assignedDeviceDto);
@@ -590,6 +600,10 @@ public class EmployeeService {
             user.setReportingManager(request.reportingManagerId() <= 0
                     ? null
                     : UserService.resolveReportingManager(userRepository, request.reportingManagerId(), employeeId));
+        }
+
+        if (request.profileImage() != null) {
+            user.setProfileImage(resolveAndValidateProfileImage(request.profileImage()));
         }
 
         if (request.dateOfJoining() != null) {
@@ -765,6 +779,47 @@ public class EmployeeService {
     }
 
     @Transactional
+    public EmployeeProfileResponse updateProfileImage(Long employeeId, String profileImage) {
+        User currentUser = authorizationService.requireCurrentUser();
+        boolean isSelf = currentUser.getUserId() != null && currentUser.getUserId().equals(employeeId);
+        if (!isSelf) {
+            authorizationService.validateEmployeeAccess(employeeId, "EMPLOYEES_DEVICES", "WRITE");
+        }
+        User user = getUserOrThrow(employeeId);
+        user.setProfileImage(resolveAndValidateProfileImage(profileImage));
+        userRepository.save(user);
+        return getEmployeeProfile(employeeId);
+    }
+
+    private String resolveAndValidateProfileImage(String rawProfileImage) {
+        if (rawProfileImage == null) {
+            return null;
+        }
+        String trimmed = rawProfileImage.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (trimmed.length() > 3_000_000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Profile image payload is too large (max 2 MB image file).");
+        }
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        boolean isAllowedDataUrl = lower.startsWith("data:image/png;base64,")
+                || lower.startsWith("data:image/jpeg;base64,")
+                || lower.startsWith("data:image/jpg;base64,")
+                || lower.startsWith("data:image/webp;base64,")
+                || lower.startsWith("data:image/gif;base64,");
+        boolean isAllowedPath = lower.startsWith("https://")
+                || lower.startsWith("http://")
+                || lower.startsWith("/avatars/");
+        if (!isAllowedDataUrl && !isAllowedPath) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Unsupported profile image format. Please upload a PNG, JPG, WEBP, or GIF image.");
+        }
+        return trimmed;
+    }
+
+    @Transactional
     public EmployeeProfileResponse updateReportingManager(Long employeeId, Long reportingManagerId) {
         authorizationService.validateAccess("EMPLOYEES_DEVICES", "WRITE");
         User user = getUserOrThrow(employeeId);
@@ -818,7 +873,8 @@ public class EmployeeService {
                     u.getAccountStatus() != null ? u.getAccountStatus() : "ACTIVE",
                     deviceDto,
                     rm != null ? rm.getUserId() : null,
-                    UserService.formatFullName(rm)
+                    UserService.formatFullName(rm),
+                    u.getProfileImage()
             ));
         }
         return dtos;
@@ -904,7 +960,8 @@ public class EmployeeService {
                 assignedDeviceDto,
                 summaryCounts,
                 reportingManagerId,
-                reportingManagerName
+                reportingManagerName,
+                user.getProfileImage()
         );
     }
 
@@ -1485,5 +1542,129 @@ public class EmployeeService {
         return userRepository.findById(employeeId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Employee not found with ID: " + employeeId));
+    }
+
+    private Comparator<EmployeeSummaryDto> buildEmployeeSortComparator(
+            String sortBy,
+            String sortDir,
+            Map<Long, LocalDateTime> createdAtByUserId) {
+        boolean desc = "desc".equalsIgnoreCase(sortDir);
+        String key = sortBy != null ? sortBy.trim().toLowerCase(Locale.ROOT) : "employeecode";
+
+        Comparator<EmployeeSummaryDto> base = switch (key) {
+            case "createdat" -> comparingNullsLast(
+                    e -> createdAtByUserId.get(e.employeeId()),
+                    Comparator.naturalOrder(),
+                    desc);
+            case "firstname" -> comparingNullsLast(
+                    e -> normalizeBlank(e.firstName()),
+                    String.CASE_INSENSITIVE_ORDER,
+                    desc);
+            case "fullname", "employeename" -> comparingNullsLast(
+                    e -> normalizeBlank(e.fullName()),
+                    String.CASE_INSENSITIVE_ORDER,
+                    desc);
+            case "email" -> comparingNullsLast(
+                    e -> normalizeBlank(e.email()),
+                    String.CASE_INSENSITIVE_ORDER,
+                    desc);
+            case "role", "designation" -> comparingNullsLast(
+                    e -> normalizeBlank(
+                            e.designation() != null && !e.designation().isBlank() ? e.designation() : e.role()),
+                    String.CASE_INSENSITIVE_ORDER,
+                    desc);
+            case "reportingmanagername", "reportingmanager" -> comparingNullsLast(
+                    e -> normalizeBlank(e.reportingManagerName()),
+                    String.CASE_INSENSITIVE_ORDER,
+                    desc);
+            case "serialnumber", "deviceid" -> comparingNullsLast(
+                    e -> e.device() != null ? normalizeBlank(e.device().serialNumber()) : null,
+                    EmployeeService::compareAlphaNumeric,
+                    desc);
+            case "devicename" -> comparingNullsLast(
+                    e -> e.device() != null ? normalizeBlank(e.device().deviceName()) : null,
+                    String.CASE_INSENSITIVE_ORDER,
+                    desc);
+            case "devicestatus" -> comparingNullsLast(
+                    EmployeeService::resolveDisplayedDeviceStatus,
+                    String.CASE_INSENSITIVE_ORDER,
+                    desc);
+            case "warrantydate", "warrantyexpirydate" -> comparingNullsLast(
+                    e -> e.device() != null ? e.device().warrantyExpiryDate() : null,
+                    Comparator.naturalOrder(),
+                    desc);
+            case "status", "accountstatus" -> comparingNullsLast(
+                    e -> normalizeBlank(e.status()),
+                    String.CASE_INSENSITIVE_ORDER,
+                    desc);
+            default -> comparingNullsLast(
+                    e -> normalizeBlank(e.employeeCode()),
+                    EmployeeService::compareAlphaNumeric,
+                    desc);
+        };
+
+        // Deterministic tie-breaker on employeeId
+        return base.thenComparing(
+                EmployeeSummaryDto::employeeId,
+                Comparator.nullsLast(Comparator.naturalOrder()));
+    }
+
+    private static <T, V> Comparator<T> comparingNullsLast(
+            java.util.function.Function<T, V> extractor,
+            Comparator<? super V> valueComparator,
+            boolean desc) {
+        return (a, b) -> {
+            V va = extractor.apply(a);
+            V vb = extractor.apply(b);
+            if (va == null && vb == null) return 0;
+            if (va == null) return 1;
+            if (vb == null) return -1;
+            int cmp = valueComparator.compare(va, vb);
+            return desc ? -cmp : cmp;
+        };
+    }
+
+    private static String normalizeBlank(String s) {
+        return (s == null || s.isBlank()) ? null : s.trim();
+    }
+
+    private static String resolveDisplayedDeviceStatus(EmployeeSummaryDto e) {
+        if (e.device() == null) {
+            return "Unassigned";
+        }
+        if (e.device().connectionStatus() != null && !e.device().connectionStatus().isBlank()) {
+            return e.device().connectionStatus();
+        }
+        if (e.device().deviceStatus() != null && !e.device().deviceStatus().isBlank()) {
+            return e.device().deviceStatus();
+        }
+        return "Assigned";
+    }
+
+    private static int compareAlphaNumeric(String a, String b) {
+        int ia = 0, ib = 0;
+        int la = a.length(), lb = b.length();
+        while (ia < la && ib < lb) {
+            char ca = a.charAt(ia);
+            char cb = b.charAt(ib);
+            if (Character.isDigit(ca) && Character.isDigit(cb)) {
+                int sa = ia, sb = ib;
+                while (ia < la && Character.isDigit(a.charAt(ia))) ia++;
+                while (ib < lb && Character.isDigit(b.charAt(ib))) ib++;
+                String na = a.substring(sa, ia).replaceFirst("^0+(?!$)", "");
+                String nb = b.substring(sb, ib).replaceFirst("^0+(?!$)", "");
+                if (na.length() != nb.length()) {
+                    return Integer.compare(na.length(), nb.length());
+                }
+                int cmp = na.compareTo(nb);
+                if (cmp != 0) return cmp;
+            } else {
+                int cmp = Character.compare(Character.toLowerCase(ca), Character.toLowerCase(cb));
+                if (cmp != 0) return cmp;
+                ia++;
+                ib++;
+            }
+        }
+        return Integer.compare(la - ia, lb - ib);
     }
 }

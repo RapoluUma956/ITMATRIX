@@ -224,6 +224,7 @@ export default function LaptopTable({
     {
       key: "model",
       header: "Configuration & Model",
+      sortValue: (item) => `${item.brand || ""} ${item.model || ""}`.trim(),
       render: (item) => (
         <div>
           <div className="font-bold text-sm text-[#1C252E] group-hover:text-[#0065BD] transition-colors">
@@ -238,6 +239,9 @@ export default function LaptopTable({
     {
       key: "specs",
       header: "RAM / Storage",
+      sortValue: (item) =>
+        (parseFloat(normalizeSize(item.ram)) || 0) * 100000 +
+        (parseFloat(normalizeSize(item.ssd)) || 0),
       render: (item) => (
         <div className="flex items-center gap-1.5">
           <span className="inline-flex items-center rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2 py-0.5 text-xs font-medium text-[#1C252E]">

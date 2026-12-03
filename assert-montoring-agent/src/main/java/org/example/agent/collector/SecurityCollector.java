@@ -1,13 +1,16 @@
 package org.example.agent.collector;
 
 import org.example.agent.model.SecurityInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import oshi.SystemInfo;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 public class SecurityCollector {
+
+    private static final Logger log = LoggerFactory.getLogger(SecurityCollector.class);
+    private static final long COMMAND_TIMEOUT_SECONDS = 15L;
 
     private final SystemInfo systemInfo;
 
@@ -34,38 +37,10 @@ public class SecurityCollector {
 
         try {
 
-            ProcessBuilder processBuilder =
-                    new ProcessBuilder(
-                            "manage-bde.exe",
-                            "-status",
-                            "C:"
-                    );
-
-            Process process =
-                    processBuilder.start();
-
-            StringBuilder output =
-                    new StringBuilder();
-
-            try (BufferedReader reader =
-                         new BufferedReader(
-                                 new InputStreamReader(
-                                         process.getInputStream(),
-                                         StandardCharsets.UTF_8))) {
-
-                String line;
-
-                while ((line = reader.readLine()) != null) {
-
-                    output.append(line)
-                            .append(System.lineSeparator());
-                }
-            }
-
-            process.waitFor();
-
-            String result =
-                    output.toString();
+            String result = ProcessCommandRunner.run(
+                    List.of("manage-bde.exe", "-status", "C:"),
+                    COMMAND_TIMEOUT_SECONDS
+            ).output();
 
             parseBitLockerOutput(
                     result,
@@ -73,11 +48,7 @@ public class SecurityCollector {
             );
 
         } catch (Exception e) {
-
-            System.out.println(
-                    "Unable to collect BitLocker information: "
-                            + e.getMessage()
-            );
+            log.warn("Unable to collect BitLocker information: {}", e.getMessage());
         }
     }
 
@@ -345,39 +316,10 @@ public class SecurityCollector {
 
         try {
 
-            ProcessBuilder processBuilder =
-                    new ProcessBuilder(
-                            "powershell.exe",
-                            "-NoProfile",
-                            "-NonInteractive",
-                            "-Command",
-                            "Confirm-SecureBootUEFI"
-                    );
-
-            Process process =
-                    processBuilder.start();
-
-            StringBuilder output =
-                    new StringBuilder();
-
-            try (BufferedReader reader =
-                         new BufferedReader(
-                                 new InputStreamReader(
-                                         process.getInputStream(),
-                                         StandardCharsets.UTF_8))) {
-
-                String line;
-
-                while ((line = reader.readLine()) != null) {
-
-                    output.append(line.trim());
-                }
-            }
-
-            process.waitFor();
-
-            String result =
-                    output.toString().trim();
+            String result = ProcessCommandRunner.runPowerShell(
+                    "Confirm-SecureBootUEFI",
+                    COMMAND_TIMEOUT_SECONDS
+            ).output().trim();
 
             if (result.equalsIgnoreCase("True")) {
 
@@ -399,11 +341,7 @@ public class SecurityCollector {
             }
 
         } catch (Exception e) {
-
-            System.out.println(
-                    "Unable to collect Secure Boot information: "
-                            + e.getMessage()
-            );
+            log.warn("Unable to collect Secure Boot information: {}", e.getMessage());
         }
     }
 
@@ -416,55 +354,24 @@ public class SecurityCollector {
 
         try {
 
-            ProcessBuilder processBuilder =
-                    new ProcessBuilder(
-                            "powershell.exe",
-                            "-NoProfile",
-                            "-NonInteractive",
-                            "-Command",
-                            "Get-Tpm | " +
-                                    "Select-Object " +
-                                    "TpmPresent," +
-                                    "TpmReady," +
-                                    "TpmEnabled," +
-                                    "TpmActivated," +
-                                    "ManufacturerVersion"
-                    );
-
-            Process process =
-                    processBuilder.start();
-
-            StringBuilder output =
-                    new StringBuilder();
-
-            try (BufferedReader reader =
-                         new BufferedReader(
-                                 new InputStreamReader(
-                                         process.getInputStream(),
-                                         StandardCharsets.UTF_8))) {
-
-                String line;
-
-                while ((line = reader.readLine()) != null) {
-
-                    output.append(line)
-                            .append(System.lineSeparator());
-                }
-            }
-
-            process.waitFor();
+            String tpmOutput = ProcessCommandRunner.runPowerShell(
+                    "Get-Tpm | " +
+                            "Select-Object " +
+                            "TpmPresent," +
+                            "TpmReady," +
+                            "TpmEnabled," +
+                            "TpmActivated," +
+                            "ManufacturerVersion",
+                    COMMAND_TIMEOUT_SECONDS
+            ).output();
 
             parseTpmOutput(
-                    output.toString(),
+                    tpmOutput,
                     securityInfo
             );
 
         } catch (Exception e) {
-
-            System.out.println(
-                    "Unable to collect TPM information: "
-                            + e.getMessage()
-            );
+            log.warn("Unable to collect TPM information: {}", e.getMessage());
         }
     }
 

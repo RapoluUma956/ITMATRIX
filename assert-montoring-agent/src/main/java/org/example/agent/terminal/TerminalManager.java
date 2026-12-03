@@ -1,6 +1,8 @@
 package org.example.agent.terminal;
 
 import org.example.agent.util.WindowsSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -26,6 +28,8 @@ import java.util.function.Consumer;
  * </ul>
  */
 public class TerminalManager {
+
+    private static final Logger log = LoggerFactory.getLogger(TerminalManager.class);
 
     /** How long after an Enter keypress newly appearing windows are attributed to the command. */
     private static final long WINDOW_WATCH_MS = 12_000;
@@ -55,13 +59,13 @@ public class TerminalManager {
     private static String loadEncodedBootstrap() {
         try (InputStream in = TerminalManager.class.getResourceAsStream("/terminal-init.ps1")) {
             if (in == null) {
-                System.err.println("[TerminalManager] terminal-init.ps1 not found in agent jar; GUI launch fix disabled.");
+                log.warn("terminal-init.ps1 not found in agent jar; GUI launch fix disabled.");
                 return null;
             }
             String script = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             return Base64.getEncoder().encodeToString(script.getBytes(StandardCharsets.UTF_16LE));
         } catch (Exception e) {
-            System.err.println("[TerminalManager] Could not load terminal-init.ps1: " + e.getMessage());
+            log.error("Could not load terminal-init.ps1: {}", e.getMessage());
             return null;
         }
     }
@@ -102,8 +106,7 @@ public class TerminalManager {
             final Process startedProcess = process;
             processInput = process.getOutputStream();
             running.set(true);
-            System.out.println("[TerminalManager] Started " + shellType + " (pid " + startedProcess.pid()
-                    + ") in Windows session: " + WindowsSession.describe());
+            log.info("Started {} (pid {}) in Windows session: {}", shellType, startedProcess.pid(), WindowsSession.describe());
 
             // Dedicated async reader thread
             outputReaderThread = new Thread(this::readProcessOutput, "TerminalOutputReader-" + shellType);
@@ -130,8 +133,7 @@ public class TerminalManager {
 
             return true;
         } catch (Exception e) {
-            System.err.println("[TerminalManager] Failed to start shell process: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to start shell process", e);
             running.set(false);
             return false;
         }
@@ -232,7 +234,7 @@ public class TerminalManager {
             }
 
         } catch (Exception e) {
-            System.err.println("[TerminalManager] Error writing input to shell: " + e.getMessage());
+            log.error("Error writing input to shell: {}", e.getMessage());
         }
     }
 
@@ -288,8 +290,8 @@ public class TerminalManager {
      */
     private void startWindowWatcher() {
         if (!WindowsSession.isInteractiveSession()) {
-            System.err.println("[TerminalManager] Agent is running in Windows session " + WindowsSession.currentSessionId()
-                    + " (non-interactive). GUI programs started from the terminal will NOT be visible to the employee.");
+            log.warn("Agent is running in Windows session {} (non-interactive). GUI programs started from the terminal will NOT be visible to the employee.",
+                    WindowsSession.currentSessionId());
             emit("\r\n\u001b[33m[ITMATRIX] Warning: the agent is running in a non-interactive Windows session "
                     + "(service / Session 0). GUI programs started here cannot appear on the employee's desktop. "
                     + "Start the agent from the employee's own logon (Startup folder).\u001b[0m\r\n");
@@ -313,8 +315,8 @@ public class TerminalManager {
                         knownWindows = updated;
 
                         boolean foreground = WindowsSession.bringToFront(w.hwnd());
-                        System.out.println("[TerminalManager] New window \"" + w.title() + "\" (hwnd=" + w.hwnd() + ", pid="
-                                + w.pid() + ") raised on employee desktop; foreground=" + foreground);
+                        log.info("New window \"{}\" (hwnd={}, pid={}) raised on employee desktop; foreground={}",
+                                w.title(), w.hwnd(), w.pid(), foreground);
                         emit("\r\n\u001b[36m[ITMATRIX] Window \"" + w.title().replace("\u001b", "")
                                 + "\" is now visible on the employee's desktop"
                                 + (foreground ? "" : " (brought to front, not focused)") + ".\u001b[0m\r\n");
@@ -323,7 +325,7 @@ public class TerminalManager {
                     Thread.currentThread().interrupt();
                     return;
                 } catch (Throwable t) {
-                    System.err.println("[TerminalManager] Window watcher error: " + t);
+                    log.error("Window watcher error", t);
                 }
             }
         }, "TerminalWindowWatcher-" + shellType);
@@ -366,7 +368,7 @@ public class TerminalManager {
             }
         } catch (Exception e) {
             if (running.get()) {
-                System.err.println("[TerminalManager] Output reader error: " + e.getMessage());
+                log.error("Output reader error: {}", e.getMessage());
             }
         }
     }

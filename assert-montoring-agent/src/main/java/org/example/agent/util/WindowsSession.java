@@ -1,5 +1,8 @@
 package org.example.agent.util;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.File;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
@@ -31,6 +34,10 @@ import java.util.Set;
  * Every call degrades gracefully (returns "unknown") on non-Windows hosts or if FFM is unavailable.
  */
 public final class WindowsSession {
+
+    private static Logger log() {
+        return LoggerFactory.getLogger(WindowsSession.class);
+    }
 
     public record WindowInfo(long hwnd, long pid, String title) {}
 
@@ -136,7 +143,7 @@ public final class WindowsSession {
             available = true;
         } catch (Throwable t) {
             available = false;
-            System.err.println("[WindowsSession] Win32 bridge unavailable: " + t);
+            log().error("Win32 bridge unavailable", t);
         }
     }
 
@@ -291,14 +298,14 @@ public final class WindowsSession {
             int childPid = pi.get(ValueLayout.JAVA_INT, 16);
             if (hThread != 0L) { int c1 = (int) closeHandle.invokeExact(hThread); }
             if (hProc != 0L) { int c2 = (int) closeHandle.invokeExact(hProc); }
-            System.out.println("[WindowsSession] Relaunched agent (PID " + childPid
-                    + ") directly onto WinSta0\\Default (previous desktop was '" + currentDesktopName() + "').");
+            log().info("Relaunched agent (PID {}) directly onto WinSta0\\Default (previous desktop was '{}').",
+                    childPid, currentDesktopName());
             if (Boolean.getBoolean("agent.desktop.wait")) {
                 ProcessHandle.of(childPid & 0xFFFFFFFFL).ifPresent(ph -> ph.onExit().join());
             }
             return true;
         } catch (Throwable t) {
-            System.err.println("[WindowsSession] Failed to relaunch onto WinSta0\\Default: " + t);
+            log().error("Failed to relaunch onto WinSta0\\Default", t);
             return false;
         }
     }
@@ -383,7 +390,7 @@ public final class WindowsSession {
                 result.add(new WindowInfo(h, pidSeg.get(ValueLayout.JAVA_INT, 0) & 0xFFFFFFFFL, title));
             }
         } catch (Throwable t) {
-            System.err.println("[WindowsSession] listUserWindows failed: " + t);
+            log().error("listUserWindows failed", t);
         } finally {
             ENUM_SINK.remove();
         }
@@ -435,7 +442,7 @@ public final class WindowsSession {
             }
             return (long) getForegroundWindow.invokeExact() == hwnd;
         } catch (Throwable t) {
-            System.err.println("[WindowsSession] bringToFront failed: " + t);
+            log().error("bringToFront failed", t);
             return false;
         }
     }

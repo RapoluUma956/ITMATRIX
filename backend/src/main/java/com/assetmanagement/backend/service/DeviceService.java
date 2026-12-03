@@ -7,6 +7,8 @@ import com.assetmanagement.backend.repository.DeviceAssignmentRepository;
 
 import com.assetmanagement.backend.security.AuthorizationService;
 import com.assetmanagement.backend.security.AuthorizedScope;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import java.util.Collections;
 import java.util.Set;
@@ -18,6 +20,8 @@ import java.util.List;
 
 @Service
 public class DeviceService {
+
+    private static final Logger log = LoggerFactory.getLogger(DeviceService.class);
 
     private final DeviceRepository deviceRepository;
     private final DeviceAssignmentRepository deviceAssignmentRepository;
@@ -158,7 +162,11 @@ public class DeviceService {
                     }
                     return deviceRepository.save(existing);
                 })
-                .orElseGet(() -> deviceRepository.save(device));
+                .orElseGet(() -> {
+                    Device saved = deviceRepository.save(device);
+                    log.info("Registered new device deviceId={}, serial={}", saved.getDeviceId(), saved.getSerialNumber());
+                    return saved;
+                });
     }
 
     private void validateDeviceWritePermission(Long deviceId) {
@@ -184,13 +192,17 @@ public class DeviceService {
         if (updatedDevice.getStatus() != null) existingDevice.setStatus(updatedDevice.getStatus());
         if (updatedDevice.getDeviceStatus() != null) existingDevice.setDeviceStatus(updatedDevice.getDeviceStatus());
 
-        return deviceRepository.save(existingDevice);
+        Device saved = deviceRepository.save(existingDevice);
+        log.info("Updated device deviceId={}, serial={}, status={}",
+                saved.getDeviceId(), saved.getSerialNumber(), saved.getDeviceStatus());
+        return saved;
     }
 
     @Transactional
     public void deleteDevice(Long deviceId) {
         validateDeviceWritePermission(deviceId);
         Device device = getDeviceById(deviceId);
+        log.info("Deleting device deviceId={}, serial={}", deviceId, device.getSerialNumber());
 
         // Delete device assignments first
         List<DeviceAssignment> das = deviceAssignmentRepository.findByDevice_DeviceId(deviceId);

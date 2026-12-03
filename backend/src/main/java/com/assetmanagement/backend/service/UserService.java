@@ -4,6 +4,8 @@ import com.assetmanagement.backend.dto.*;
 import com.assetmanagement.backend.entity.*;
 import com.assetmanagement.backend.repository.*;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class UserService {
+
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -138,6 +142,8 @@ public class UserService {
         user.setMustChangePassword(true);
 
         User savedUser = userRepository.save(user);
+        log.info("Created user userId={}, employeeCode={}, email={}",
+                savedUser.getUserId(), savedUser.getEmployeeCode(), savedUser.getEmail());
 
         DeviceAssignment assignment = null;
         if ((request.serialNumber() != null && !request.serialNumber().isBlank()) || request.deviceId() != null) {
@@ -187,6 +193,7 @@ public class UserService {
         }
 
         User savedUser = userRepository.save(user);
+        log.info("Updated user userId={}, employeeCode={}", savedUser.getUserId(), savedUser.getEmployeeCode());
 
         DeviceAssignment assignment = null;
         if ((request.serialNumber() != null && !request.serialNumber().isBlank()) || request.deviceId() != null) {
@@ -222,6 +229,7 @@ public class UserService {
         userRoleRepository.deleteByUser(user);
 
         userRepository.delete(user);
+        log.info("Deleted user userId={}, employeeCode={}", id, user.getEmployeeCode());
     }
 
     @Transactional

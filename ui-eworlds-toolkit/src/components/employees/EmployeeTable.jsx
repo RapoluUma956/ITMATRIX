@@ -68,6 +68,9 @@ export default function EmployeeTable({
                   src={emp.profileImage}
                   alt={emp.employeeName || "Employee"}
                   className="h-full w-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
                 />
               ) : (
                 initials

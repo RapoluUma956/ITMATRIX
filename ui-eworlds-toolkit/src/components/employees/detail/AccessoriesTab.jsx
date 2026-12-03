@@ -53,6 +53,10 @@ export default function AccessoriesTab({ accessories = [] }) {
     {
       key: "assignedDate",
       header: "Assigned Date",
+      sortValue: (item) => {
+        const ts = item.assignedDate ? Date.parse(item.assignedDate) : NaN;
+        return Number.isNaN(ts) ? (item.assignedDate || null) : ts;
+      },
       render: (item) => (
         <span className="text-xs font-medium text-[#5C7370]">
           {item.assignedDate
@@ -79,6 +83,8 @@ export default function AccessoriesTab({ accessories = [] }) {
     {
       key: "returnStatus",
       header: "Condition",
+      sortValue: (item) =>
+        `${item.isReturned ? "Returned" : "In Possession"} ${item.condition || ""}`.trim(),
       render: (item) => (
         <div className="flex items-center gap-1.5 text-xs text-[#5C7370]">
           <span>{item.isReturned ? "Returned" : "In Possession"}</span>

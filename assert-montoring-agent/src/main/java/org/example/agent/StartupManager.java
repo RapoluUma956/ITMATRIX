@@ -1,5 +1,8 @@
     package org.example.agent;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
@@ -15,6 +18,10 @@ import java.util.Optional;
  * for the Asset Monitoring Agent.
  */
 public class StartupManager {
+
+    private static Logger log() {
+        return LoggerFactory.getLogger(StartupManager.class);
+    }
 
     public static final String SHORTCUT_NAME = "AssetMonitoringAgent.lnk";
     private static final String LOCK_FILE_NAME_PREFIX = "asset_monitoring_agent_";
@@ -52,8 +59,7 @@ public class StartupManager {
             }
 
             if (instanceLock == null) {
-                System.out.println("[SingleInstance] Another instance of Asset Monitoring Agent is already running for user '"
-                        + username + "'. Exiting duplicate process.");
+                log().info("Another instance of Asset Monitoring Agent is already running for user '{}'. Exiting duplicate process.", username);
                 try {
                     lockChannel.close();
                     lockRaf.close();
@@ -86,7 +92,7 @@ public class StartupManager {
 
             return true;
         } catch (Exception e) {
-            System.err.println("[SingleInstance] WARNING: Could not establish instance lock: " + e.getMessage());
+            log().warn("Could not establish instance lock: {}", e.getMessage());
             // In case of unexpected I/O error on lock file, do not block the agent from running
             return true;
         }
@@ -105,82 +111,68 @@ public class StartupManager {
     public static boolean registerStartup() {
         String os = System.getProperty("os.name", "").toLowerCase();
         if (!os.contains("win")) {
-            System.out.println("[StartupManager] Non-Windows operating system detected (" + os + "). Startup registration skipped.");
+            log().info("Non-Windows operating system detected ({}). Startup registration skipped.", os);
             return false;
         }
 
-        System.out.println();
-        System.out.println("[StartupManager] ----------------------------------------------");
-        System.out.println("[StartupManager] Checking Windows Startup registration...");
+        log().info("Checking Windows Startup registration...");
 
         try {
             // A. Detect actual application executable
             File exeFile = detectApplicationExecutable();
             if (exeFile == null || !exeFile.exists()) {
-                System.out.println("[StartupManager] Development environment detected (no standalone launcher .exe found).");
-                System.out.println("[StartupManager] Automatic Windows startup shortcut will be created when packaged as .exe.");
-                System.out.println("[StartupManager] ----------------------------------------------");
+                log().info("Development environment detected (no standalone launcher .exe found); startup shortcut skipped.");
                 return false;
             }
 
-            System.out.println("[StartupManager] Application executable detected: " + exeFile.getAbsolutePath());
             File workingDir = exeFile.getParentFile();
-            System.out.println("[StartupManager] Application working directory:  " + (workingDir != null ? workingDir.getAbsolutePath() : "—"));
+            log().info("Detected executable: {} (workingDir={})", exeFile.getAbsolutePath(),
+                    workingDir != null ? workingDir.getAbsolutePath() : "—");
 
             // B. Detect Windows Startup folder
             File startupFolder = getWindowsStartupFolder();
             if (startupFolder == null || !startupFolder.exists()) {
-                System.err.println("[StartupManager] ERROR: Unable to locate or access Windows Startup directory.");
-                System.out.println("[StartupManager] ----------------------------------------------");
+                log().error("Unable to locate or access Windows Startup directory.");
                 return false;
             }
 
-            System.out.println("[StartupManager] Windows Startup directory:      " + startupFolder.getAbsolutePath());
+            log().debug("Windows Startup directory: {}", startupFolder.getAbsolutePath());
             File shortcutFile = new File(startupFolder, SHORTCUT_NAME);
 
             // C. Check existing shortcut to avoid duplicate or re-creating identical shortcuts
             if (shortcutFile.exists()) {
-                System.out.println("[StartupManager] Existing startup shortcut found at: " + shortcutFile.getAbsolutePath());
+                log().debug("Existing startup shortcut found at: {}", shortcutFile.getAbsolutePath());
                 ShortcutInfo existingInfo = inspectShortcut(shortcutFile);
 
                 if (existingInfo != null && isMatchingPath(existingInfo.targetPath, exeFile.getAbsolutePath())
                         && (workingDir == null || isMatchingPath(existingInfo.workingDirectory, workingDir.getAbsolutePath()))) {
-                    System.out.println("[StartupManager] Startup shortcut is already up-to-date and points to active executable.");
-                    System.out.println("[StartupManager] Target: " + existingInfo.targetPath);
-                    System.out.println("[StartupManager] Working directory: " + existingInfo.workingDirectory);
-                    System.out.println("[StartupManager] No changes needed.");
-                    System.out.println("[StartupManager] ----------------------------------------------");
+                    log().info("Windows startup shortcut already up-to-date: {} -> {}",
+                            shortcutFile.getAbsolutePath(), existingInfo.targetPath);
                     return true;
                 }
 
                 if (existingInfo != null && !existingInfo.targetPath.isBlank()) {
-                    System.out.println("[StartupManager] Outdated startup shortcut detected!");
-                    System.out.println("[StartupManager] Previous target:  " + existingInfo.targetPath);
-                    System.out.println("[StartupManager] New active target: " + exeFile.getAbsolutePath());
+                    log().info("Updating outdated startup shortcut (old={}, new={})",
+                            existingInfo.targetPath, exeFile.getAbsolutePath());
                 } else {
-                    System.out.println("[StartupManager] Existing shortcut could not be read or is invalid. Re-creating...");
+                    log().info("Existing startup shortcut unreadable or invalid; re-creating...");
                 }
             } else {
-                System.out.println("[StartupManager] No existing startup shortcut found. Creating initial registration...");
+                log().info("No existing startup shortcut found. Creating initial registration...");
             }
 
             // D. Create or update shortcut
             boolean success = createOrUpdateShortcut(shortcutFile, exeFile, workingDir);
             if (success && shortcutFile.exists() && shortcutFile.length() > 0) {
-                System.out.println("[StartupManager] SUCCESS: Windows startup shortcut registered successfully.");
-                System.out.println("[StartupManager] Shortcut file:  " + shortcutFile.getAbsolutePath());
-                System.out.println("[StartupManager] Target command: " + exeFile.getAbsolutePath());
-                System.out.println("[StartupManager] The agent will now launch automatically on Windows login.");
+                log().info("Windows startup shortcut registered successfully: {} -> {}",
+                        shortcutFile.getAbsolutePath(), exeFile.getAbsolutePath());
             } else {
-                System.err.println("[StartupManager] WARNING: Shortcut creation process completed without verifying .lnk file.");
+                log().warn("Shortcut creation process completed without verifying .lnk file.");
             }
-            System.out.println("[StartupManager] ----------------------------------------------");
             return success;
 
         } catch (Exception e) {
-            System.err.println("[StartupManager] ERROR during startup registration: " + e.getMessage());
-            e.printStackTrace();
-            System.out.println("[StartupManager] ----------------------------------------------");
+            log().error("Error during Windows startup registration", e);
             // Non-fatal: do not crash the agent
             return false;
         }
@@ -356,7 +348,7 @@ public class StartupManager {
                 return new ShortcutInfo(targetPath, workingDir != null ? workingDir : "");
             }
         } catch (Exception e) {
-            System.err.println("[StartupManager] Notice: Could not inspect existing shortcut: " + e.getMessage());
+            log().warn("Could not inspect existing shortcut: {}", e.getMessage());
         }
         return null;
     }
@@ -388,14 +380,14 @@ public class StartupManager {
                 while ((line = reader.readLine()) != null) {
                     line = line.trim();
                     if (!line.isBlank()) {
-                        System.out.println("[StartupManager/PowerShell] " + line);
+                        log().debug("[PowerShell] {}", line);
                     }
                 }
             }
             int exitCode = p.waitFor();
             return exitCode == 0 && shortcutFile.exists();
         } catch (Exception e) {
-            System.err.println("[StartupManager] ERROR creating shortcut via PowerShell: " + e.getMessage());
+            log().error("Error creating shortcut via PowerShell: {}", e.getMessage());
             return false;
         }
     }
@@ -417,12 +409,11 @@ public class StartupManager {
     }
 
     public static void main(String[] args) {
-        System.out.println("=== StartupManager Diagnostics ===");
-        System.out.println("OS: " + System.getProperty("os.name"));
-        System.out.println("User: " + System.getProperty("user.name"));
-        System.out.println("Detected Exe: " + detectApplicationExecutable());
-        System.out.println("Startup Folder: " + getWindowsStartupFolder());
+        Logger l = log();
+        l.info("StartupManager Diagnostics - OS={}, User={}, Exe={}, StartupFolder={}",
+                System.getProperty("os.name"), System.getProperty("user.name"),
+                detectApplicationExecutable(), getWindowsStartupFolder());
         boolean registered = registerStartup();
-        System.out.println("Registration Result: " + registered);
+        l.info("Registration Result: {}", registered);
     }
 }

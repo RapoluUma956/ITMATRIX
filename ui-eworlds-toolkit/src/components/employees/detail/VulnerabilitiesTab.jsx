@@ -41,6 +41,10 @@ export default function VulnerabilitiesTab({ vulnerabilities = [] }) {
     {
       key: "severity",
       header: "Severity",
+      sortValue: (item) => {
+        const rank = { critical: 4, high: 3, medium: 2, low: 1 };
+        return rank[(item.severity || "").toLowerCase()] ?? 0;
+      },
       render: (item) => {
         const sev = (item.severity || "").toLowerCase();
         const colors = {
@@ -85,6 +89,7 @@ export default function VulnerabilitiesTab({ vulnerabilities = [] }) {
       key: "cvssScore",
       header: "CVSS Score",
       align: "center",
+      sortValue: (item) => Number(item.cvssScore || 0),
       render: (item) => {
         const score = Number(item.cvssScore || 0);
         const scoreColor =

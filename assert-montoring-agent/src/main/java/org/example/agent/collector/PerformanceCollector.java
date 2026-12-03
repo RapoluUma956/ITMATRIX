@@ -1,53 +1,27 @@
 package org.example.agent.collector;
 
 import org.example.agent.model.PerformanceInfo;
-
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class PerformanceCollector {
 
+    private static final Logger log = LoggerFactory.getLogger(PerformanceCollector.class);
+    private static final long COMMAND_TIMEOUT_SECONDS = 15L;
+
     public PerformanceInfo collect() {
 
-        System.out.println();
-        System.out.println("======================================");
-        System.out.println("       PERFORMANCE COLLECTION");
-        System.out.println("======================================");
+        log.debug("Starting performance collection...");
 
         PerformanceInfo performance =
                 new PerformanceInfo();
 
         try {
 
-            ProcessBuilder processBuilder =
-                    new ProcessBuilder(
-                            "powershell.exe",
-                            "-NoProfile",
-                            "-Command",
-                            "(Get-Process).Count"
-                    );
-
-            processBuilder.redirectErrorStream(true);
-
-            Process process =
-                    processBuilder.start();
-
-            String processOutput;
-
-            try (
-                    BufferedReader reader =
-                            new BufferedReader(
-                                    new InputStreamReader(
-                                            process.getInputStream(),
-                                            StandardCharsets.UTF_8
-                                    )
-                            )
-            ) {
-                processOutput = reader.readLine();
-            }
-
-            process.waitFor();
+            String processOutput = ProcessCommandRunner.runPowerShell(
+                    "(Get-Process).Count",
+                    COMMAND_TIMEOUT_SECONDS
+            ).output();
 
             int processCount =
                     Integer.parseInt(
@@ -62,46 +36,22 @@ public class PerformanceCollector {
             // THREAD COUNT
             // --------------------------------------------------------
 
-            ProcessBuilder threadProcessBuilder =
-                    new ProcessBuilder(
-                            "powershell.exe",
-                            "-NoProfile",
-                            "-Command",
-                            """
-                            $total = 0
+            String threadOutput = ProcessCommandRunner.runPowerShell(
+                    """
+                    $total = 0
 
-                            Get-Process | ForEach-Object {
-                                try {
-                                    $total += $_.Threads.Count
-                                }
-                                catch {
-                                }
-                            }
+                    Get-Process | ForEach-Object {
+                        try {
+                            $total += $_.Threads.Count
+                        }
+                        catch {
+                        }
+                    }
 
-                            Write-Output $total
-                            """
-                    );
-
-            threadProcessBuilder.redirectErrorStream(true);
-
-            Process threadProcess =
-                    threadProcessBuilder.start();
-
-            String threadOutput;
-
-            try (
-                    BufferedReader reader =
-                            new BufferedReader(
-                                    new InputStreamReader(
-                                            threadProcess.getInputStream(),
-                                            StandardCharsets.UTF_8
-                                    )
-                            )
-            ) {
-                threadOutput = reader.readLine();
-            }
-
-            threadProcess.waitFor();
+                    Write-Output $total
+                    """,
+                    COMMAND_TIMEOUT_SECONDS
+            ).output();
 
             int threadCount =
                     Integer.parseInt(
@@ -113,27 +63,11 @@ public class PerformanceCollector {
             );
 
         } catch (Exception e) {
-
-            System.out.println(
-                    "Performance collection failed."
-            );
-
-            e.printStackTrace();
+            log.error("Performance collection failed", e);
         }
 
-        System.out.println(
-                "Process Count : " +
-                        performance.getProcessCount()
-        );
-
-        System.out.println(
-                "Thread Count  : " +
-                        performance.getThreadCount()
-        );
-
-        System.out.println(
-                "======================================"
-        );
+        log.info("Performance metrics collected: processCount={}, threadCount={}",
+                performance.getProcessCount(), performance.getThreadCount());
 
         return performance;
     }

@@ -1,6 +1,8 @@
 package org.example.agent.config;
 
 import org.example.agent.StartupManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -171,7 +173,8 @@ public final class AgentConfig {
             sc.init(null, trustAllCerts, new SecureRandom());
             return sc;
         } catch (Exception e) {
-            System.err.println("[AgentConfig] Warning: Failed to initialize trusting SSLContext, falling back to default: " + e.getMessage());
+            LoggerFactory.getLogger(AgentConfig.class)
+                    .warn("Failed to initialize trusting SSLContext, falling back to default: {}", e.getMessage());
             try {
                 return SSLContext.getDefault();
             } catch (Exception ex) {

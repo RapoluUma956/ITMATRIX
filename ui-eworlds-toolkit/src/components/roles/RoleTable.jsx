@@ -45,6 +45,7 @@ export default function RoleTable({
       key: "assignedEmployees",
       header: "Assigned Employees",
       align: "center",
+      sortValue: (r) => Number(r.assignedEmployeeCount || 0),
       render: (r) => {
         const assignedCount = Number(r.assignedEmployeeCount || 0);
         return (
@@ -70,6 +71,10 @@ export default function RoleTable({
     {
       key: "createdAt",
       header: "Created Date",
+      sortValue: (r) => {
+        const ts = r.createdAt ? Date.parse(r.createdAt) : NaN;
+        return Number.isNaN(ts) ? null : ts;
+      },
       render: (r) => (
         <span className="text-xs font-medium text-[#5C7370]">
           {r.createdAt

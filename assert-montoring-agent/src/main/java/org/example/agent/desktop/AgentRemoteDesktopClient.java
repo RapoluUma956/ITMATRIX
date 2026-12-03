@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.agent.config.AgentConfig;
 import org.example.agent.util.SerializedSender;
 import org.example.agent.util.WindowsSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.awt.AWTException;
 import java.net.URI;
@@ -33,6 +35,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * </ul>
  */
 public class AgentRemoteDesktopClient implements WebSocket.Listener {
+
+    private static final Logger logger = LoggerFactory.getLogger(AgentRemoteDesktopClient.class);
 
     /** One remote desktop session on this machine. */
     private static final class Session {
@@ -81,10 +85,9 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
     }
 
     public static void startInBackground(String serialNumber, String hostname) {
-        System.out.println("[AgentDesktopClient] Windows session: " + WindowsSession.describe());
+        logger.info("Windows session: {}", WindowsSession.describe());
         if (!WindowsSession.isInteractiveSession()) {
-            System.err.println("[AgentDesktopClient] WARNING: running in a non-interactive Windows session. Remote desktop "
-                    + "requests will be refused with an explanation because no prompt or screen capture is possible here.");
+            logger.warn("Running in a non-interactive Windows session. Remote desktop requests will be refused because no prompt or screen capture is possible here.");
         }
         List<String> wsUrls = AgentConfig.getWebSocketTargetUrls("/ws/remote-desktop/agent");
         for (String wsUrl : wsUrls) {
@@ -97,11 +100,11 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
     }
 
     private void log(String msg) {
-        System.out.println("[AgentDesktopClient-" + clientTag + "] " + msg);
+        logger.info("[{}] {}", clientTag, msg);
     }
 
     private void logErr(String msg) {
-        System.err.println("[AgentDesktopClient-" + clientTag + "] " + msg);
+        logger.error("[{}] {}", clientTag, msg);
     }
 
     // ------------------------------------------------------------------ connection loop

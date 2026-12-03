@@ -166,6 +166,7 @@ export default function AssetsAttentionTable({
       key: "assetTag",
       header: "Device / Asset Tag",
       width: "160px",
+      sortValue: (asset) => asset.assetTag || asset.tag || "",
       render: (asset) => (
         <span className="inline-block rounded-md bg-[#F1F5F9] px-2.5 py-1 font-mono text-xs font-bold text-[#1E293B]">
           {asset.assetTag || asset.tag || "—"}
@@ -176,6 +177,7 @@ export default function AssetsAttentionTable({
       key: "employeeName",
       header: "Employee",
       minWidth: "160px",
+      sortValue: (asset) => asset.employeeName || asset.employee || "Unassigned",
       render: (asset) => (
         <span className="text-sm font-medium text-[#334155]">
           {asset.employeeName || asset.employee || "Unassigned"}
@@ -186,6 +188,7 @@ export default function AssetsAttentionTable({
       key: "designation",
       header: "Organization",
       width: "140px",
+      sortValue: (asset) => asset.designation || asset.organization || "",
       render: (asset) => (
         <span className="text-xs font-medium text-[#637381]">
           {asset.designation || asset.organization || "—"}
@@ -196,6 +199,7 @@ export default function AssetsAttentionTable({
       key: "healthStatus",
       header: "Health",
       width: "120px",
+      sortValue: (asset) => asset.healthStatus || asset.health || "Unknown",
       render: (asset) => {
         const health = asset.healthStatus || asset.health || "Unknown";
         return <StatusBadge status={health} variant="pill" />;
@@ -205,6 +209,7 @@ export default function AssetsAttentionTable({
       key: "connectionStatus",
       header: "Connection",
       width: "130px",
+      sortValue: (asset) => asset.connectionStatus || asset.connection || "Offline",
       render: (asset) => {
         const conn = asset.connectionStatus || asset.connection || "Offline";
         const isOnline = String(conn).toUpperCase() === "ONLINE";
@@ -220,6 +225,7 @@ export default function AssetsAttentionTable({
       key: "cpuUsage",
       header: "CPU",
       width: "115px",
+      sortValue: (asset) => Number(asset.cpuUsage ?? asset.cpu ?? 0),
       render: (asset) => (
         <ResourceMeter value={asset.cpuUsage ?? asset.cpu ?? 0} />
       ),
@@ -228,6 +234,7 @@ export default function AssetsAttentionTable({
       key: "ramUsage",
       header: "RAM",
       width: "115px",
+      sortValue: (asset) => Number(asset.ramUsage ?? asset.ram ?? 0),
       render: (asset) => (
         <ResourceMeter value={asset.ramUsage ?? asset.ram ?? 0} />
       ),
@@ -236,6 +243,7 @@ export default function AssetsAttentionTable({
       key: "diskUsage",
       header: "Disk",
       width: "115px",
+      sortValue: (asset) => Number(asset.diskUsage ?? asset.disk ?? 0),
       render: (asset) => (
         <ResourceMeter value={asset.diskUsage ?? asset.disk ?? 0} />
       ),
@@ -244,6 +252,11 @@ export default function AssetsAttentionTable({
       key: "lastSeenAt",
       header: "Last Seen",
       width: "125px",
+      sortValue: (asset) => {
+        const raw = asset.lastSeenAt || asset.lastSeen;
+        const ts = raw ? Date.parse(raw) : NaN;
+        return Number.isNaN(ts) ? null : ts;
+      },
       render: (asset) => (
         <span className="text-xs font-medium text-[#637381]">
           {formatRelativeTime(asset.lastSeenAt || asset.lastSeen)}

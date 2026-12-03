@@ -10,6 +10,8 @@ import com.assetmanagement.backend.service.RbacService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -20,6 +22,8 @@ import java.util.Map;
 
 @Component
 public class SecurityInterceptor implements HandlerInterceptor {
+
+    private static final Logger log = LoggerFactory.getLogger(SecurityInterceptor.class);
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
@@ -97,11 +101,15 @@ public class SecurityInterceptor implements HandlerInterceptor {
             String level = String.valueOf(perms.getOrDefault(targetModule, "HIDE"));
 
             if ("HIDE".equalsIgnoreCase(level)) {
+                log.warn("RBAC access denied (HIDE) for user={} on {} {} (module={})",
+                        currentUser.getEmail(), method, path, targetModule);
                 writeErrorResponse(response, HttpStatus.FORBIDDEN, "Access Denied: You do not have permission to access the " + targetModule + " module.");
                 return false;
             }
 
             if ("READ".equalsIgnoreCase(level) && !List.of("GET", "HEAD", "OPTIONS").contains(method)) {
+                log.warn("RBAC write denied (READ-only) for user={} on {} {} (module={})",
+                        currentUser.getEmail(), method, path, targetModule);
                 writeErrorResponse(response, HttpStatus.FORBIDDEN, "Access Denied: Read-only access permitted for " + targetModule + ". Write actions (create, edit, delete) are restricted.");
                 return false;
             }

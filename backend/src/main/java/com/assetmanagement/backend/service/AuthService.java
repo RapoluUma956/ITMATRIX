@@ -12,6 +12,8 @@ import com.assetmanagement.backend.repository.UserRoleRepository;
 import com.assetmanagement.backend.security.CsrfService;
 import com.assetmanagement.backend.security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -27,6 +29,7 @@ import java.util.regex.Pattern;
 @Service
 public class AuthService {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     private static final String REFRESH_COOKIE_NAME = "refreshToken";
     private static final String REFRESH_COOKIE_PATH = "/";
     private static final long REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
@@ -82,6 +85,7 @@ public class AuthService {
         Optional<User> userOpt = userRepository.findByEmail(email);
 
         if (userOpt.isEmpty() || !passwordEncoder.matches(request.password(), userOpt.get().getPasswordHash())) {
+            log.warn("Failed login attempt for email={} from ip={}", email, clientIp);
             recordFailedAttempt(rateLimitKey);
             throw new AuthException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
@@ -89,6 +93,7 @@ public class AuthService {
         User user = userOpt.get();
 
         if (!"ACTIVE".equalsIgnoreCase(user.getAccountStatus())) {
+            log.warn("Login blocked for inactive user={} (status={})", email, user.getAccountStatus());
             throw new AuthException(HttpStatus.FORBIDDEN, "Your account is inactive. Please contact your administrator.");
         }
 
@@ -112,6 +117,8 @@ public class AuthService {
             userRepository.save(user);
         }
 
+        log.info("User logged in: email={}, roles={}, ip={}, passwordChangeRequired={}",
+                email, roles, clientIp, passwordChangeRequired);
         UserAuthDto userAuthDto = toUserAuthDto(user, roles);
         return new LoginResponseData(accessToken, "Bearer", expiresIn, passwordChangeRequired, userAuthDto);
     }
@@ -157,6 +164,7 @@ public class AuthService {
         // Invalidate all refresh sessions for this user to require fresh login
         refreshSessions.entrySet().removeIf(entry -> entry.getValue().userId().equals(currentUser.getUserId()));
         clearRefreshCookie(response);
+        log.info("Password changed successfully for user={}", currentUser.getEmail());
     }
 
     @Transactional(readOnly = true)
@@ -237,7 +245,8 @@ public class AuthService {
                 user.getAccountStatus(),
                 roles,
                 permissions,
-                dataScopes
+                dataScopes,
+                user.getProfileImage()
         );
     }
 

@@ -893,6 +893,10 @@ public class DashboardService {
                     AttentionAssetItem::employeeName,
                     Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
 
+            case "designation", "organization" -> Comparator.comparing(
+                    AttentionAssetItem::designation,
+                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+
             case "healthstatus", "health" -> Comparator.comparing(
                     AttentionAssetItem::healthStatus,
                     Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));

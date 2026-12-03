@@ -1,5 +1,8 @@
 package org.example.agent.desktop;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageWriteParam;
@@ -22,6 +25,8 @@ import java.util.function.Consumer;
  * produced multi-second latency and starved control messages).
  */
 public class ScreenCaptureService {
+
+    private static final Logger log = LoggerFactory.getLogger(ScreenCaptureService.class);
 
     /** Receives encoded frames. Return false if the frame could not be sent right now (link busy). */
     @FunctionalInterface
@@ -123,7 +128,7 @@ public class ScreenCaptureService {
                                 : Math.min(MAX_FRAME_INTERVAL_MS, interval + 40);
                     }
                     if (failingSince != 0) {
-                        System.out.println("[ScreenCapture] Capture recovered.");
+                        log.info("Screen capture recovered.");
                     }
                     failingSince = 0;
                     failureReported = false;
@@ -131,7 +136,7 @@ public class ScreenCaptureService {
                     long now = System.currentTimeMillis();
                     if (failingSince == 0) {
                         failingSince = now;
-                        System.err.println("[ScreenCapture] Error capturing frame: " + e);
+                        log.error("Error capturing screen frame", e);
                     }
                     if (!failureReported && now - failingSince >= CAPTURE_FAILURE_REPORT_MS) {
                         failureReported = true;

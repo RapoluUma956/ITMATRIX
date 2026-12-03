@@ -144,6 +144,7 @@ export default function LicenseTable({
     {
       key: "licenseType",
       header: "Type",
+      sortValue: (lic) => formatLicenseType(lic.licenseType),
       render: (lic) => (
         <span className="text-xs font-medium text-[#5C7370]">
           {formatLicenseType(lic.licenseType)}
@@ -154,6 +155,7 @@ export default function LicenseTable({
       key: "totalQuantity",
       header: "Total Seats",
       align: "center",
+      sortValue: (lic) => Number(lic.totalQuantity ?? lic.totalLicenses ?? 0),
       render: (lic) => {
         const total = lic.totalQuantity ?? lic.totalLicenses ?? 0;
         return <span className="font-semibold text-sm text-[#1C252E]">{total}</span>;
@@ -163,6 +165,7 @@ export default function LicenseTable({
       key: "assignedQuantity",
       header: "Assigned",
       align: "center",
+      sortValue: (lic) => Number(lic.assignedQuantity ?? 0),
       render: (lic) => {
         const assigned = lic.assignedQuantity ?? 0;
         return <span className="font-semibold text-sm text-[#4CAF50]">{assigned}</span>;
@@ -172,6 +175,11 @@ export default function LicenseTable({
       key: "availableQuantity",
       header: "Available",
       align: "center",
+      sortValue: (lic) => {
+        const total = lic.totalQuantity ?? lic.totalLicenses ?? 0;
+        const assigned = lic.assignedQuantity ?? 0;
+        return Number(lic.availableQuantity ?? Math.max(0, total - assigned));
+      },
       render: (lic) => {
         const total = lic.totalQuantity ?? lic.totalLicenses ?? 0;
         const assigned = lic.assignedQuantity ?? 0;
@@ -182,6 +190,10 @@ export default function LicenseTable({
     {
       key: "expiryDate",
       header: "Expiry Date",
+      sortValue: (lic) => {
+        const ts = lic.expiryDate ? Date.parse(lic.expiryDate) : NaN;
+        return Number.isNaN(ts) ? null : ts;
+      },
       render: (lic) => (
         <span className="text-xs font-medium text-[#5C7370]">
           {formatDate(lic.expiryDate)}

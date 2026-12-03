@@ -167,6 +167,10 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const updateUserProfileImage = useCallback((profileImage) => {
+    setUser((prev) => (prev ? { ...prev, profileImage: profileImage || null } : prev));
+  }, []);
+
   const value = {
     user,
     pendingUser,
@@ -178,6 +182,7 @@ export function AuthProvider({ children }) {
     login,
     changePassword,
     logout,
+    updateUserProfileImage,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

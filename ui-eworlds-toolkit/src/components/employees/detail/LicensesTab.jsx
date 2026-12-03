@@ -87,6 +87,10 @@ export default function LicensesTab({ licenses = [] }) {
     {
       key: "assignedDate",
       header: "Assigned Date",
+      sortValue: (item) => {
+        const ts = item.assignedDate ? Date.parse(item.assignedDate) : NaN;
+        return Number.isNaN(ts) ? (item.assignedDate || null) : ts;
+      },
       render: (item) => (
         <span className="font-mono text-sm text-[#5C7370]">
           {item.assignedDate}
@@ -96,6 +100,10 @@ export default function LicensesTab({ licenses = [] }) {
     {
       key: "expiryDate",
       header: "Expiry Date",
+      sortValue: (item) => {
+        const ts = item.expiryDate ? Date.parse(item.expiryDate) : NaN;
+        return Number.isNaN(ts) ? (item.expiryDate || null) : ts;
+      },
       render: (item) => (
         <span className="font-mono text-sm font-bold text-emerald-700">
           {item.expiryDate}
@@ -105,6 +113,7 @@ export default function LicensesTab({ licenses = [] }) {
     {
       key: "status",
       header: "Status & Tier",
+      sortValue: (item) => `${item.status || "Active"} ${item.tier || ""}`.trim(),
       render: (item) => (
         <div className="flex items-center gap-2">
           <StatusBadge status={item.status || "Active"} />

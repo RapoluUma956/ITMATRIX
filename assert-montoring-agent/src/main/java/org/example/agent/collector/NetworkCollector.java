@@ -1,17 +1,16 @@
 package org.example.agent.collector;
 
 import org.example.agent.model.NetworkInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import oshi.SystemInfo;
 import oshi.hardware.NetworkIF;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.InterfaceAddress;
 import java.net.NetworkInterface;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -20,6 +19,8 @@ import java.util.List;
 import java.util.Map;
 
 public class NetworkCollector {
+
+    private static final Logger log = LoggerFactory.getLogger(NetworkCollector.class);
 
     private final SystemInfo systemInfo;
 
@@ -33,8 +34,7 @@ public class NetworkCollector {
 
         try {
 
-            System.out.println();
-            System.out.println("===== JAVA NETWORK COLLECTION =====");
+            log.debug("Starting Java network collection...");
 
             Map<String, NetworkRoute> routes =
                     getDefaultRoutes();
@@ -227,24 +227,10 @@ public class NetworkCollector {
             }
 
         } catch (Exception e) {
-
-            System.out.println();
-            System.out.println(
-                    "Network collection error:"
-            );
-
-            e.printStackTrace();
+            log.error("Network collection error", e);
         }
 
-        System.out.println();
-        System.out.println(
-                "Networks created: " +
-                        networks.size()
-        );
-
-        System.out.println(
-                "=================================="
-        );
+        log.debug("Network collection completed: {} adapter(s)", networks.size());
 
         return networks;
     }
@@ -507,10 +493,7 @@ public class NetworkCollector {
             }
 
         } catch (Exception e) {
-
-            System.out.println(
-                    "Could not read Windows routes."
-            );
+            log.warn("Could not read Windows routes: {}", e.getMessage());
         }
 
         return routes;
@@ -645,10 +628,7 @@ public class NetworkCollector {
             }
 
         } catch (Exception e) {
-
-            System.out.println(
-                    "Could not read DNS information."
-            );
+            log.warn("Could not read DNS information: {}", e.getMessage());
         }
 
         return result;
@@ -736,10 +716,7 @@ public class NetworkCollector {
             }
 
         } catch (Exception e) {
-
-            System.out.println(
-                    "Could not read Wi-Fi name."
-            );
+            log.warn("Could not read Wi-Fi name: {}", e.getMessage());
         }
 
         return null;
@@ -754,42 +731,7 @@ public class NetworkCollector {
             String... command
     ) throws Exception {
 
-        ProcessBuilder builder =
-                new ProcessBuilder(command);
-
-        builder.redirectErrorStream(true);
-
-        Process process =
-                builder.start();
-
-        StringBuilder output =
-                new StringBuilder();
-
-        try (
-                BufferedReader reader =
-                        new BufferedReader(
-                                new InputStreamReader(
-                                        process.getInputStream(),
-                                        StandardCharsets.UTF_8
-                                )
-                        )
-        ) {
-
-            String line;
-
-            while (
-                    (line = reader.readLine())
-                            != null
-            ) {
-
-                output.append(line);
-                output.append(System.lineSeparator());
-            }
-        }
-
-        process.waitFor();
-
-        return output.toString();
+        return ProcessCommandRunner.run(List.of(command), 15L).output();
     }
 
 

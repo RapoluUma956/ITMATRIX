@@ -12,6 +12,8 @@ import org.example.agent.model.SecurityInfo;
 import org.example.agent.model.StorageInfo;
 import org.example.agent.model.SoftwareInfo;
 import org.example.agent.sender.AgentSender;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
@@ -58,24 +60,22 @@ public class AgentApplication {
         } catch (Exception ignored) {
         }
 
-        System.out.println();
-        System.out.println("==============================================");
-        System.out.println("        ASSET MONITORING AGENT");
-        System.out.println("==============================================");
+        final Logger log = LoggerFactory.getLogger(AgentApplication.class);
+
+        log.info("========== ASSET MONITORING AGENT STARTING ==========");
 
         // 3. Automatic Windows Startup registration
         try {
             StartupManager.registerStartup();
         } catch (Exception e) {
-            System.err.println("[AgentApplication] Startup registration check failed: " + e.getMessage());
+            log.error("Startup registration check failed: {}", e.getMessage());
         }
 
-        System.out.println();
-        System.out.println("Continuous monitoring started.");
-        System.out.println("Collection interval : " + (AgentConfig.MONITORING_INTERVAL_MS / 1000) + " seconds");
-        System.out.println("Report Target URLs  : " + AgentConfig.getReportTargetUrls());
-        System.out.println("WebSocket Relays    : " + AgentConfig.getWebSocketTargetUrls("/ws"));
-        System.out.println("HTTP Timeout        : " + AgentConfig.REQUEST_TIMEOUT_SECONDS + " seconds");
+        log.info("Continuous monitoring started | interval={}s | reportUrls={} | wsRelays={} | httpTimeout={}s",
+                AgentConfig.MONITORING_INTERVAL_MS / 1000,
+                AgentConfig.getReportTargetUrls(),
+                AgentConfig.getWebSocketTargetUrls("/ws"),
+                AgentConfig.REQUEST_TIMEOUT_SECONDS);
 
         // 4. Start Outbound Remote Terminal Client in background daemon thread
         try {
@@ -89,29 +89,19 @@ public class AgentApplication {
                 host = java.net.InetAddress.getLocalHost().getHostName();
             }
             AgentTerminalClient.startInBackground(sn != null ? sn.trim() : "UNKNOWN", host != null ? host.trim() : "UNKNOWN");
-            
+
             // 5. Start Outbound Remote Desktop Client in background daemon thread
             org.example.agent.desktop.AgentRemoteDesktopClient.startInBackground(sn != null ? sn.trim() : "UNKNOWN", host != null ? host.trim() : "UNKNOWN");
         } catch (Exception e) {
-            System.err.println("[AgentApplication] Could not start remote clients: " + e.getMessage());
+            log.error("Could not start remote clients: {}", e.getMessage());
         }
 
         DeviceCollector collector = new DeviceCollector();
         AgentSender sender = new AgentSender();
 
-
         while (true) {
-
             try {
-
-                System.out.println();
-                System.out.println("==============================================");
-                System.out.println("        STARTING NEW MONITORING CYCLE");
-                System.out.println("==============================================");
-
-                System.out.println();
-                System.out.println("Starting device data collection...");
-
+                log.info("Starting monitoring cycle...");
                 AssetReport report = collector.collect();
 
                 /*
@@ -121,567 +111,106 @@ public class AgentApplication {
                  * as UNINSTALLED. Do not replace unchanged inventory with an
                  * empty list, because the backend would have nothing to compare.
                  */
-                List<SoftwareInfo> currentSoftware =
-                        report.getInstalledSoftware();
-
+                List<SoftwareInfo> currentSoftware = report.getInstalledSoftware();
                 if (currentSoftware == null) {
-                    System.out.println();
-                    System.out.println(
-                            "WARNING: Software inventory is null. " +
-                                    "Backend must not infer uninstallations."
-                    );
+                    log.warn("Software inventory is null. Backend must not infer uninstallations.");
                 } else {
-                    System.out.println();
-                    System.out.println(
-                            "Installed software inventory collected: " +
-                                    currentSoftware.size()
-                    );
+                    log.info("Installed software inventory collected: {} item(s)", currentSoftware.size());
                 }
 
-                System.out.println();
-                System.out.println("==============================================");
-                System.out.println("             DEVICE INFORMATION");
-                System.out.println("==============================================");
-
-                // CPU
                 if (report.getCpu() != null) {
-
-                    System.out.println();
-                    System.out.println("========== CPU ==========");
-
-                    System.out.println(
-                            "CPU Name       : " +
-                                    report.getCpu().getName()
-                    );
-
-                    System.out.println(
-                            "CPU Vendor     : " +
-                                    report.getCpu().getVendor()
-                    );
-
-                    System.out.println(
-                            "CPU Cores      : " +
-                                    report.getCpu().getCores()
-                    );
-
-                    System.out.println(
-                            "CPU Threads    : " +
-                                    report.getCpu().getThreads()
-                    );
-
-                    System.out.println(
-                            "CPU Frequency  : " +
-                                    report.getCpu().getFrequencyMhz() +
-                                    " MHz"
-                    );
-
-                    System.out.println(
-                            "CPU Usage      : " +
-                                    report.getCpu().getUsagePercent() +
-                                    " %"
-                    );
+                    log.debug("CPU: name={}, vendor={}, cores={}, threads={}, freq={}MHz, usage={}%",
+                            report.getCpu().getName(), report.getCpu().getVendor(),
+                            report.getCpu().getCores(), report.getCpu().getThreads(),
+                            report.getCpu().getFrequencyMhz(), report.getCpu().getUsagePercent());
                 }
 
-                // MEMORY
                 if (report.getMemory() != null) {
-
                     MemoryInfo memory = report.getMemory();
-
-                    System.out.println();
-                    System.out.println("========== MEMORY ==========");
-
-                    System.out.println(
-                            "Total Memory   : " +
-                                    formatBytes(memory.getTotal())
-                    );
-
-                    System.out.println(
-                            "Used Memory    : " +
-                                    formatBytes(memory.getUsed())
-                    );
-
-                    System.out.println(
-                            "Available      : " +
-                                    formatBytes(memory.getAvailable())
-                    );
-
-                    System.out.println(
-                            "Usage          : " +
-                                    memory.getUsagePercent() +
-                                    " %"
-                    );
-
-                    System.out.println(
-                            "Swap Total     : " +
-                                    formatBytes(memory.getSwapTotal())
-                    );
-
-                    System.out.println(
-                            "Swap Used      : " +
-                                    formatBytes(memory.getSwapUsed())
-                    );
+                    log.debug("Memory: total={}, used={}, avail={}, usage={}%, swapTotal={}, swapUsed={}",
+                            formatBytes(memory.getTotal()), formatBytes(memory.getUsed()),
+                            formatBytes(memory.getAvailable()), memory.getUsagePercent(),
+                            formatBytes(memory.getSwapTotal()), formatBytes(memory.getSwapUsed()));
                 }
 
-                // STORAGE
                 if (report.getStorage() != null) {
-
                     StorageInfo storage = report.getStorage();
-
-                    System.out.println();
-                    System.out.println("========== STORAGE ==========");
-
-                    System.out.println(
-                            "Total Storage  : " +
-                                    formatBytes(storage.getTotal())
-                    );
-
-                    System.out.println(
-                            "Used Storage   : " +
-                                    formatBytes(storage.getUsed())
-                    );
-
-                    System.out.println(
-                            "Available      : " +
-                                    formatBytes(storage.getAvailable())
-                    );
-
-                    System.out.println(
-                            "Usage          : " +
-                                    storage.getUsagePercent() +
-                                    " %"
-                    );
-
-                    System.out.println(
-                            "Storage Type   : " +
-                                    storage.getStorageType()
-                    );
-
-                    System.out.println(
-                            "Storage Model  : " +
-                                    storage.getModel()
-                    );
-
-                    System.out.println(
-                            "Storage Health : " +
-                                    storage.getHealth()
-                    );
+                    log.debug("Storage: total={}, used={}, avail={}, usage={}%, type={}, model={}, health={}",
+                            formatBytes(storage.getTotal()), formatBytes(storage.getUsed()),
+                            formatBytes(storage.getAvailable()), storage.getUsagePercent(),
+                            storage.getStorageType(), storage.getModel(), storage.getHealth());
                 }
 
-                // BATTERY
                 if (report.getBattery() != null) {
-
                     BatteryInfo battery = report.getBattery();
-
-                    System.out.println();
-                    System.out.println("========== BATTERY ==========");
-
-                    System.out.println(
-                            "Percentage     : " +
-                                    battery.getPercentage() +
-                                    " %"
-                    );
-
-                    System.out.println(
-                            "Charging       : " +
-                                    battery.getCharging()
-                    );
-
-                    System.out.println(
-                            "Health         : " +
-                                    battery.getHealthPercent() +
-                                    " %"
-                    );
-
-                    System.out.println(
-                            "Cycle Count    : " +
-                                    battery.getCycleCount()
-                    );
-
-                    System.out.println(
-                            "Power Source   : " +
-                                    battery.getPowerSource()
-                    );
+                    log.debug("Battery: pct={}%, charging={}, health={}%, cycles={}, source={}",
+                            battery.getPercentage(), battery.getCharging(),
+                            battery.getHealthPercent(), battery.getCycleCount(), battery.getPowerSource());
                 }
 
-                // OS
                 if (report.getOs() != null) {
-
                     OsInfo os = report.getOs();
-
-                    System.out.println();
-                    System.out.println(
-                            "========== OPERATING SYSTEM =========="
-                    );
-
-                    System.out.println(
-                            "OS Name        : " +
-                                    os.getName()
-                    );
-
-                    System.out.println(
-                            "OS Version     : " +
-                                    os.getVersion()
-                    );
-
-                    System.out.println(
-                            "OS Build       : " +
-                                    os.getBuild()
-                    );
-
-                    System.out.println(
-                            "Architecture   : " +
-                                    os.getArchitecture()
-                    );
-
-                    System.out.println(
-                            "Hostname       : " +
-                                    os.getHostname()
-                    );
-
-                    System.out.println(
-                            "Boot Time      : " +
-                                    os.getBootTime()
-                    );
-
-                    System.out.println(
-                            "Uptime         : " +
-                                    formatUptime(os.getUptimeSeconds())
-                    );
+                    log.debug("OS: name={}, version={}, build={}, arch={}, host={}, bootTime={}, uptime={}",
+                            os.getName(), os.getVersion(), os.getBuild(), os.getArchitecture(),
+                            os.getHostname(), os.getBootTime(), formatUptime(os.getUptimeSeconds()));
                 }
 
-                // BIOS
                 if (report.getBios() != null) {
-
-                    System.out.println();
-                    System.out.println("========== BIOS ==========");
-
-                    System.out.println(
-                            "Manufacturer   : " +
-                                    report.getBios().getManufacturer()
-                    );
-
-                    System.out.println(
-                            "BIOS Version   : " +
-                                    report.getBios().getVersion()
-                    );
-
-                    System.out.println(
-                            "Release Date   : " +
-                                    report.getBios().getReleaseDate()
-                    );
+                    log.debug("BIOS: manufacturer={}, version={}, releaseDate={}",
+                            report.getBios().getManufacturer(), report.getBios().getVersion(),
+                            report.getBios().getReleaseDate());
                 }
 
-                // SECURITY
                 if (report.getSecurity() != null) {
-
-                    SecurityInfo security =
-                            report.getSecurity();
-
-                    System.out.println();
-                    System.out.println("========== SECURITY ==========");
-
-                    System.out.println(
-                            "BitLocker      : " +
-                                    security.getBitlockerEnabled()
-                    );
-
-                    System.out.println(
-                            "Protection     : " +
-                                    security.getBitlockerProtectionStatus()
-                    );
-
-                    System.out.println(
-                            "Volume Status  : " +
-                                    security.getBitlockerVolumeStatus()
-                    );
-
-                    System.out.println(
-                            "Encryption     : " +
-                                    security.getBitlockerEncryptionPct() +
-                                    " %"
-                    );
-
-                    System.out.println(
-                            "Encryption Type: " +
-                                    security.getBitlockerEncryptionMethod()
-                    );
-
-                    System.out.println(
-                            "Key Protector  : " +
-                                    security.getBitlockerKeyProtector()
-                    );
-
-                    System.out.println(
-                            "Volume         : " +
-                                    security.getBitlockerVolume()
-                    );
-
-                    System.out.println(
-                            "Secure Boot    : " +
-                                    security.getSecureBootEnabled()
-                    );
-
-                    System.out.println(
-                            "TPM Present    : " +
-                                    security.getTpmPresent()
-                    );
-
-                    System.out.println(
-                            "TPM Enabled    : " +
-                                    security.getTpmEnabled()
-                    );
-
-                    System.out.println(
-                            "TPM Version    : " +
-                                    security.getTpmVersion()
-                    );
+                    SecurityInfo security = report.getSecurity();
+                    log.debug("Security: bitlocker={}, protection={}, volStatus={}, encPct={}%, method={}, secureBoot={}, tpmPresent={}, tpmEnabled={}, tpmVer={}",
+                            security.getBitlockerEnabled(), security.getBitlockerProtectionStatus(),
+                            security.getBitlockerVolumeStatus(), security.getBitlockerEncryptionPct(),
+                            security.getBitlockerEncryptionMethod(), security.getSecureBootEnabled(),
+                            security.getTpmPresent(), security.getTpmEnabled(), security.getTpmVersion());
                 }
 
-                // NETWORK
-                System.out.println();
-                System.out.println("==============================================");
-                System.out.println("                 NETWORK");
-                System.out.println("==============================================");
-
-                if (report.getNetworks() != null &&
-                        !report.getNetworks().isEmpty()) {
-
-                    System.out.println(
-                            "Number of Networks: " +
-                                    report.getNetworks().size()
-                    );
-
-                    for (NetworkInfo network :
-                            report.getNetworks()) {
-
-                        System.out.println();
-                        System.out.println(
-                                "----------------------------------------------"
-                        );
-
-                        System.out.println(
-                                "Interface Name : " +
-                                        network.getInterfaceName()
-                        );
-
-                        System.out.println(
-                                "Interface Type : " +
-                                        network.getInterfaceType()
-                        );
-
-                        System.out.println(
-                                "Network Name   : " +
-                                        network.getNetworkName()
-                        );
-
-                        System.out.println(
-                                "MAC Address    : " +
-                                        network.getMacAddress()
-                        );
-
-                        System.out.println(
-                                "IPv4 Address   : " +
-                                        network.getIpv4Address()
-                        );
-
-                        System.out.println(
-                                "IPv6 Address   : " +
-                                        network.getIpv6Address()
-                        );
-
-                        System.out.println(
-                                "Subnet Mask    : " +
-                                        network.getSubnetMask()
-                        );
-
-                        System.out.println(
-                                "Gateway        : " +
-                                        network.getGateway()
-                        );
-
-                        System.out.println(
-                                "DNS Servers    : " +
-                                        network.getDnsServers()
-                        );
-
-                        System.out.println(
-                                "Status         : " +
-                                        network.getConnectionStatus()
-                        );
-
-                        System.out.println(
-                                "Primary        : " +
-                                        network.isPrimary()
-                        );
-
-                        System.out.println(
-                                "Speed          : " +
-                                        network.getSpeedMbps()
-                        );
-
-                        System.out.println(
-                                "Last Seen      : " +
-                                        network.getLastSeenAt()
-                        );
-
-                        System.out.println(
-                                "----------------------------------------------"
-                        );
+                if (report.getNetworks() != null && !report.getNetworks().isEmpty()) {
+                    log.info("Collected {} network interface(s)", report.getNetworks().size());
+                    for (NetworkInfo network : report.getNetworks()) {
+                        log.debug("Network: name={}, type={}, net={}, mac={}, ipv4={}, ipv6={}, gateway={}, status={}, primary={}, speed={}Mbps",
+                                network.getInterfaceName(), network.getInterfaceType(), network.getNetworkName(),
+                                network.getMacAddress(), network.getIpv4Address(), network.getIpv6Address(),
+                                network.getGateway(), network.getConnectionStatus(), network.isPrimary(), network.getSpeedMbps());
                     }
-
                 } else {
-
-                    System.out.println(
-                            "No network information available."
-                    );
+                    log.info("No network information available in this cycle.");
                 }
 
-                // INSTALLED SOFTWARE
-                System.out.println();
-                System.out.println("==============================================");
-                System.out.println("            INSTALLED SOFTWARE");
-                System.out.println("==============================================");
-
-                if (report.getInstalledSoftware() != null &&
-                        !report.getInstalledSoftware().isEmpty()) {
-
-                    System.out.println(
-                            "Number of Software: " +
-                                    report.getInstalledSoftware().size()
-                    );
-
-                    for (SoftwareInfo software :
-                            report.getInstalledSoftware()) {
-
-                        System.out.println();
-                        System.out.println(
-                                "----------------------------------------------"
-                        );
-
-                        System.out.println(
-                                "Software Name : " +
-                                        software.getSoftwareName()
-                        );
-
-                        System.out.println(
-                                "Version       : " +
-                                        software.getVersion()
-                        );
-
-                        System.out.println(
-                                "Publisher     : " +
-                                        software.getPublisher()
-                        );
-
-                        System.out.println(
-                                "Install Path  : " +
-                                        software.getInstallLocation()
-                        );
-
-                        System.out.println(
-                                "Installed At  : " +
-                                        software.getInstalledAt()
-                        );
-
-                        System.out.println(
-                                "Last Seen     : " +
-                                        software.getLastSeenAt()
-                        );
-
-                        System.out.println(
-                                "Status        : " +
-                                        software.getStatus()
-                        );
+                if (report.getInstalledSoftware() != null && !report.getInstalledSoftware().isEmpty()) {
+                    for (SoftwareInfo software : report.getInstalledSoftware()) {
+                        log.debug("Software: name={}, version={}, publisher={}, path={}, installedAt={}, status={}",
+                                software.getSoftwareName(), software.getVersion(), software.getPublisher(),
+                                software.getInstallLocation(), software.getInstalledAt(), software.getStatus());
                     }
-
-                } else {
-
-                    System.out.println(
-                            "No software inventory returned in this cycle."
-                    );
                 }
 
-                // AGENT INFORMATION
-                System.out.println();
-                System.out.println("==============================================");
-                System.out.println("              AGENT INFORMATION");
-                System.out.println("==============================================");
-
-                System.out.println(
-                        "Agent Version  : " +
-                                report.getAgentVersion()
-                );
-
-                System.out.println(
-                        "Collected At   : " +
-                                report.getCollectedAt()
-                );
-
-                // SEND DATA
-                System.out.println();
-                System.out.println("==============================================");
-                System.out.println("          SENDING DATA TO SERVER");
-                System.out.println("==============================================");
+                log.debug("Agent version={}, collectedAt={}", report.getAgentVersion(), report.getCollectedAt());
 
                 sender.sendReport(report);
 
-                System.out.println();
-                System.out.println("==============================================");
-                System.out.println("        MONITORING CYCLE COMPLETED");
-                System.out.println("==============================================");
-
-                System.out.println();
-                System.out.println(
-                        "Next collection will start in " + (AgentConfig.MONITORING_INTERVAL_MS / 1000) + " seconds..."
-                );
+                log.info("Monitoring cycle completed. Next collection in {}s.",
+                        AgentConfig.MONITORING_INTERVAL_MS / 1000);
 
                 Thread.sleep(AgentConfig.MONITORING_INTERVAL_MS);
 
             } catch (InterruptedException e) {
-
                 Thread.currentThread().interrupt();
-
-                System.out.println();
-                System.out.println("==============================================");
-                System.out.println("       AGENT MONITORING STOPPED");
-                System.out.println("==============================================");
-
-                System.out.println(
-                        "Agent interrupted. Exiting..."
-                );
-
+                log.info("Agent monitoring stopped (interrupted). Exiting...");
                 break;
-
             } catch (Exception e) {
-
-                System.out.println();
-                System.out.println("==============================================");
-                System.out.println("             AGENT ERROR");
-                System.out.println("==============================================");
-
-                e.printStackTrace();
-
-                System.out.println();
-                System.out.println(
-                        "Agent will continue monitoring."
-                );
-
-                System.out.println(
-                        "Waiting " + (AgentConfig.MONITORING_INTERVAL_MS / 1000) + " seconds before next attempt..."
-                );
-
+                log.error("Unhandled error during monitoring cycle; will retry in {}s",
+                        AgentConfig.MONITORING_INTERVAL_MS / 1000, e);
                 try {
-
                     Thread.sleep(AgentConfig.MONITORING_INTERVAL_MS);
-
                 } catch (InterruptedException interruptedException) {
-
                     Thread.currentThread().interrupt();
-
-                    System.out.println(
-                            "Agent interrupted while waiting."
-                    );
-
+                    log.info("Agent interrupted while waiting after error.");
                     break;
                 }
             }

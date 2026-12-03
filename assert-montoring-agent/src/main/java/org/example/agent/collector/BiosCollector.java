@@ -1,13 +1,14 @@
 package org.example.agent.collector;
 
 import org.example.agent.model.BiosInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
 public class BiosCollector {
+
+    private static final Logger log = LoggerFactory.getLogger(BiosCollector.class);
 
     public BiosCollector() {
     }
@@ -23,47 +24,17 @@ public class BiosCollector {
 
         try {
 
-            ProcessBuilder processBuilder =
-                    new ProcessBuilder(
-                            "powershell.exe",
-                            "-NoProfile",
-                            "-NonInteractive",
-                            "-Command",
+            String result = ProcessCommandRunner.runPowerShell(
+                    "$bios = Get-CimInstance Win32_BIOS | " +
+                            "Select-Object -First 1; " +
 
-                            "$bios = Get-CimInstance Win32_BIOS | " +
-                                    "Select-Object -First 1; " +
-
-                                    "[PSCustomObject]@{" +
-                                    "Manufacturer=$bios.Manufacturer;" +
-                                    "Version=$bios.SMBIOSBIOSVersion;" +
-                                    "ReleaseDate=$bios.ReleaseDate.ToString('yyyy-MM-dd')" +
-                                    "} | ConvertTo-Json -Compress"
-                    );
-
-            Process process =
-                    processBuilder.start();
-
-            StringBuilder output =
-                    new StringBuilder();
-
-            try (BufferedReader reader =
-                         new BufferedReader(
-                                 new InputStreamReader(
-                                         process.getInputStream(),
-                                         StandardCharsets.UTF_8))) {
-
-                String line;
-
-                while ((line = reader.readLine()) != null) {
-
-                    output.append(line);
-                }
-            }
-
-            process.waitFor();
-
-            String result =
-                    output.toString().trim();
+                            "[PSCustomObject]@{" +
+                            "Manufacturer=$bios.Manufacturer;" +
+                            "Version=$bios.SMBIOSBIOSVersion;" +
+                            "ReleaseDate=$bios.ReleaseDate.ToString('yyyy-MM-dd')" +
+                            "} | ConvertTo-Json -Compress",
+                    15L
+            ).output().trim();
 
             if (!result.isEmpty()) {
 
@@ -125,21 +96,13 @@ public class BiosCollector {
                         );
 
                     } catch (Exception e) {
-
-                        System.out.println(
-                                "Unable to parse BIOS release date: "
-                                        + releaseDate
-                        );
+                        log.warn("Unable to parse BIOS release date '{}': {}", releaseDate, e.getMessage());
                     }
                 }
             }
 
         } catch (Exception e) {
-
-            System.out.println(
-                    "Unable to collect BIOS information: "
-                            + e.getMessage()
-            );
+            log.warn("Unable to collect BIOS information: {}", e.getMessage());
         }
 
         // ==================================================

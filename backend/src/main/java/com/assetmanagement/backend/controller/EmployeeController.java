@@ -162,5 +162,14 @@ public class EmployeeController {
     public ResponseEntity<List<EmployeeSummaryDto>> getDirectReports(@PathVariable Long id) {
         return ResponseEntity.ok(employeeService.getDirectReports(id));
     }
+
+    // 15. Update Profile Image
+    @PatchMapping("/{id}/profile-image")
+    public ResponseEntity<EmployeeProfileResponse> updateProfileImage(
+            @PathVariable Long id,
+            @RequestBody ProfileImageRequest request) {
+        return ResponseEntity.ok(employeeService.updateProfileImage(
+                id, request != null ? request.profileImage() : null));
+    }
 }
 

@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.example.agent.config.AgentConfig;
 import org.example.agent.model.AssetReport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.ConnectException;
@@ -22,6 +24,8 @@ import java.util.List;
  * Broadcasts telemetry to BOTH Local (http://localhost:8080) and Cloud (Render).
  */
 public class AgentSender {
+
+    private static final Logger log = LoggerFactory.getLogger(AgentSender.class);
 
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
@@ -41,28 +45,21 @@ public class AgentSender {
      */
     public void sendReport(AssetReport report) {
         if (report == null) {
-            System.err.println("[AgentSender] Cannot send report: report object is null");
+            log.error("Cannot send report: report object is null");
             return;
         }
 
         try {
             String json = objectMapper.writeValueAsString(report);
-
-            System.out.println();
-            System.out.println("========== REPORT SUBMISSION ==========");
-            System.out.println("HTTP Method  : POST");
-            System.out.println("Content-Type : application/json");
-            System.out.println("JSON size    : " + json.length() + " characters");
-            System.out.println("Asset Tag    : " + report.getAssetTag());
-            System.out.println("Serial Number: " + report.getSerialNumber());
-            System.out.println("Hostname     : " +
-                    (report.getOs() == null ? "N/A" : report.getOs().getHostname()));
+            String host = report.getOs() == null ? "N/A" : report.getOs().getHostname();
+            log.info("Submitting telemetry report (assetTag={}, serial={}, host={}, jsonChars={})",
+                    report.getAssetTag(), report.getSerialNumber(), host, json.length());
 
             List<String> targetUrls = AgentConfig.getReportTargetUrls();
             int successCount = 0;
 
             for (String targetUrl : targetUrls) {
-                System.out.println("Attempting connection to: " + targetUrl);
+                log.debug("Sending telemetry report to {}", targetUrl);
                 long startTime = System.currentTimeMillis();
 
                 try {
@@ -83,53 +80,45 @@ public class AgentSender {
                     long elapsed = System.currentTimeMillis() - startTime;
                     int statusCode = response.statusCode();
 
-                    System.out.println("Target       : " + targetUrl);
-                    System.out.println("HTTP Status  : " + statusCode);
-                    System.out.println("Time taken   : " + elapsed + " ms");
-                    System.out.println("Response body: " + response.body());
-
                     if (statusCode >= 200 && statusCode < 300) {
-                        System.out.println("RESULT: REPORT ACCEPTED by " + targetUrl + " (Status " + statusCode + ")");
+                        log.info("Telemetry report accepted by {} (HTTP {} in {} ms): {}",
+                                targetUrl, statusCode, elapsed, response.body());
                         successCount++;
                     } else if (statusCode == 502 || statusCode == 503 || statusCode == 504) {
-                        System.err.println("RESULT: BACKEND WARMING UP (HTTP " + statusCode + ") for " + targetUrl);
-                        System.err.println("Notice: Instance is cold-starting. Next cycle will retry automatically.");
+                        log.warn("Backend warming up / unavailable (HTTP {} in {} ms) for {}; next cycle will retry.",
+                                statusCode, elapsed, targetUrl);
                     } else {
-                        System.err.println("RESULT: REPORT REJECTED (HTTP " + statusCode + ") for " + targetUrl);
-                        System.err.println("Response details: " + response.body());
+                        log.error("Telemetry report rejected (HTTP {} in {} ms) for {}: {}",
+                                statusCode, elapsed, targetUrl, response.body());
                     }
 
                 } catch (ConnectException e) {
-                    System.err.println("Target unreachable (server not running or port closed): " + targetUrl);
+                    log.warn("Target unreachable (server not running or port closed): {}", targetUrl);
                 } catch (HttpConnectTimeoutException e) {
-                    System.err.println("Connection timed out to " + targetUrl + ": " + e.getMessage());
+                    log.warn("Connection timed out to {}: {}", targetUrl, e.getMessage());
                 } catch (HttpTimeoutException e) {
-                    System.err.println("Request timed out waiting for response from " + targetUrl + " ("
-                            + AgentConfig.REQUEST_TIMEOUT_SECONDS + "s limit): " + e.getMessage());
+                    log.warn("Request timed out waiting for {} ({}s limit): {}",
+                            targetUrl, AgentConfig.REQUEST_TIMEOUT_SECONDS, e.getMessage());
                 } catch (IOException e) {
-                    System.err.println("I/O error communicating with " + targetUrl + ": " + e.getMessage());
+                    log.error("I/O error communicating with {}: {}", targetUrl, e.getMessage());
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    System.err.println("Request interrupted during submission to " + targetUrl);
+                    log.warn("Telemetry submission interrupted for {}", targetUrl);
                     return;
                 } catch (Exception e) {
-                    System.err.println("Unexpected transmission error for " + targetUrl + ": " + e.getMessage());
+                    log.error("Unexpected transmission error for {}", targetUrl, e);
                 }
             }
 
             if (successCount > 0) {
-                System.out.println("RESULT: Telemetry cycle delivered to " + successCount + " target backend(s).");
+                log.info("Telemetry cycle delivered to {} target backend(s).", successCount);
             } else {
-                System.err.println("WARNING: Could not deliver report in this cycle to any configured target.");
-                System.err.println("The agent will automatically retry in " + (AgentConfig.MONITORING_INTERVAL_MS / 1000) + " seconds.");
+                log.warn("Could not deliver telemetry report to any configured target; retrying in {}s.",
+                        AgentConfig.MONITORING_INTERVAL_MS / 1000);
             }
 
-            System.out.println("=======================================");
-
         } catch (Exception e) {
-            System.err.println("REPORT SERIALIZATION/UNEXPECTED ERROR");
-            System.err.println("Message: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Report serialization/unexpected error", e);
         }
     }
 }

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.agent.config.AgentConfig;
 import org.example.agent.util.SerializedSender;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -21,6 +23,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Connects to both Local (http://localhost:8080) and Cloud (Render).
  */
 public class AgentTerminalClient implements WebSocket.Listener {
+
+    private static final Logger log = LoggerFactory.getLogger(AgentTerminalClient.class);
 
     private final String serialNumber;
     private final String hostname;
@@ -71,13 +75,13 @@ public class AgentTerminalClient implements WebSocket.Listener {
     }
 
     public void runLoop() {
-        System.out.println("[AgentTerminalClient-" + clientTag + "] Starting terminal relay client for " + targetWsUrl);
+        log.info("[{}] Starting terminal relay client for {}", clientTag, targetWsUrl);
 
         int backoffSeconds = 5;
 
         while (shouldRun.get()) {
             try {
-                System.out.println("[AgentTerminalClient-" + clientTag + "] Connecting outbound to: " + targetWsUrl);
+                log.info("[{}] Connecting outbound to: {}", clientTag, targetWsUrl);
 
                 CompletableFuture<WebSocket> wsFuture = httpClient.newWebSocketBuilder()
                         .connectTimeout(Duration.ofSeconds(15))
@@ -85,7 +89,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
 
                 this.webSocket = wsFuture.get(20, TimeUnit.SECONDS);
                 sender.setSocket(this.webSocket);
-                System.out.println("[AgentTerminalClient-" + clientTag + "] WebSocket connected successfully to " + targetWsUrl);
+                log.info("[{}] WebSocket connected successfully to {}", clientTag, targetWsUrl);
 
                 // Connection established -> reset backoff
                 backoffSeconds = 5;
@@ -103,14 +107,14 @@ public class AgentTerminalClient implements WebSocket.Listener {
                 }
 
             } catch (Exception e) {
-                System.err.println("[AgentTerminalClient-" + clientTag + "] Connection attempt failed to " + targetWsUrl + ": " + e.getMessage());
+                log.warn("[{}] Connection attempt failed to {}: {}", clientTag, targetWsUrl, e.getMessage());
             }
 
             // Clean up any stale terminal if connection dropped
             closeCurrentTerminal();
 
             if (shouldRun.get()) {
-                System.out.println("[AgentTerminalClient-" + clientTag + "] Will retry connection in " + backoffSeconds + " seconds...");
+                log.info("[{}] Will retry connection in {} seconds...", clientTag, backoffSeconds);
                 try {
                     Thread.sleep(backoffSeconds * 1000L);
                 } catch (InterruptedException ie) {
@@ -156,8 +160,8 @@ public class AgentTerminalClient implements WebSocket.Listener {
 
             switch (messageType) {
                 case "REGISTER_OK":
-                    System.out.println("[AgentTerminalClient-" + clientTag + "] Registered with relay. Device ID acknowledged: "
-                            + root.path("deviceId").asText());
+                    log.info("[{}] Registered with relay. Device ID acknowledged: {}",
+                            clientTag, root.path("deviceId").asText());
                     break;
 
                 case "HEARTBEAT_ACK":
@@ -176,11 +180,12 @@ public class AgentTerminalClient implements WebSocket.Listener {
                     break;
 
                 case "TERMINAL_DISCONNECT":
-                    System.out.println("[AgentTerminalClient-" + clientTag + "] Received TERMINAL_DISCONNECT for session: " + sessionId);
+                    log.info("[{}] Received TERMINAL_DISCONNECT for session: {}", clientTag, sessionId);
                     if (sessionId.isEmpty() || sessionId.equals(this.currentSessionId)) {
                         closeCurrentTerminal();
                     } else {
-                        System.out.println("[AgentTerminalClient-" + clientTag + "] Ignoring stale TERMINAL_DISCONNECT for session " + sessionId + " (active: " + this.currentSessionId + ")");
+                        log.debug("[{}] Ignoring stale TERMINAL_DISCONNECT for session {} (active: {})",
+                                clientTag, sessionId, this.currentSessionId);
                     }
                     sendJson(Map.of(
                             "messageType", "TERMINAL_CLOSED",
@@ -190,10 +195,10 @@ public class AgentTerminalClient implements WebSocket.Listener {
                     break;
 
                 default:
-                    System.out.println("[AgentTerminalClient-" + clientTag + "] Received message: " + messageType);
+                    log.debug("[{}] Received message: {}", clientTag, messageType);
             }
         } catch (Exception e) {
-            System.err.println("[AgentTerminalClient-" + clientTag + "] Error processing incoming WebSocket message: " + e.getMessage());
+            log.error("[{}] Error processing incoming WebSocket message: {}", clientTag, e.getMessage());
         }
 
         webSocket.request(1);
@@ -202,7 +207,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
 
     @Override
     public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
-        System.out.println("[AgentTerminalClient-" + clientTag + "] WebSocket closed: " + statusCode + " - " + reason);
+        log.info("[{}] WebSocket closed: {} - {}", clientTag, statusCode, reason);
         closeCurrentTerminal();
         sender.setSocket(null);
         synchronized (this) {
@@ -214,7 +219,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
 
     @Override
     public void onError(WebSocket webSocket, Throwable error) {
-        System.err.println("[AgentTerminalClient-" + clientTag + "] WebSocket error: " + error.getMessage());
+        log.error("[{}] WebSocket error: {}", clientTag, error.getMessage());
         closeCurrentTerminal();
         sender.setSocket(null);
         synchronized (this) {
@@ -224,7 +229,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
     }
 
     private void handleTerminalRequest(String sessionId, String shellType) {
-        System.out.println("[AgentTerminalClient-" + clientTag + "] Handling TERMINAL_REQUEST (shell=" + shellType + ", session=" + sessionId + ")");
+        log.info("[{}] Handling TERMINAL_REQUEST (shell={}, session={})", clientTag, shellType, sessionId);
 
         // Terminate any previous session
         closeCurrentTerminal();
@@ -257,7 +262,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
                     "payload", shellType,
                     "timestamp", System.currentTimeMillis()
             ));
-            System.out.println("[AgentTerminalClient-" + clientTag + "] Terminal process started successfully.");
+            log.info("[{}] Terminal process started successfully.", clientTag);
         } else {
             sendJson(Map.of(
                     "messageType", "TERMINAL_ERROR",
@@ -265,7 +270,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
                     "payload", "Failed to start " + shellType + " process on employee laptop",
                     "timestamp", System.currentTimeMillis()
             ));
-            System.err.println("[AgentTerminalClient-" + clientTag + "] Failed to start terminal process.");
+            log.error("[{}] Failed to start terminal process.", clientTag);
         }
     }
 
@@ -305,7 +310,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
         try {
             sender.sendText(objectMapper.writeValueAsString(map));
         } catch (Exception e) {
-            System.err.println("[AgentTerminalClient-" + clientTag + "] Failed to send message: " + e.getMessage());
+            log.error("[{}] Failed to send message: {}", clientTag, e.getMessage());
         }
     }
 

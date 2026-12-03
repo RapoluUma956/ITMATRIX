@@ -66,6 +66,10 @@ export default function InstalledSoftwareTab({ installedSoftwares = [] }) {
     {
       key: "installDate",
       header: "Install Date",
+      sortValue: (item) => {
+        const ts = item.installDate ? Date.parse(item.installDate) : NaN;
+        return Number.isNaN(ts) ? (item.installDate || null) : ts;
+      },
       render: (item) => (
         <div className="flex items-center gap-1.5 text-xs text-[#5C7370] font-mono">
           <svg className="h-3.5 w-3.5 text-[#8C9E9B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -93,6 +97,8 @@ export default function InstalledSoftwareTab({ installedSoftwares = [] }) {
     {
       key: "etc",
       header: "Architecture & Status",
+      sortValue: (item) =>
+        `${item.architecture || ""} ${item.status || "Up to date"}`.trim(),
       render: (item) => (
         <div className="flex items-center gap-2">
           {item.architecture && (

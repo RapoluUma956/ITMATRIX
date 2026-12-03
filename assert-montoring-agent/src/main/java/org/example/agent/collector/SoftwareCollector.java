@@ -1,16 +1,17 @@
 package org.example.agent.collector;
 
 import org.example.agent.model.SoftwareInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.nio.charset.StandardCharsets;
 public class SoftwareCollector {
+
+    private static final Logger log = LoggerFactory.getLogger(SoftwareCollector.class);
 
     private boolean registryCollectionFailed;
 
@@ -19,10 +20,7 @@ public class SoftwareCollector {
         // A partial registry scan must never be treated as the complete inventory.
         registryCollectionFailed = false;
 
-        System.out.println();
-        System.out.println("==============================================");
-        System.out.println("           INSTALLED SOFTWARE");
-        System.out.println("==============================================");
+        log.debug("Starting installed software collection...");
 
         Map<String, SoftwareInfo> softwareMap =
                 new LinkedHashMap<>();
@@ -59,11 +57,7 @@ public class SoftwareCollector {
                         softwareMap.values()
                 );
 
-        System.out.println();
-        System.out.println(
-                "Total unique software detected: " +
-                        software.size()
-        );
+        log.info("Total unique software detected: {}", software.size());
 
         return software;
     }
@@ -72,11 +66,7 @@ public class SoftwareCollector {
             Map<String, SoftwareInfo> softwareMap,
             String source) {
 
-        System.out.println();
-        System.out.println(
-                "Collecting software from Windows Registry: " +
-                        source
-        );
+        log.debug("Collecting software from Windows Registry: {}", source);
 
         String registryPath;
 
@@ -128,11 +118,7 @@ public class SoftwareCollector {
             if (output == null ||
                     output.isBlank()) {
 
-                System.out.println(
-                        "Software found from " +
-                                source +
-                                ": 0"
-                );
+                log.debug("Software found from {}: 0", source);
 
                 return;
             }
@@ -182,33 +168,20 @@ public class SoftwareCollector {
                 count++;
             }
 
-            System.out.println(
-                    "Software found from " +
-                            source +
-                            ": " +
-                            count
-            );
+            log.debug("Software found from {}: {}", source, count);
 
         } catch (Exception e) {
 
             registryCollectionFailed = true;
 
-            System.out.println(
-                    "Registry collection failed for " +
-                            source +
-                            ": " +
-                            e.getMessage()
-            );
+            log.error("Registry collection failed for {}: {}", source, e.getMessage());
         }
     }
 
     private void collectFromWinget(
             Map<String, SoftwareInfo> softwareMap) {
 
-        System.out.println();
-        System.out.println(
-                "Collecting software using winget..."
-        );
+        log.debug("Collecting software using winget...");
 
         String script =
                 "winget list " +
@@ -224,9 +197,7 @@ public class SoftwareCollector {
             if (output == null ||
                     output.isBlank()) {
 
-                System.out.println(
-                        "No software returned by winget."
-                );
+                log.debug("No software returned by winget.");
 
                 return;
             }
@@ -286,28 +257,14 @@ public class SoftwareCollector {
 
                 count++;
 
-                System.out.println(
-                        "Detected: " +
-                                parsed.name +
-                                " | Version: " +
-                                parsed.version +
-                                " | Publisher: " +
-                                parsed.publisher
-                );
+                log.debug("Detected: {} | Version: {} | Publisher: {}", parsed.name, parsed.version, parsed.publisher);
             }
 
-            System.out.println();
-            System.out.println(
-                    "Software returned by winget: " +
-                            count
-            );
+            log.debug("Software returned by winget: {}", count);
 
         } catch (Exception e) {
 
-            System.out.println(
-                    "winget collection failed: " +
-                            e.getMessage()
-            );
+            log.warn("winget collection failed: {}", e.getMessage());
         }
     }
 
@@ -546,119 +503,42 @@ public class SoftwareCollector {
     private String executePowerShell(
             String script) throws Exception {
 
-        ProcessBuilder processBuilder =
-                new ProcessBuilder(
-                        "powershell.exe",
-                        "-NoProfile",
-                        "-NonInteractive",
-                        "-ExecutionPolicy",
-                        "Bypass",
-                        "-Command",
-                        script
-                );
+        ProcessCommandRunner.CommandResult result =
+                ProcessCommandRunner.runPowerShell(script, 30L);
 
-        processBuilder.redirectErrorStream(true);
-
-        Process process =
-                processBuilder.start();
-
-        StringBuilder output =
-                new StringBuilder();
-
-        try (
-                BufferedReader reader =
-                        new BufferedReader(
-                                new InputStreamReader(
-                                        process.getInputStream(),
-                                        StandardCharsets.UTF_8
-                                )
-                        )
-        ) {
-
-            String line;
-
-            while (
-                    (line = reader.readLine()) != null
-            ) {
-
-                output.append(line);
-                output.append(
-                        System.lineSeparator()
-                );
-            }
-        }
-
-        int exitCode =
-                process.waitFor();
-
-        if (exitCode != 0) {
+        if (result.exitCode() != 0) {
 
             throw new RuntimeException(
                     "PowerShell exited with code: " +
-                            exitCode +
+                            result.exitCode() +
                             "\nOutput:\n" +
-                            output
+                            result.output()
             );
         }
 
-        return output.toString().trim();
+        return result.output().trim();
     }
 
     private String executeCommand(
             String command) throws Exception {
 
-        ProcessBuilder processBuilder =
-                new ProcessBuilder(
-                        "cmd.exe",
-                        "/c",
-                        command
+        ProcessCommandRunner.CommandResult result =
+                ProcessCommandRunner.run(
+                        List.of("cmd.exe", "/c", command),
+                        30L
                 );
 
-        processBuilder.redirectErrorStream(true);
-
-        Process process =
-                processBuilder.start();
-
-        StringBuilder output =
-                new StringBuilder();
-
-        try (
-                BufferedReader reader =
-                        new BufferedReader(
-                                new InputStreamReader(
-                                        process.getInputStream(),
-                                        StandardCharsets.UTF_8
-                                )
-                        )
-        ) {
-
-            String line;
-
-            while (
-                    (line = reader.readLine()) != null
-            ) {
-
-                output.append(line);
-                output.append(
-                        System.lineSeparator()
-                );
-            }
-        }
-
-        int exitCode =
-                process.waitFor();
-
-        if (exitCode != 0) {
+        if (result.exitCode() != 0) {
 
             throw new RuntimeException(
                     "Command exited with code: " +
-                            exitCode +
+                            result.exitCode() +
                             "\nOutput:\n" +
-                            output
+                            result.output()
             );
         }
 
-        return output.toString().trim();
+        return result.output().trim();
     }
 
     private String clean(

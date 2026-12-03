@@ -1,6 +1,8 @@
 package org.example.agent.desktop;
 
 import org.example.agent.util.WindowsSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -31,6 +33,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * If nothing can be shown the result is {@link ConsentResult#FAILED}.
  */
 public final class EmployeeApprovalDialog {
+
+    private static final Logger log = LoggerFactory.getLogger(EmployeeApprovalDialog.class);
 
     public enum ConsentResult { APPROVED, DENIED, EXPIRED, CANCELLED, FAILED }
 
@@ -71,8 +75,7 @@ public final class EmployeeApprovalDialog {
     public static Outcome request(String sessionId, String adminName, String adminEmail, String deviceName,
                                   Runnable onDisplayed) {
         if ("true".equalsIgnoreCase(System.getenv("AGENT_AUTO_APPROVE")) || Boolean.getBoolean("agent.auto.approve")) {
-            System.out.println("[EmployeeApproval] [sessionId=" + sessionId + "] WARNING: AGENT_AUTO_APPROVE is set - "
-                    + "consent prompt skipped. This must never be enabled on employee machines.");
+            log.warn("[sessionId={}] AGENT_AUTO_APPROVE is set - consent prompt skipped. This must never be enabled on employee machines.", sessionId);
             if (onDisplayed != null) onDisplayed.run();
             return new Outcome(ConsentResult.APPROVED, "auto-approved by configuration");
         }
@@ -80,7 +83,7 @@ public final class EmployeeApprovalDialog {
         if (!WindowsSession.isInteractiveSession()) {
             String why = "The agent is running in Windows session " + WindowsSession.currentSessionId()
                     + " (a service / non-interactive session), so it cannot show a prompt to the logged-in employee.";
-            System.err.println("[EmployeeApproval] [sessionId=" + sessionId + "] " + why);
+            log.error("[sessionId={}] {}", sessionId, why);
             return new Outcome(ConsentResult.FAILED, why);
         }
 
@@ -100,14 +103,13 @@ public final class EmployeeApprovalDialog {
                 try {
                     onDisplayed.run();
                 } catch (Exception e) {
-                    System.err.println("[EmployeeApproval] onDisplayed callback failed: " + e.getMessage());
+                    log.error("onDisplayed callback failed: {}", e.getMessage());
                 }
             }
         };
 
         try {
-            System.out.println("[EmployeeApproval] [sessionId=" + sessionId + "] Prompting employee: admin='" + admin
-                    + "', email='" + email + "', device='" + device + "'");
+            log.info("[sessionId={}] Prompting employee: admin='{}', email='{}', device='{}'", sessionId, admin, email, device);
             StringBuilder failures = new StringBuilder();
             boolean windows = System.getProperty("os.name", "").toLowerCase().contains("win");
 
@@ -136,7 +138,7 @@ public final class EmployeeApprovalDialog {
                 failures.append("message box: ").append(o.detail());
             }
 
-            System.err.println("[EmployeeApproval] [sessionId=" + sessionId + "] No consent prompt could be displayed: " + failures);
+            log.error("[sessionId={}] No consent prompt could be displayed: {}", sessionId, failures);
             return new Outcome(ConsentResult.FAILED, "Could not show the consent prompt on the employee's screen (" + failures + ")");
         } finally {
             ACTIVE.remove(sessionId, prompt);
@@ -153,7 +155,7 @@ public final class EmployeeApprovalDialog {
         if (sessionId == null) return false;
         Prompt p = ACTIVE.get(sessionId);
         if (p == null) return false;
-        System.out.println("[EmployeeApproval] [sessionId=" + sessionId + "] Cancelling consent prompt.");
+        log.info("[sessionId={}] Cancelling consent prompt.", sessionId);
         p.cancelled = true;
         dispose(p);
         return true;
@@ -221,8 +223,7 @@ public final class EmployeeApprovalDialog {
                         if (line.contains(SHOWN_MARKER)) {
                             shown[0] = true;
                             boolean fg = WindowsSession.bringProcessWindowToFront(proc.pid());
-                            System.out.println("[EmployeeApproval] [sessionId=" + prompt.sessionId
-                                    + "] Consent dialog is on screen (foreground=" + fg + ").");
+                            log.info("[sessionId={}] Consent dialog is on screen (foreground={}).", prompt.sessionId, fg);
                             displayed.run();
                         } else if (!line.isBlank() && output.length() < 2000) {
                             output.append(line.trim()).append(' ');
@@ -237,15 +238,18 @@ public final class EmployeeApprovalDialog {
             boolean finished = proc.waitFor(CONSENT_TIMEOUT_SECONDS + 15L, TimeUnit.SECONDS);
             if (!finished) {
                 proc.destroyForcibly();
-                System.out.println("[EmployeeApproval] [sessionId=" + prompt.sessionId + "] Native dialog still open after "
-                        + (CONSENT_TIMEOUT_SECONDS + 15) + "s; treating as expired.");
+                log.warn("[sessionId={}] Native dialog still open after {}s; treating as expired.",
+                        prompt.sessionId, CONSENT_TIMEOUT_SECONDS + 15);
                 return new Outcome(shown[0] ? ConsentResult.EXPIRED : ConsentResult.FAILED, "dialog did not finish");
             }
             reader.join(1000);
 
             int exit = proc.exitValue();
-            System.out.println("[EmployeeApproval] [sessionId=" + prompt.sessionId + "] Native dialog exited with code " + exit
-                    + (shown[0] ? "" : " (dialog was never displayed)") + (output.length() > 0 ? " output: " + output : ""));
+            log.info("[sessionId={}] Native dialog exited with code {}{}{}",
+                    prompt.sessionId,
+                    exit,
+                    shown[0] ? "" : " (dialog was never displayed)",
+                    output.length() > 0 ? " output: " + output : "");
 
             if (prompt.cancelled) return new Outcome(ConsentResult.CANCELLED, "cancelled");
             if (!shown[0]) {
@@ -263,7 +267,7 @@ public final class EmployeeApprovalDialog {
             Thread.currentThread().interrupt();
             return new Outcome(ConsentResult.CANCELLED, "interrupted");
         } catch (Exception e) {
-            System.err.println("[EmployeeApproval] [sessionId=" + prompt.sessionId + "] Native dialog error: " + e);
+            log.error("[sessionId={}] Native dialog error", prompt.sessionId, e);
             return new Outcome(ConsentResult.FAILED, e.toString());
         } finally {
             prompt.process = null;

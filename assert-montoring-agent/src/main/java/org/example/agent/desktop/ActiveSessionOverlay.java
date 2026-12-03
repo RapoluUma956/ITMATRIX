@@ -1,5 +1,8 @@
 package org.example.agent.desktop;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -17,6 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class ActiveSessionOverlay {
 
+    private static final Logger log = LoggerFactory.getLogger(ActiveSessionOverlay.class);
     private static final Object LOCK = new Object();
     private static JWindow window;
     private static javax.swing.Timer keepOnTop;
@@ -32,7 +36,7 @@ public final class ActiveSessionOverlay {
      */
     public static boolean show(String sessionId, String adminName, Runnable onStop) {
         if (GraphicsEnvironment.isHeadless()) {
-            System.err.println("[ActiveOverlay] Headless environment; cannot show sharing indicator.");
+            log.error("Headless environment; cannot show sharing indicator.");
             return false;
         }
         final CountDownLatch done = new CountDownLatch(1);
@@ -105,7 +109,7 @@ public final class ActiveSessionOverlay {
                     ok.set(w.isShowing());
                 }
             } catch (Throwable t) {
-                System.err.println("[ActiveOverlay] Failed to display overlay: " + t);
+                log.error("Failed to display active session overlay", t);
             } finally {
                 done.countDown();
             }
@@ -113,7 +117,7 @@ public final class ActiveSessionOverlay {
 
         try {
             if (!done.await(10, TimeUnit.SECONDS)) {
-                System.err.println("[ActiveOverlay] Timed out waiting for the overlay to appear.");
+                log.error("Timed out waiting for active session overlay to appear.");
                 return false;
             }
         } catch (InterruptedException e) {
