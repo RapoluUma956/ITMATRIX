@@ -26,8 +26,13 @@ export function createTerminalConnection({
   let ws = null;
   let isClosed = false;
   let currentSessionId = null;
+  let pingInterval = null;
 
   function closeSocketSafely(socket, notifyDisconnect = true) {
+    if (pingInterval) {
+      clearInterval(pingInterval);
+      pingInterval = null;
+    }
     if (!socket) return;
     socket.onopen = null;
     socket.onmessage = null;
@@ -69,14 +74,23 @@ export function createTerminalConnection({
     try {
       const token = await getFreshAccessToken();
       if (isClosed || gen !== connectGen) return;
+      if (!token) {
+        onStatusChange("error", "Authentication session expired. Please sign in again.");
+        if (onError) onError("Authentication session expired. Please sign in again.");
+        return;
+      }
       const url = buildTerminalWsUrl({ deviceId, serialNumber, shell, token });
-      console.log("[TerminalService] Connecting to terminal relay at:", url);
       const socket = new WebSocket(url);
       ws = socket;
 
       socket.onopen = () => {
         if (ws !== socket || isClosed) return;
         onStatusChange("initializing", "Connected to relay. Initializing shell process on employee laptop...");
+        pingInterval = setInterval(() => {
+          if (ws === socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ messageType: "PING", sessionId: currentSessionId, timestamp: Date.now() }));
+          }
+        }, 15000);
       };
 
       socket.onmessage = (event) => {
@@ -125,6 +139,10 @@ export function createTerminalConnection({
               }
               break;
 
+            case "PONG":
+            case "HEARTBEAT_ACK":
+              break;
+
             default:
               break;
           }
@@ -143,8 +161,18 @@ export function createTerminalConnection({
       };
 
       socket.onclose = (event) => {
+        if (pingInterval) {
+          clearInterval(pingInterval);
+          pingInterval = null;
+        }
         if (ws !== socket || isClosed) return;
-        const reason = event.reason || (event.code === 4004 ? "Agent offline or not connected" : "Connection closed");
+        const reason =
+          event.reason ||
+          (event.code === 4004
+            ? "Agent offline or not connected"
+            : event.code === 1006
+            ? "Unable to reach the terminal relay (Code: 1006). Ensure the backend service is deployed and running."
+            : "Connection closed");
         if (event.code === 4004) {
           onStatusChange("error", "The employee laptop is offline or the monitoring agent is not running.");
           if (onError) onError("Monitoring agent offline or not connected to relay");

@@ -1,0 +1,55 @@
+2026-12-04T11:49:58.069+05:30  INFO 31508 --- [asset-management] [main] c.a.backend.BackendApplication           : Starting BackendApplication v0.0.1-SNAPSHOT using Java 25.0.4 with PID 31508 (C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\backend\target\backend-0.0.1-SNAPSHOT.jar started by SathwikaKalvakuntla in C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement)
+2026-12-04T11:49:58.078+05:30  INFO 31508 --- [asset-management] [main] c.a.backend.BackendApplication           : The following 1 profile is active: "local"
+2026-12-04T11:49:59.773+05:30  INFO 31508 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T11:50:00.026+05:30  INFO 31508 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 234 ms. Found 22 JPA repository interfaces.
+2026-12-04T11:50:01.697+05:30  INFO 31508 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18080 (http)
+2026-12-04T11:50:01.749+05:30  INFO 31508 --- [asset-management] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-04T11:50:01.751+05:30  INFO 31508 --- [asset-management] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-04T11:50:01.871+05:30  INFO 31508 --- [asset-management] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 3663 ms
+2026-12-04T11:50:02.633+05:30  INFO 31508 --- [asset-management] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T11:50:02.843+05:30  INFO 31508 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-04T11:50:04.778+05:30  INFO 31508 --- [asset-management] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T11:50:04.880+05:30  INFO 31508 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T11:50:05.606+05:30  INFO 31508 --- [asset-management] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@67e4928c
+2026-12-04T11:50:05.614+05:30  INFO 31508 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T11:50:05.861+05:30  INFO 31508 --- [asset-management] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/asset_management]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: asset_management/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T11:50:11.224+05:30  INFO 31508 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T11:50:11.542+05:30  INFO 31508 --- [asset-management] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T11:50:11.804+05:30  INFO 31508 --- [asset-management] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-04T11:50:14.745+05:30  WARN 31508 --- [asset-management] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T11:50:15.480+05:30  INFO 31508 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
+2026-12-04T11:50:15.507+05:30  INFO 31508 --- [asset-management] [main] c.a.backend.BackendApplication           : Started BackendApplication in 18.636 seconds (process running for 20.066)
+2026-12-04T11:50:15.760+05:30  INFO 31508 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'ThinkPad T14' (SN: TEST-SERIAL-XYZ) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-04T11:50:15.762+05:30  INFO 31508 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'Yoga' (SN: CTRL-001) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-04T11:50:15.763+05:30  INFO 31508 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'OptiPlex' (SN: CTRL-002) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-04T11:50:15.764+05:30  INFO 31508 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'ProDesk' (SN: CTRL-003) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-04T11:50:15.766+05:30  INFO 31508 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'XPS 15' (SN: DUP-SW-DEVICE-01) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-04T11:50:15.767+05:30  INFO 31508 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'Latitude 5420' (SN: MULTI-DEVICE-001) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-04T11:50:15.768+05:30  INFO 31508 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'EliteBook 840' (SN: MULTI-DEVICE-002) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-04T11:50:16.003+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-04T11:50:16.003+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-04T11:50:16.006+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-04T11:50:16.149+05:30  INFO 31508 --- [asset-management] [main] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Application ready. Running initial connectivity sweep...
+2026-12-04T11:50:17.995+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-3] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connected from /127.0.0.1:52081 (wsId: 817ecb10-0d19-474f-8c5f-2db12b427d5f)
+2026-12-04T11:50:18.502+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-4] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connection closed: wsId=817ecb10-0d19-474f-8c5f-2db12b427d5f, status=CloseStatus[code=1000, reason=Verification done]
+2026-12-04T11:50:18.520+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-5] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connected from /127.0.0.1:52082 (wsId: 58a7f08e-747a-46d3-800e-10b4e275a392)
+2026-12-04T11:50:19.022+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-6] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connection closed: wsId=58a7f08e-747a-46d3-800e-10b4e275a392, status=CloseStatus[code=1000, reason=Verification done]
+2026-12-04T11:50:19.070+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connected from /127.0.0.1:52083 (wsId: b8cdc6af-7055-4081-87e3-92b3aee20c11)
+2026-12-04T11:50:19.073+05:30  WARN 31508 --- [asset-management] [http-nio-18080-exec-7] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/terminal/admin: missing session token
+2026-12-04T11:50:19.074+05:30  WARN 31508 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Rejected connection b8cdc6af-7055-4081-87e3-92b3aee20c11: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T11:50:19.111+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connection closed: wsId=b8cdc6af-7055-4081-87e3-92b3aee20c11, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-04T11:50:19.141+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /127.0.0.1:52084 (wsId: fbf9d937-20fb-4640-b53f-a365e2486fe8)
+2026-12-04T11:50:19.143+05:30  WARN 31508 --- [asset-management] [http-nio-18080-exec-8] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/remote-desktop/admin: missing session token
+2026-12-04T11:50:19.145+05:30  WARN 31508 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Rejected connection fbf9d937-20fb-4640-b53f-a365e2486fe8: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T11:50:19.156+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=fbf9d937-20fb-4640-b53f-a365e2486fe8, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]

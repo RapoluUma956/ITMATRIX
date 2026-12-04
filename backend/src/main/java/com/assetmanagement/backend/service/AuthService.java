@@ -11,15 +11,19 @@ import com.assetmanagement.backend.repository.UserRepository;
 import com.assetmanagement.backend.repository.UserRoleRepository;
 import com.assetmanagement.backend.security.CsrfService;
 import com.assetmanagement.backend.security.JwtService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -33,6 +37,9 @@ public class AuthService {
     private static final String REFRESH_COOKIE_NAME = "refreshToken";
     private static final String REFRESH_COOKIE_PATH = "/";
     private static final long REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
+
+    @Value("${spring.profiles.active:local}")
+    private String activeProfile;
 
     // Minimum 12 characters, at least 1 uppercase, 1 lowercase, 1 digit, 1 special character
     private static final Pattern PASSWORD_POLICY = Pattern.compile(
@@ -274,24 +281,43 @@ public class AuthService {
         });
     }
 
+    private boolean isCrossSiteHttpsRequest() {
+        if ("prod".equalsIgnoreCase(activeProfile)) {
+            return true;
+        }
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
+            HttpServletRequest req = attrs.getRequest();
+            if (req.isSecure() || "https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto"))) {
+                return true;
+            }
+            String origin = req.getHeader("Origin");
+            if (origin != null && origin.toLowerCase(Locale.ROOT).startsWith("https://")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void setRefreshCookie(HttpServletResponse response, String token, long maxAgeSeconds) {
+        boolean crossSiteHttps = isCrossSiteHttpsRequest();
         ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE_NAME, token)
                 .httpOnly(true)
-                .secure(false) // Localhost HTTP compatibility
+                .secure(crossSiteHttps)
                 .path(REFRESH_COOKIE_PATH)
                 .maxAge(maxAgeSeconds)
-                .sameSite("Lax")
+                .sameSite(crossSiteHttps ? "None" : "Lax")
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     private void clearRefreshCookie(HttpServletResponse response) {
+        boolean crossSiteHttps = isCrossSiteHttpsRequest();
         ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE_NAME, "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(crossSiteHttps)
                 .path(REFRESH_COOKIE_PATH)
                 .maxAge(0)
-                .sameSite("Lax")
+                .sameSite(crossSiteHttps ? "None" : "Lax")
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }

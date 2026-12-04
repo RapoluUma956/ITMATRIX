@@ -127,13 +127,22 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
                 sendRegisterMessage();
 
                 synchronized (this) {
-                    while (this.webSocket != null && shouldRun.get()) {
+                    while (this.webSocket != null && sender.isConnected() && shouldRun.get()) {
                         this.wait(15_000);
+                        if (this.webSocket == null || !sender.isConnected() || !shouldRun.get()) {
+                            break;
+                        }
                         sendHeartbeat();
                     }
                 }
             } catch (Exception e) {
-                logErr("Connection failed to " + targetWsUrl + ": " + e.getMessage());
+                Throwable cause = e.getCause() != null ? e.getCause() : e;
+                if (cause instanceof java.net.http.WebSocketHandshakeException wse && wse.getResponse() != null) {
+                    logErr("WebSocket handshake rejected by " + targetWsUrl
+                            + " (HTTP " + wse.getResponse().statusCode() + ")");
+                } else {
+                    logErr("Connection failed to " + targetWsUrl + ": " + cause.getMessage());
+                }
             } finally {
                 // Only a session that arrived through THIS relay is affected by THIS relay going away.
                 endSessionsOwnedBy(this, "Disconnected from relay " + clientTag);

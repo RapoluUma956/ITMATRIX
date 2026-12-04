@@ -67,7 +67,7 @@ public class WebSocketAuthService {
             }
         }
         if (token == null || token.isBlank()) {
-            log.warn("WebSocket auth rejected on {}: missing session token", session.getUri());
+            log.warn("WebSocket auth rejected on {}: missing session token", safePath(session));
             throw new AuthFailure(4001, "Authentication required: your session token is missing. Please sign in again.");
         }
 
@@ -75,7 +75,7 @@ public class WebSocketAuthService {
         try {
             claims = jwtService.validateAndParse(token);
         } catch (Exception e) {
-            log.warn("WebSocket auth rejected on {}: invalid/expired JWT ({})", session.getUri(), e.getMessage());
+            log.warn("WebSocket auth rejected on {}: invalid/expired JWT ({})", safePath(session), e.getMessage());
             throw new AuthFailure(4001, "Authentication failed: your session has expired. Please sign in again.");
         }
         if (claims.passwordChangeRequired()) {
@@ -94,8 +94,12 @@ public class WebSocketAuthService {
             log.warn("WebSocket auth denied for user={} (level={} on {})", user.getEmail(), level, MODULE);
             throw new AuthFailure(4003, "Access denied: remote access requires write permission on Employees & Devices.");
         }
-        log.debug("WebSocket authenticated admin={} for {}", user.getEmail(), session.getUri());
+        log.debug("WebSocket authenticated admin={} for {}", user.getEmail(), safePath(session));
         return user;
+    }
+
+    private static String safePath(WebSocketSession session) {
+        return (session != null && session.getUri() != null) ? session.getUri().getPath() : "<unknown>";
     }
 
     /** Ensures the device is within the user's data scope (ALL, or assigned/own employees' devices). */

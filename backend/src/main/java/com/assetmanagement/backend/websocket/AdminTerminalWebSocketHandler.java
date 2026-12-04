@@ -157,6 +157,15 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
             String payload = message.getPayload();
             TerminalMessage msg = objectMapper.readValue(payload, TerminalMessage.class);
 
+            if ("PING".equalsIgnoreCase(msg.getMessageType()) || "HEARTBEAT".equalsIgnoreCase(msg.getMessageType())) {
+                sendJson(session, TerminalMessage.builder()
+                        .messageType("PONG")
+                        .sessionId(msg.getSessionId())
+                        .timestamp(System.currentTimeMillis())
+                        .build());
+                return;
+            }
+
             TerminalSessionRegistry.SessionPair pair = terminalSessionRegistry.getSession(msg.getSessionId());
             if (pair == null) {
                 pair = terminalSessionRegistry.getByAdminWs(session);

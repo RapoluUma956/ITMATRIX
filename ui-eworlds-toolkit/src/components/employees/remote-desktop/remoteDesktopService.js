@@ -44,8 +44,12 @@ export function createRemoteDesktopConnection({
     try {
       const token = await getFreshAccessToken();
       if (isClosed || gen !== connectGen) return;
+      if (!token) {
+        finish("error", "Authentication session expired. Please sign in again.");
+        if (onError) onError("Authentication session expired. Please sign in again.");
+        return;
+      }
       const url = buildRemoteDesktopWsUrl({ deviceId, serialNumber, token });
-      console.log("[RemoteDesktopService] Connecting to desktop relay at:", url);
       ws = new WebSocket(url);
       ws.binaryType = "blob"; // JPEG screen frames arrive as binary Blobs
       const thisWs = ws;

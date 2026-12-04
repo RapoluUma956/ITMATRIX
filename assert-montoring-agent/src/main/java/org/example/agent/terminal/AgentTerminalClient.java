@@ -99,15 +99,24 @@ public class AgentTerminalClient implements WebSocket.Listener {
 
                 // Wait until disconnected
                 synchronized (this) {
-                    while (this.webSocket != null && shouldRun.get()) {
+                    while (this.webSocket != null && sender.isConnected() && shouldRun.get()) {
                         this.wait(15_000);
+                        if (this.webSocket == null || !sender.isConnected() || !shouldRun.get()) {
+                            break;
+                        }
                         // Send periodic heartbeat to keep the TCP socket open through proxies
                         sendHeartbeat();
                     }
                 }
 
             } catch (Exception e) {
-                log.warn("[{}] Connection attempt failed to {}: {}", clientTag, targetWsUrl, e.getMessage());
+                Throwable cause = e.getCause() != null ? e.getCause() : e;
+                if (cause instanceof java.net.http.WebSocketHandshakeException wse && wse.getResponse() != null) {
+                    log.warn("[{}] WebSocket handshake rejected by {} (HTTP {})",
+                            clientTag, targetWsUrl, wse.getResponse().statusCode());
+                } else {
+                    log.warn("[{}] Connection attempt failed to {}: {}", clientTag, targetWsUrl, cause.getMessage());
+                }
             }
 
             // Clean up any stale terminal if connection dropped

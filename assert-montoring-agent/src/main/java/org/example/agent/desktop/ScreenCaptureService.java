@@ -196,11 +196,20 @@ public class ScreenCaptureService {
             g2d.dispose();
         }
 
+        byte[] encoded = encodeJpeg(finalImage, compressionQuality);
+        if (encoded.length > 1_500_000) {
+            // Re-encode large complex frames at lower quality to prevent WebSocket buffer overflow (1009) over WAN
+            encoded = encodeJpeg(finalImage, 0.35f);
+        }
+        return ByteBuffer.wrap(encoded);
+    }
+
+    private byte[] encodeJpeg(BufferedImage image, float quality) throws Exception {
         ByteArrayOutputStream baos = new ByteArrayOutputStream(96 * 1024);
         Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpg");
         if (!writers.hasNext()) {
-            ImageIO.write(finalImage, "jpg", baos);
-            return ByteBuffer.wrap(baos.toByteArray());
+            ImageIO.write(image, "jpg", baos);
+            return baos.toByteArray();
         }
 
         ImageWriter writer = writers.next();
@@ -209,13 +218,13 @@ public class ScreenCaptureService {
             ImageWriteParam param = writer.getDefaultWriteParam();
             if (param.canWriteCompressed()) {
                 param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-                param.setCompressionQuality(compressionQuality);
+                param.setCompressionQuality(quality);
             }
-            writer.write(null, new IIOImage(finalImage, null, null), param);
+            writer.write(null, new IIOImage(image, null, null), param);
         } finally {
             writer.dispose();
         }
 
-        return ByteBuffer.wrap(baos.toByteArray());
+        return baos.toByteArray();
     }
 }
