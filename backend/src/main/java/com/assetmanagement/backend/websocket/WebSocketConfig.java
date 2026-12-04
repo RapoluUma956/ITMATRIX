@@ -1,12 +1,12 @@
 package com.assetmanagement.backend.websocket;
 
-import jakarta.servlet.ServletContext;
+import jakarta.websocket.server.ServerContainer;
+import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
-import org.springframework.web.socket.server.standard.ServletServerContainerFactoryBean;
 
 @Configuration
 @EnableWebSocket
@@ -51,30 +51,15 @@ public class WebSocketConfig implements WebSocketConfigurer {
      * Max buffer size set to 10MB for high-res screen frames.
      */
     @Bean
-    public ServletServerContainerFactoryBean createWebSocketContainer() {
-        ServletServerContainerFactoryBean container = new ServletServerContainerFactoryBean() {
-            private ServletContext capturedServletContext;
-
-            @Override
-            public void setServletContext(ServletContext servletContext) {
-                this.capturedServletContext = servletContext;
-                super.setServletContext(servletContext);
-            }
-
-            @Override
-            public void afterPropertiesSet() {
-                // In @SpringBootTest(MOCK), MockServletContext has no Tomcat ServerContainer attribute.
-                if (this.capturedServletContext == null
-                        || this.capturedServletContext.getAttribute("jakarta.websocket.server.ServerContainer") == null) {
-                    return;
-                }
-                super.afterPropertiesSet();
+    public ServletContextInitializer configureWebSocketContainer() {
+        return servletContext -> {
+            Object attr = servletContext.getAttribute("jakarta.websocket.server.ServerContainer");
+            if (attr instanceof ServerContainer container) {
+                container.setDefaultMaxTextMessageBufferSize(10 * 1024 * 1024); // 10 MB
+                container.setDefaultMaxBinaryMessageBufferSize(10 * 1024 * 1024); // 10 MB
+                container.setDefaultMaxSessionIdleTimeout(0L); // 0 = Infinite keep-alive; sessions not terminated by idle timeout
+                container.setAsyncSendTimeout(30000L);
             }
         };
-        container.setMaxTextMessageBufferSize(10 * 1024 * 1024); // 10 MB
-        container.setMaxBinaryMessageBufferSize(10 * 1024 * 1024); // 10 MB
-        container.setMaxSessionIdleTimeout(0L); // 0 = Infinite keep-alive; sessions not terminated by idle timeout
-        container.setAsyncSendTimeout(30000L);
-        return container;
     }
 }

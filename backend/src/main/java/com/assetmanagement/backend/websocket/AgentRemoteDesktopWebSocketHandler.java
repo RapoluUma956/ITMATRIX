@@ -98,12 +98,14 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
         Long deviceId = msg.getDeviceId();
         String hostname = msg.getPayload();
 
+        long dbStart = System.currentTimeMillis();
         if ((deviceId == null || deviceId <= 0) && serial != null && !serial.isBlank()) {
             Optional<Device> devOpt = deviceRepository.findBySerialNumberIgnoreCase(serial);
             if (devOpt.isPresent()) {
                 deviceId = devOpt.get().getDeviceId();
             }
         }
+        long dbMs = System.currentTimeMillis() - dbStart;
 
         registry.registerAgent(session, deviceId, serial, hostname);
 
@@ -114,7 +116,8 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
                 .payload("Registered for remote desktop relay successfully")
                 .timestamp(System.currentTimeMillis())
                 .build())));
-        log.info("[AgentDesktopWS] Successfully registered agent for device serial='{}', id={}", serial, deviceId);
+        log.info("[AgentDesktopWS] Sent REGISTER_ACK for device serial='{}', id={}, dbLookupMs={}, wsId={}",
+                serial, deviceId, dbMs, session.getId());
     }
 
     /** Session bound to this agent connection that matches the id in the message (null if none / stale). */

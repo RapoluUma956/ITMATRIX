@@ -53,3 +53,181 @@
 2026-12-04T11:50:19.143+05:30  WARN 31508 --- [asset-management] [http-nio-18080-exec-8] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/remote-desktop/admin: missing session token
 2026-12-04T11:50:19.145+05:30  WARN 31508 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Rejected connection fbf9d937-20fb-4640-b53f-a365e2486fe8: Authentication required: your session token is missing. Please sign in again.
 2026-12-04T11:50:19.156+05:30  INFO 31508 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=fbf9d937-20fb-4640-b53f-a365e2486fe8, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-04T13:11:34.385+05:30  INFO 33240 --- [asset-management] [main] c.a.backend.BackendApplication           : Starting BackendApplication v0.0.1-SNAPSHOT using Java 25.0.4 with PID 33240 (C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\backend\target\backend-0.0.1-SNAPSHOT.jar started by SathwikaKalvakuntla in C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement)
+2026-12-04T13:11:34.388+05:30  INFO 33240 --- [asset-management] [main] c.a.backend.BackendApplication           : The following 1 profile is active: "local"
+2026-12-04T13:11:35.416+05:30  INFO 33240 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T13:11:35.530+05:30  INFO 33240 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 102 ms. Found 22 JPA repository interfaces.
+2026-12-04T13:11:36.149+05:30  INFO 33240 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18080 (http)
+2026-12-04T13:11:36.164+05:30  INFO 33240 --- [asset-management] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-04T13:11:36.165+05:30  INFO 33240 --- [asset-management] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-04T13:11:36.193+05:30  INFO 33240 --- [asset-management] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1746 ms
+2026-12-04T13:11:36.468+05:30  INFO 33240 --- [asset-management] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T13:11:36.565+05:30  INFO 33240 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-04T13:11:37.243+05:30  INFO 33240 --- [asset-management] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T13:11:37.273+05:30  INFO 33240 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T13:11:37.497+05:30  INFO 33240 --- [asset-management] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2dde0a34
+2026-12-04T13:11:37.500+05:30  INFO 33240 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T13:11:37.557+05:30  INFO 33240 --- [asset-management] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/asset_management]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: asset_management/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T13:11:38.894+05:30  INFO 33240 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T13:11:38.982+05:30  INFO 33240 --- [asset-management] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T13:11:39.055+05:30  INFO 33240 --- [asset-management] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-04T13:11:40.412+05:30  WARN 33240 --- [asset-management] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T13:11:40.833+05:30  INFO 33240 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
+2026-12-04T13:11:40.857+05:30  INFO 33240 --- [asset-management] [main] c.a.backend.BackendApplication           : Started BackendApplication in 7.001 seconds (process running for 7.571)
+2026-12-04T13:11:41.014+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-04T13:11:41.015+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-04T13:11:41.017+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-04T13:11:41.283+05:30  INFO 33240 --- [asset-management] [main] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Application ready. Running initial connectivity sweep...
+2026-12-04T13:11:42.049+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-2] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connected from /127.0.0.1:50978 (wsId: 961c24a9-21fb-490d-b4a0-a881d7713984)
+2026-12-04T13:11:42.138+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-4] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='961c24a9-21fb-490d-b4a0-a881d7713984'
+2026-12-04T13:11:42.158+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-3] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connection closed: wsId=961c24a9-21fb-490d-b4a0-a881d7713984, status=CloseStatus[code=1000, reason=done]
+2026-12-04T13:11:42.158+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-3] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='961c24a9-21fb-490d-b4a0-a881d7713984'
+2026-12-04T13:11:42.165+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-5] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connected from /127.0.0.1:50979 (wsId: 5aeb0509-9fc4-4677-a58f-fa4cfd546443)
+2026-12-04T13:11:42.172+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-5] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='5aeb0509-9fc4-4677-a58f-fa4cfd546443'
+2026-12-04T13:11:42.175+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-5] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Successfully registered agent for device serial='DIAG-PROBE-001', id=null
+2026-12-04T13:11:42.177+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-6] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connection closed: wsId=5aeb0509-9fc4-4677-a58f-fa4cfd546443, status=CloseStatus[code=1000, reason=done]
+2026-12-04T13:11:42.178+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-6] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='5aeb0509-9fc4-4677-a58f-fa4cfd546443'
+2026-12-04T13:11:42.187+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connected from /127.0.0.1:50980 (wsId: 223a3da4-7e02-4eb7-b0a3-c3aaed643c2d)
+2026-12-04T13:11:42.187+05:30  WARN 33240 --- [asset-management] [http-nio-18080-exec-7] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/terminal/admin: missing session token
+2026-12-04T13:11:42.187+05:30  WARN 33240 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Rejected connection 223a3da4-7e02-4eb7-b0a3-c3aaed643c2d: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T13:11:42.188+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connection closed: wsId=223a3da4-7e02-4eb7-b0a3-c3aaed643c2d, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-04T13:11:42.202+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /127.0.0.1:50981 (wsId: 38f6410b-1ee7-4c25-aa65-33b24aaa5ad7)
+2026-12-04T13:11:42.203+05:30  WARN 33240 --- [asset-management] [http-nio-18080-exec-8] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/remote-desktop/admin: missing session token
+2026-12-04T13:11:42.203+05:30  WARN 33240 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Rejected connection 38f6410b-1ee7-4c25-aa65-33b24aaa5ad7: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T13:11:42.204+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=38f6410b-1ee7-4c25-aa65-33b24aaa5ad7, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-04T13:11:43.336+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-10] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connected from /127.0.0.1:50982 (wsId: 026574e4-750a-46e9-8fde-ea92202782f2)
+2026-12-04T13:11:43.374+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-1] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='026574e4-750a-46e9-8fde-ea92202782f2'
+2026-12-04T13:11:43.379+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-2] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connection closed: wsId=026574e4-750a-46e9-8fde-ea92202782f2, status=CloseStatus[code=1000, reason=done]
+2026-12-04T13:11:43.380+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-2] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='026574e4-750a-46e9-8fde-ea92202782f2'
+2026-12-04T13:11:43.387+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-4] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connected from /127.0.0.1:50983 (wsId: 4e3f5813-5175-4d64-86ed-27853ea77db3)
+2026-12-04T13:11:43.393+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-4] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='4e3f5813-5175-4d64-86ed-27853ea77db3'
+2026-12-04T13:11:43.394+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-4] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Successfully registered agent for device serial='DIAG-PROBE-001', id=null
+2026-12-04T13:11:43.396+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-3] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connection closed: wsId=4e3f5813-5175-4d64-86ed-27853ea77db3, status=CloseStatus[code=1000, reason=done]
+2026-12-04T13:11:43.396+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-3] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='4e3f5813-5175-4d64-86ed-27853ea77db3'
+2026-12-04T13:11:43.410+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-5] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connected from /127.0.0.1:50984 (wsId: dc1dff6d-7909-418f-8e3f-ec2dd02f699a)
+2026-12-04T13:11:43.412+05:30  WARN 33240 --- [asset-management] [http-nio-18080-exec-5] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/terminal/admin: missing session token
+2026-12-04T13:11:43.412+05:30  WARN 33240 --- [asset-management] [http-nio-18080-exec-5] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Rejected connection dc1dff6d-7909-418f-8e3f-ec2dd02f699a: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T13:11:43.413+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-5] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connection closed: wsId=dc1dff6d-7909-418f-8e3f-ec2dd02f699a, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-04T13:11:43.423+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-7] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /127.0.0.1:50985 (wsId: 5b25027a-faf7-46bb-aca6-f1eb2948ea8b)
+2026-12-04T13:11:43.424+05:30  WARN 33240 --- [asset-management] [http-nio-18080-exec-7] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/remote-desktop/admin: missing session token
+2026-12-04T13:11:43.424+05:30  WARN 33240 --- [asset-management] [http-nio-18080-exec-7] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Rejected connection 5b25027a-faf7-46bb-aca6-f1eb2948ea8b: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T13:11:43.425+05:30  INFO 33240 --- [asset-management] [http-nio-18080-exec-7] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=5b25027a-faf7-46bb-aca6-f1eb2948ea8b, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-04T15:10:16.994+05:30  INFO 26312 --- [asset-management] [main] c.a.backend.BackendApplication           : Starting BackendApplication v0.0.1-SNAPSHOT using Java 25.0.4 with PID 26312 (C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\backend\target\backend-0.0.1-SNAPSHOT.jar started by SathwikaKalvakuntla in C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement)
+2026-12-04T15:10:16.997+05:30  INFO 26312 --- [asset-management] [main] c.a.backend.BackendApplication           : The following 1 profile is active: "local"
+2026-12-04T15:10:18.204+05:30  INFO 26312 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T15:10:18.348+05:30  INFO 26312 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 131 ms. Found 22 JPA repository interfaces.
+2026-12-04T15:10:19.323+05:30  INFO 26312 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18080 (http)
+2026-12-04T15:10:19.341+05:30  INFO 26312 --- [asset-management] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-04T15:10:19.342+05:30  INFO 26312 --- [asset-management] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-04T15:10:19.386+05:30  INFO 26312 --- [asset-management] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2311 ms
+2026-12-04T15:10:19.698+05:30  INFO 26312 --- [asset-management] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T15:10:19.780+05:30  INFO 26312 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-04T15:10:20.749+05:30  INFO 26312 --- [asset-management] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T15:10:20.805+05:30  INFO 26312 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T15:10:21.111+05:30  INFO 26312 --- [asset-management] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@35a9e665
+2026-12-04T15:10:21.116+05:30  INFO 26312 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T15:10:21.196+05:30  INFO 26312 --- [asset-management] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/asset_management]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: asset_management/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T15:10:23.138+05:30  INFO 26312 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T15:10:23.250+05:30  INFO 26312 --- [asset-management] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T15:10:23.357+05:30  INFO 26312 --- [asset-management] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-04T15:10:25.408+05:30  WARN 26312 --- [asset-management] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T15:10:26.077+05:30  INFO 26312 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
+2026-12-04T15:10:26.099+05:30  INFO 26312 --- [asset-management] [main] c.a.backend.BackendApplication           : Started BackendApplication in 9.817 seconds (process running for 10.655)
+2026-12-04T15:10:26.250+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-6] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-04T15:10:26.251+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-6] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-04T15:10:26.254+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-6] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-04T15:10:26.753+05:30  INFO 26312 --- [asset-management] [main] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Application ready. Running initial connectivity sweep...
+2026-12-04T15:10:27.846+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connected from /127.0.0.1:60814 (wsId: 9fbbc73b-07d0-46af-a061-bbe8cd9b750d)
+2026-12-04T15:10:27.923+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-8] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='9fbbc73b-07d0-46af-a061-bbe8cd9b750d'
+2026-12-04T15:10:27.949+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-8] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Sent REGISTER_OK for serial='DIAG-PROBE-001', deviceId=null, dbLookupMs=9, wsId=9fbbc73b-07d0-46af-a061-bbe8cd9b750d
+2026-12-04T15:10:27.952+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-9] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connection closed: wsId=9fbbc73b-07d0-46af-a061-bbe8cd9b750d, status=CloseStatus[code=1000, reason=done]
+2026-12-04T15:10:27.953+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-9] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='9fbbc73b-07d0-46af-a061-bbe8cd9b750d'
+2026-12-04T15:10:27.962+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-10] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connected from /127.0.0.1:60815 (wsId: 8ccf2321-5097-43b6-8c68-ffdb7545b2c7)
+2026-12-04T15:10:27.971+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-10] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='8ccf2321-5097-43b6-8c68-ffdb7545b2c7'
+2026-12-04T15:10:27.975+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-10] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Sent REGISTER_ACK for device serial='DIAG-PROBE-001', id=null, dbLookupMs=5, wsId=8ccf2321-5097-43b6-8c68-ffdb7545b2c7
+2026-12-04T15:10:27.978+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-1] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connection closed: wsId=8ccf2321-5097-43b6-8c68-ffdb7545b2c7, status=CloseStatus[code=1000, reason=done]
+2026-12-04T15:10:27.978+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-1] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='8ccf2321-5097-43b6-8c68-ffdb7545b2c7'
+2026-12-04T15:10:27.991+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-2] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connected from /127.0.0.1:60816 (wsId: 674fb310-8a57-40e7-ad24-53a464be3fdf)
+2026-12-04T15:10:27.993+05:30  WARN 26312 --- [asset-management] [http-nio-18080-exec-2] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/terminal/admin: missing session token
+2026-12-04T15:10:27.993+05:30  WARN 26312 --- [asset-management] [http-nio-18080-exec-2] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Rejected connection 674fb310-8a57-40e7-ad24-53a464be3fdf: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T15:10:27.995+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-2] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connection closed: wsId=674fb310-8a57-40e7-ad24-53a464be3fdf, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-04T15:10:28.004+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-3] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /127.0.0.1:60817 (wsId: 6825f21d-2dc4-4a0f-b1ac-0cccf548fdc7)
+2026-12-04T15:10:28.004+05:30  WARN 26312 --- [asset-management] [http-nio-18080-exec-3] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/remote-desktop/admin: missing session token
+2026-12-04T15:10:28.005+05:30  WARN 26312 --- [asset-management] [http-nio-18080-exec-3] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Rejected connection 6825f21d-2dc4-4a0f-b1ac-0cccf548fdc7: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T15:10:28.006+05:30  INFO 26312 --- [asset-management] [http-nio-18080-exec-3] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=6825f21d-2dc4-4a0f-b1ac-0cccf548fdc7, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-04T16:00:40.407+05:30  INFO 14944 --- [asset-management] [main] c.a.backend.BackendApplication           : Starting BackendApplication v0.0.1-SNAPSHOT using Java 25.0.4 with PID 14944 (C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\backend\target\backend-0.0.1-SNAPSHOT.jar started by SathwikaKalvakuntla in C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement)
+2026-12-04T16:00:40.414+05:30  INFO 14944 --- [asset-management] [main] c.a.backend.BackendApplication           : The following 1 profile is active: "local"
+2026-12-04T16:00:42.582+05:30  INFO 14944 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T16:00:42.789+05:30  INFO 14944 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 181 ms. Found 22 JPA repository interfaces.
+2026-12-04T16:00:44.254+05:30  INFO 14944 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18080 (http)
+2026-12-04T16:00:44.301+05:30  INFO 14944 --- [asset-management] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-04T16:00:44.302+05:30  INFO 14944 --- [asset-management] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-04T16:00:44.385+05:30  INFO 14944 --- [asset-management] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 3835 ms
+2026-12-04T16:00:44.782+05:30  INFO 14944 --- [asset-management] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T16:00:44.986+05:30  INFO 14944 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-04T16:00:47.220+05:30  INFO 14944 --- [asset-management] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T16:00:47.362+05:30  INFO 14944 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T16:00:48.344+05:30  INFO 14944 --- [asset-management] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@158e6fc2
+2026-12-04T16:00:48.351+05:30  INFO 14944 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T16:00:48.651+05:30  INFO 14944 --- [asset-management] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/asset_management]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: asset_management/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T16:00:53.210+05:30  INFO 14944 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T16:00:53.448+05:30  INFO 14944 --- [asset-management] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T16:00:53.593+05:30  INFO 14944 --- [asset-management] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-04T16:00:57.109+05:30  WARN 14944 --- [asset-management] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T16:00:58.178+05:30  INFO 14944 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
+2026-12-04T16:00:58.221+05:30  INFO 14944 --- [asset-management] [main] c.a.backend.BackendApplication           : Started BackendApplication in 19.13 seconds (process running for 20.53)
+2026-12-04T16:00:58.421+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-04T16:00:58.424+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-04T16:00:58.428+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-04T16:00:59.199+05:30  INFO 14944 --- [asset-management] [main] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Application ready. Running initial connectivity sweep...
+2026-12-04T16:01:01.134+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-2] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connected from /127.0.0.1:49670 (wsId: 9fab4e9c-2ba4-43d5-ba7c-838a91e8582b)
+2026-12-04T16:01:01.334+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-3] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='9fab4e9c-2ba4-43d5-ba7c-838a91e8582b'
+2026-12-04T16:01:01.375+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-3] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Sent REGISTER_OK for serial='DIAG-PROBE-001', deviceId=null, dbLookupMs=15, wsId=9fab4e9c-2ba4-43d5-ba7c-838a91e8582b
+2026-12-04T16:01:01.381+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-4] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connection closed: wsId=9fab4e9c-2ba4-43d5-ba7c-838a91e8582b, status=CloseStatus[code=1000, reason=done]
+2026-12-04T16:01:01.383+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-4] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='9fab4e9c-2ba4-43d5-ba7c-838a91e8582b'
+2026-12-04T16:01:01.392+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-5] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connected from /127.0.0.1:49676 (wsId: 3c0b74fc-798d-401e-af72-d0acd7d8c724)
+2026-12-04T16:01:01.414+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-6] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='3c0b74fc-798d-401e-af72-d0acd7d8c724'
+2026-12-04T16:01:01.428+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-6] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Sent REGISTER_ACK for device serial='DIAG-PROBE-001', id=null, dbLookupMs=8, wsId=3c0b74fc-798d-401e-af72-d0acd7d8c724
+2026-12-04T16:01:01.431+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-7] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connection closed: wsId=3c0b74fc-798d-401e-af72-d0acd7d8c724, status=CloseStatus[code=1000, reason=done]
+2026-12-04T16:01:01.431+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-7] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='3c0b74fc-798d-401e-af72-d0acd7d8c724'
+2026-12-04T16:01:01.441+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-8] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connected from /127.0.0.1:49677 (wsId: 9af941b2-1a45-4589-82a8-6c7ae86a2cea)
+2026-12-04T16:01:01.442+05:30  WARN 14944 --- [asset-management] [http-nio-18080-exec-8] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/terminal/admin: missing session token
+2026-12-04T16:01:01.443+05:30  WARN 14944 --- [asset-management] [http-nio-18080-exec-8] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Rejected connection 9af941b2-1a45-4589-82a8-6c7ae86a2cea: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T16:01:01.446+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-8] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connection closed: wsId=9af941b2-1a45-4589-82a8-6c7ae86a2cea, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-04T16:01:01.458+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-9] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /127.0.0.1:49678 (wsId: 6c53cff3-668e-4e91-9927-45b80a36c225)
+2026-12-04T16:01:01.460+05:30  WARN 14944 --- [asset-management] [http-nio-18080-exec-9] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/remote-desktop/admin: missing session token
+2026-12-04T16:01:01.461+05:30  WARN 14944 --- [asset-management] [http-nio-18080-exec-9] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Rejected connection 6c53cff3-668e-4e91-9927-45b80a36c225: Authentication required: your session token is missing. Please sign in again.
+2026-12-04T16:01:01.464+05:30  INFO 14944 --- [asset-management] [http-nio-18080-exec-9] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=6c53cff3-668e-4e91-9927-45b80a36c225, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]

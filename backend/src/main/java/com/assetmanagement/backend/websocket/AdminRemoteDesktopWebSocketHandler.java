@@ -329,8 +329,10 @@ public class AdminRemoteDesktopWebSocketHandler extends TextWebSocketHandler {
                 RemoteDesktopMessage err = RemoteDesktopMessage.error(sessionId, errorMsg);
                 safeSend(session, new TextMessage(objectMapper.writeValueAsString(err)));
                 session.close(new CloseStatus(closeCode, errorMsg.length() > 100 ? errorMsg.substring(0, 100) : errorMsg));
+                log.debug("[AdminDesktopWS] Sent ERROR and closed wsId={} with code={}", session.getId(), closeCode);
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.warn("[AdminDesktopWS] Failed to send error/close for wsId={} (code={}): {}", session.getId(), closeCode, e.getMessage());
         }
     }
 }

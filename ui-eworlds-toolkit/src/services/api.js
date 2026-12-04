@@ -138,6 +138,39 @@ function accessTokenMsRemaining(token) {
 
 let wsTokenRefresh = null;
 
+async function ensureCsrfToken(forceRefresh = false) {
+  if (!forceRefresh && currentCsrfToken) return currentCsrfToken;
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/csrf`, { method: "GET", credentials: "include" });
+    if (!res.ok) return null;
+    const body = await res.json();
+    const csrf = body?.data?.csrfToken || null;
+    if (csrf) setCsrfToken(csrf);
+    return csrf;
+  } catch {
+    return null;
+  }
+}
+
+async function performTokenRefresh() {
+  let csrf = await ensureCsrfToken(false);
+  const sendRefresh = (tokenHeader) => {
+    const headers = {};
+    if (tokenHeader) headers["X-CSRF-TOKEN"] = tokenHeader;
+    return fetch(`${API_BASE_URL}/auth/refresh`, { method: "POST", headers, credentials: "include" });
+  };
+
+  let res = await sendRefresh(csrf);
+  if (res.status === 403) {
+    // Backend may have restarted (in-memory CSRF store cleared); fetch a fresh CSRF token once and retry
+    csrf = await ensureCsrfToken(true);
+    if (csrf) {
+      res = await sendRefresh(csrf);
+    }
+  }
+  return res;
+}
+
 /**
  * Returns an access token that is valid for at least another minute, refreshing it through the HttpOnly
  * refresh cookie if needed. WebSocket connections (remote desktop / terminal) cannot use the automatic
@@ -149,9 +182,7 @@ export async function getFreshAccessToken() {
 
   if (!wsTokenRefresh) {
     wsTokenRefresh = (async () => {
-      const headers = {};
-      if (currentCsrfToken) headers["X-CSRF-TOKEN"] = currentCsrfToken;
-      const res = await fetch(`${API_BASE_URL}/auth/refresh`, { method: "POST", headers, credentials: "include" });
+      const res = await performTokenRefresh();
       if (!res.ok) return null;
       const body = await res.json();
       const fresh = body?.data?.accessToken;
@@ -273,17 +304,8 @@ async function request(endpoint, options = {}) {
         isRefreshing = true;
 
         try {
-          // Fetch new access token using HttpOnly cookie
-          const refreshHeaders = {};
-          if (currentCsrfToken) {
-            refreshHeaders["X-CSRF-TOKEN"] = currentCsrfToken;
-          }
-
-          const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
-            method: "POST",
-            headers: refreshHeaders,
-            credentials: "include",
-          });
+          // Fetch new access token using HttpOnly cookie (ensuring valid CSRF token)
+          const refreshRes = await performTokenRefresh();
 
           if (!refreshRes.ok) {
             isRefreshing = false;

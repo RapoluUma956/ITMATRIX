@@ -68,6 +68,8 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
     private final StringBuilder incomingText = new StringBuilder();
 
     private volatile WebSocket webSocket;
+    private volatile long connectedAtMs;
+    private long heartbeatAckCount;
     private final AtomicBoolean shouldRun = new AtomicBoolean(true);
 
     public AgentRemoteDesktopClient(String serialNumber, String hostname, String targetWsUrl) {
@@ -121,6 +123,8 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
                         .buildAsync(URI.create(targetWsUrl), this);
 
                 this.webSocket = wsFuture.get(20, TimeUnit.SECONDS);
+                this.connectedAtMs = System.currentTimeMillis();
+                this.heartbeatAckCount = 0;
                 sender.setSocket(this.webSocket);
                 log("WebSocket connected successfully to " + targetWsUrl);
                 backoffSeconds = 5;
@@ -237,8 +241,14 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
                 s.input.handleFileTransferChunk(root.path("fileName").asText(), root.path("payload").asText(), idx + 1 >= total);
             });
             case "DISCONNECT" -> handleDisconnect(sessionId, root.path("payload").asText("Admin ended session"));
-            case "REGISTER_ACK" -> log("Registered with relay: " + root.path("payload").asText());
-            case "HEARTBEAT_ACK" -> { }
+            case "REGISTER_ACK" -> log("Registered with relay (deviceId=" + root.path("deviceId").asText("?") + "): " + root.path("payload").asText());
+            case "HEARTBEAT_ACK" -> {
+                heartbeatAckCount++;
+                if (heartbeatAckCount == 1 || heartbeatAckCount % 4 == 0) {
+                    log("Received HEARTBEAT_ACK #" + heartbeatAckCount
+                            + " (connectedMs=" + (System.currentTimeMillis() - connectedAtMs) + ")");
+                }
+            }
             default -> log("Received unhandled messageType: " + type);
         }
     }
@@ -485,14 +495,16 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
 
     @Override
     public CompletionStage<?> onClose(WebSocket ws, int statusCode, String reason) {
-        log("WebSocket closed: " + statusCode + " - " + reason);
+        long durationMs = connectedAtMs > 0 ? (System.currentTimeMillis() - connectedAtMs) : -1;
+        log("WebSocket closed: " + statusCode + " - " + reason + " (connectedMs=" + durationMs + ")");
         cleanupWebSocket();
         return null;
     }
 
     @Override
     public void onError(WebSocket ws, Throwable error) {
-        logErr("WebSocket error: " + error.getMessage());
+        long durationMs = connectedAtMs > 0 ? (System.currentTimeMillis() - connectedAtMs) : -1;
+        logErr("WebSocket error after " + durationMs + "ms: " + error.getMessage());
         cleanupWebSocket();
     }
 

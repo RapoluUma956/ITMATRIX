@@ -96,6 +96,7 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
         Long deviceId = msg.getDeviceId();
         String hostname = msg.getPayload();
 
+        long dbStart = System.currentTimeMillis();
         // If deviceId wasn't passed by agent, look up in database by serial number
         if ((deviceId == null || deviceId <= 0) && serial != null && !serial.isBlank()) {
             Optional<Device> devOpt = deviceRepository.findBySerialNumberIgnoreCase(serial);
@@ -103,6 +104,7 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
                 deviceId = devOpt.get().getDeviceId();
             }
         }
+        long dbMs = System.currentTimeMillis() - dbStart;
 
         activeAgentRegistry.register(session, deviceId, serial, hostname);
 
@@ -114,6 +116,8 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
                 .timestamp(System.currentTimeMillis())
                 .build();
         sendJson(session, ack);
+        log.info("[AgentTerminalWS] Sent REGISTER_OK for serial='{}', deviceId={}, dbLookupMs={}, wsId={}",
+                serial, deviceId, dbMs, session.getId());
     }
 
     private void forwardToAdmin(WebSocketSession session, TerminalMessage msg) {

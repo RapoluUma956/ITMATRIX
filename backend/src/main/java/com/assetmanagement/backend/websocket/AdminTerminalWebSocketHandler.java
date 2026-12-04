@@ -243,8 +243,11 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
             if (session.isOpen()) {
                 sendJson(session, TerminalMessage.error(sessionId, errorMsg));
                 session.close(new CloseStatus(closeCode, errorMsg));
+                log.debug("[AdminTerminalWS] Sent TERMINAL_ERROR and closed wsId={} with code={}", session.getId(), closeCode);
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            log.warn("[AdminTerminalWS] Failed to send error/close for wsId={} (code={}): {}", session.getId(), closeCode, e.getMessage());
+        }
     }
 
     private void sendJson(WebSocketSession session, Object obj) throws IOException {

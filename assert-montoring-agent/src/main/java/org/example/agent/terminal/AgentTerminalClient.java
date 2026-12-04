@@ -34,6 +34,8 @@ public class AgentTerminalClient implements WebSocket.Listener {
     private final ObjectMapper objectMapper;
 
     private volatile WebSocket webSocket;
+    private volatile long connectedAtMs;
+    private long heartbeatAckCount;
     private final SerializedSender sender;
     private volatile TerminalManager activeTerminalManager;
     private volatile String currentSessionId;
@@ -88,6 +90,8 @@ public class AgentTerminalClient implements WebSocket.Listener {
                         .buildAsync(URI.create(targetWsUrl), this);
 
                 this.webSocket = wsFuture.get(20, TimeUnit.SECONDS);
+                this.connectedAtMs = System.currentTimeMillis();
+                this.heartbeatAckCount = 0;
                 sender.setSocket(this.webSocket);
                 log.info("[{}] WebSocket connected successfully to {}", clientTag, targetWsUrl);
 
@@ -174,7 +178,11 @@ public class AgentTerminalClient implements WebSocket.Listener {
                     break;
 
                 case "HEARTBEAT_ACK":
-                    // Normal keep-alive acknowledgment
+                    heartbeatAckCount++;
+                    if (heartbeatAckCount == 1 || heartbeatAckCount % 4 == 0) {
+                        log.info("[{}] Received HEARTBEAT_ACK #{} (connectedMs={})",
+                                clientTag, heartbeatAckCount, System.currentTimeMillis() - connectedAtMs);
+                    }
                     break;
 
                 case "TERMINAL_REQUEST":
@@ -216,7 +224,8 @@ public class AgentTerminalClient implements WebSocket.Listener {
 
     @Override
     public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
-        log.info("[{}] WebSocket closed: {} - {}", clientTag, statusCode, reason);
+        long durationMs = connectedAtMs > 0 ? (System.currentTimeMillis() - connectedAtMs) : -1;
+        log.info("[{}] WebSocket closed: {} - {} (connectedMs={})", clientTag, statusCode, reason, durationMs);
         closeCurrentTerminal();
         sender.setSocket(null);
         synchronized (this) {
@@ -228,7 +237,8 @@ public class AgentTerminalClient implements WebSocket.Listener {
 
     @Override
     public void onError(WebSocket webSocket, Throwable error) {
-        log.error("[{}] WebSocket error: {}", clientTag, error.getMessage());
+        long durationMs = connectedAtMs > 0 ? (System.currentTimeMillis() - connectedAtMs) : -1;
+        log.error("[{}] WebSocket error after {}ms: {}", clientTag, durationMs, error.getMessage());
         closeCurrentTerminal();
         sender.setSocket(null);
         synchronized (this) {
@@ -301,6 +311,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
                 "payload", hostname != null ? hostname : "",
                 "timestamp", System.currentTimeMillis()
         ));
+        log.info("[{}] Sent REGISTER for serial={}", clientTag, serialNumber);
     }
 
     private void sendHeartbeat() {
