@@ -35,6 +35,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
 
     private volatile WebSocket webSocket;
     private volatile long connectedAtMs;
+    private volatile long lastInboundAtMs;
     private long heartbeatAckCount;
     private final SerializedSender sender;
     private volatile TerminalManager activeTerminalManager;
@@ -91,6 +92,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
 
                 this.webSocket = wsFuture.get(20, TimeUnit.SECONDS);
                 this.connectedAtMs = System.currentTimeMillis();
+                this.lastInboundAtMs = this.connectedAtMs;
                 this.heartbeatAckCount = 0;
                 sender.setSocket(this.webSocket);
                 log.info("[{}] WebSocket connected successfully to {}", clientTag, targetWsUrl);
@@ -106,6 +108,19 @@ public class AgentTerminalClient implements WebSocket.Listener {
                     while (this.webSocket != null && sender.isConnected() && shouldRun.get()) {
                         this.wait(15_000);
                         if (this.webSocket == null || !sender.isConnected() || !shouldRun.get()) {
+                            break;
+                        }
+                        long silentMs = System.currentTimeMillis() - this.lastInboundAtMs;
+                        if (silentMs > 60_000L) {
+                            log.warn("[{}] No inbound relay ACK/message for {}ms; forcing WebSocket reconnect",
+                                    clientTag, silentMs);
+                            WebSocket stale = this.webSocket;
+                            this.webSocket = null;
+                            sender.setSocket(null);
+                            try {
+                                stale.abort();
+                            } catch (Exception ignored) {
+                            }
                             break;
                         }
                         // Send periodic heartbeat to keep the TCP socket open through proxies
@@ -165,6 +180,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
             webSocket.request(1);
             return null;
         }
+        this.lastInboundAtMs = System.currentTimeMillis();
 
         try {
             JsonNode root = objectMapper.readTree(completeJson);

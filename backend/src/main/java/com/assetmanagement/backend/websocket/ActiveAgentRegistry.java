@@ -35,27 +35,36 @@ public class ActiveAgentRegistry {
         }
     }
 
-    public synchronized void register(WebSocketSession session, Long deviceId, String serialNumber, String hostname) {
+    public void register(WebSocketSession session, Long deviceId, String serialNumber, String hostname) {
         if (session == null || !session.isOpen()) {
             return;
         }
 
         String safeSerial = (serialNumber != null) ? serialNumber.trim().toUpperCase() : null;
+        WebSocketSession staleSession = null;
 
-        if (safeSerial != null && !safeSerial.isBlank()) {
-            WebSocketSession existing = agentsBySerial.put(safeSerial, session);
-            if (existing != null && existing.isOpen() && !existing.getId().equals(session.getId())) {
-                try {
-                    existing.close();
-                } catch (Exception ignored) {}
+        synchronized (this) {
+            if (safeSerial != null && !safeSerial.isBlank()) {
+                WebSocketSession existing = agentsBySerial.put(safeSerial, session);
+                if (existing != null && existing.isOpen() && !existing.getId().equals(session.getId())) {
+                    staleSession = existing;
+                }
             }
+
+            if (deviceId != null && deviceId > 0) {
+                agentsByDeviceId.put(deviceId, session);
+            }
+
+            metaBySessionId.put(session.getId(), new AgentSessionMeta(deviceId, safeSerial, hostname));
         }
 
-        if (deviceId != null && deviceId > 0) {
-            agentsByDeviceId.put(deviceId, session);
+        // Close replaced session outside synchronized lock so slow WAN socket teardown cannot stall registry lookups
+        if (staleSession != null) {
+            try {
+                staleSession.close();
+            } catch (Exception ignored) {}
         }
 
-        metaBySessionId.put(session.getId(), new AgentSessionMeta(deviceId, safeSerial, hostname));
         log.info("[ActiveAgentRegistry] Agent registered: serial='{}', deviceId={}, host='{}', wsId='{}'",
                 safeSerial, deviceId, hostname, session.getId());
     }
@@ -105,6 +114,10 @@ public class ActiveAgentRegistry {
 
     public AgentSessionMeta getMeta(WebSocketSession session) {
         return session != null ? metaBySessionId.get(session.getId()) : null;
+    }
+
+    public int getRegisteredCount() {
+        return (int) metaBySessionId.size();
     }
 }
 

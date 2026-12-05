@@ -69,6 +69,7 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
 
     private volatile WebSocket webSocket;
     private volatile long connectedAtMs;
+    private volatile long lastInboundAtMs;
     private long heartbeatAckCount;
     private final AtomicBoolean shouldRun = new AtomicBoolean(true);
 
@@ -124,6 +125,7 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
 
                 this.webSocket = wsFuture.get(20, TimeUnit.SECONDS);
                 this.connectedAtMs = System.currentTimeMillis();
+                this.lastInboundAtMs = this.connectedAtMs;
                 this.heartbeatAckCount = 0;
                 sender.setSocket(this.webSocket);
                 log("WebSocket connected successfully to " + targetWsUrl);
@@ -134,6 +136,12 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
                     while (this.webSocket != null && sender.isConnected() && shouldRun.get()) {
                         this.wait(15_000);
                         if (this.webSocket == null || !sender.isConnected() || !shouldRun.get()) {
+                            break;
+                        }
+                        long silentMs = System.currentTimeMillis() - this.lastInboundAtMs;
+                        if (silentMs > 60_000L) {
+                            logErr("No inbound relay ACK/message for " + silentMs + "ms; forcing WebSocket reconnect");
+                            cleanupWebSocket();
                             break;
                         }
                         sendHeartbeat();
@@ -213,6 +221,7 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
             }
         }
         if (complete != null) {
+            this.lastInboundAtMs = System.currentTimeMillis();
             try {
                 dispatch(objectMapper.readTree(complete));
             } catch (Exception e) {

@@ -47,6 +47,7 @@ public class AdminRemoteDesktopWebSocketHandler extends TextWebSocketHandler {
     private final RemoteAccessSessionRepository sessionRepository;
     private final RemoteAccessAuditRepository auditRepository;
     private final WebSocketAuthService authService;
+    private final WebSocketDiagnostics diagnostics;
     private final ObjectMapper objectMapper;
     private final ScheduledExecutorService watchdog = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "RemoteDesktop-ConsentWatchdog");
@@ -60,12 +61,14 @@ public class AdminRemoteDesktopWebSocketHandler extends TextWebSocketHandler {
             RemoteAccessSessionRepository sessionRepository,
             RemoteAccessAuditRepository auditRepository,
             WebSocketAuthService authService,
+            WebSocketDiagnostics diagnostics,
             ObjectMapper objectMapper) {
         this.registry = registry;
         this.deviceRepository = deviceRepository;
         this.sessionRepository = sessionRepository;
         this.auditRepository = auditRepository;
         this.authService = authService;
+        this.diagnostics = diagnostics;
         this.objectMapper = objectMapper;
     }
 
@@ -78,6 +81,7 @@ public class AdminRemoteDesktopWebSocketHandler extends TextWebSocketHandler {
     public void afterConnectionEstablished(WebSocketSession session) {
         session.setTextMessageSizeLimit(BUFFER_LIMIT);
         session.setBinaryMessageSizeLimit(BUFFER_LIMIT);
+        diagnostics.onDesktopAdminOpen();
 
         log.info("[AdminDesktopWS] Admin connected from {} (wsId: {})", session.getRemoteAddress(), session.getId());
 
@@ -189,9 +193,11 @@ public class AdminRemoteDesktopWebSocketHandler extends TextWebSocketHandler {
                     sessionId, serialNumber, adminUser.getEmail());
 
         } catch (WebSocketAuthService.AuthFailure af) {
+            diagnostics.record("AdminDesktopWS", "AUTH_FAIL code=" + af.closeCode);
             log.warn("[AdminDesktopWS] Rejected connection {}: {}", session.getId(), af.getMessage());
             sendErrorAndClose(session, null, af.getMessage(), af.closeCode);
         } catch (Exception e) {
+            diagnostics.onError("AdminDesktopWS", e.getClass().getSimpleName() + ": " + e.getMessage());
             log.error("[AdminDesktopWS] Error during connection establishment: {}", e.getMessage(), e);
             sendErrorAndClose(session, null, "Failed to initialize remote desktop: " + e.getMessage(), 1011);
         }
@@ -329,9 +335,11 @@ public class AdminRemoteDesktopWebSocketHandler extends TextWebSocketHandler {
                 RemoteDesktopMessage err = RemoteDesktopMessage.error(sessionId, errorMsg);
                 safeSend(session, new TextMessage(objectMapper.writeValueAsString(err)));
                 session.close(new CloseStatus(closeCode, errorMsg.length() > 100 ? errorMsg.substring(0, 100) : errorMsg));
+                diagnostics.record("AdminDesktopWS", "ERROR_CLOSED code=" + closeCode);
                 log.debug("[AdminDesktopWS] Sent ERROR and closed wsId={} with code={}", session.getId(), closeCode);
             }
         } catch (Exception e) {
+            diagnostics.onError("AdminDesktopWS", "closeFail code=" + closeCode + ": " + e.getMessage());
             log.warn("[AdminDesktopWS] Failed to send error/close for wsId={} (code={}): {}", session.getId(), closeCode, e.getMessage());
         }
     }

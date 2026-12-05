@@ -31,6 +31,7 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
     private final RemoteAccessSessionRepository sessionRepository;
     private final RemoteAccessAuditRepository auditRepository;
     private final AdminRemoteDesktopWebSocketHandler adminHandler;
+    private final WebSocketDiagnostics diagnostics;
     private final ObjectMapper objectMapper;
 
     public AgentRemoteDesktopWebSocketHandler(
@@ -39,12 +40,14 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
             RemoteAccessSessionRepository sessionRepository,
             RemoteAccessAuditRepository auditRepository,
             AdminRemoteDesktopWebSocketHandler adminHandler,
+            WebSocketDiagnostics diagnostics,
             ObjectMapper objectMapper) {
         this.registry = registry;
         this.deviceRepository = deviceRepository;
         this.sessionRepository = sessionRepository;
         this.auditRepository = auditRepository;
         this.adminHandler = adminHandler;
+        this.diagnostics = diagnostics;
         this.objectMapper = objectMapper;
     }
 
@@ -52,6 +55,7 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
     public void afterConnectionEstablished(WebSocketSession session) {
         session.setTextMessageSizeLimit(BUFFER_LIMIT);
         session.setBinaryMessageSizeLimit(BUFFER_LIMIT);
+        diagnostics.onDesktopAgentOpen();
         log.info("[AgentDesktopWS] Agent connected from {} (wsId: {})", session.getRemoteAddress(), session.getId());
     }
 
@@ -71,6 +75,7 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
                 default -> forwardToAdmin(session, msg, message);
             }
         } catch (Exception e) {
+            diagnostics.onError("AgentDesktopWS", e.getClass().getSimpleName() + ": " + e.getMessage());
             log.error("[AgentDesktopWS] Error handling text message from wsId={}: {}", session.getId(), e.getMessage());
         }
     }
@@ -116,6 +121,7 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
                 .payload("Registered for remote desktop relay successfully")
                 .timestamp(System.currentTimeMillis())
                 .build())));
+        diagnostics.onDesktopAgentRegisterOk(dbMs);
         log.info("[AgentDesktopWS] Sent REGISTER_ACK for device serial='{}', id={}, dbLookupMs={}, wsId={}",
                 serial, deviceId, dbMs, session.getId());
     }
@@ -221,6 +227,7 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        diagnostics.record("AgentDesktopWS", "CLOSED code=" + (status != null ? status.getCode() : "null"));
         log.info("[AgentDesktopWS] Agent connection closed: wsId={}, status={}", session.getId(), status);
         RemoteDesktopRegistry.DesktopSessionPair pair = registry.findSessionForAgent(session);
         if (pair != null) {

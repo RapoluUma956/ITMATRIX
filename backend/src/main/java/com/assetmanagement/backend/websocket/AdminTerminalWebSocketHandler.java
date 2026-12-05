@@ -29,6 +29,7 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
     private final DeviceRepository deviceRepository;
     private final WebSocketAuthService authService;
     private final RemoteTerminalSessionRepository sessionRepository;
+    private final WebSocketDiagnostics diagnostics;
 
     private final ObjectMapper objectMapper;
 
@@ -38,17 +39,20 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
             DeviceRepository deviceRepository,
             WebSocketAuthService authService,
             RemoteTerminalSessionRepository sessionRepository,
+            WebSocketDiagnostics diagnostics,
             ObjectMapper objectMapper) {
         this.activeAgentRegistry = activeAgentRegistry;
         this.terminalSessionRegistry = terminalSessionRegistry;
         this.deviceRepository = deviceRepository;
         this.authService = authService;
         this.sessionRepository = sessionRepository;
+        this.diagnostics = diagnostics;
         this.objectMapper = objectMapper;
     }
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
+        diagnostics.onTerminalAdminOpen();
         log.info("[AdminTerminalWS] Admin connected from {} (wsId: {})",
                 session.getRemoteAddress(), session.getId());
 
@@ -143,9 +147,11 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
                     .build());
 
         } catch (WebSocketAuthService.AuthFailure af) {
+            diagnostics.record("AdminTerminalWS", "AUTH_FAIL code=" + af.closeCode);
             log.warn("[AdminTerminalWS] Rejected connection {}: {}", session.getId(), af.getMessage());
             sendErrorAndClose(session, null, af.getMessage(), af.closeCode);
         } catch (Exception e) {
+            diagnostics.onError("AdminTerminalWS", e.getClass().getSimpleName() + ": " + e.getMessage());
             log.error("[AdminTerminalWS] Error during admin handshake: {}", e.getMessage(), e);
             sendErrorAndClose(session, null, "Internal relay error: " + e.getMessage(), 4500);
         }
@@ -243,9 +249,11 @@ public class AdminTerminalWebSocketHandler extends TextWebSocketHandler {
             if (session.isOpen()) {
                 sendJson(session, TerminalMessage.error(sessionId, errorMsg));
                 session.close(new CloseStatus(closeCode, errorMsg));
+                diagnostics.record("AdminTerminalWS", "ERROR_CLOSED code=" + closeCode);
                 log.debug("[AdminTerminalWS] Sent TERMINAL_ERROR and closed wsId={} with code={}", session.getId(), closeCode);
             }
         } catch (Exception e) {
+            diagnostics.onError("AdminTerminalWS", "closeFail code=" + closeCode + ": " + e.getMessage());
             log.warn("[AdminTerminalWS] Failed to send error/close for wsId={} (code={}): {}", session.getId(), closeCode, e.getMessage());
         }
     }

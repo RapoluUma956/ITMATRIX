@@ -26,6 +26,7 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
     private final TerminalSessionRegistry terminalSessionRegistry;
     private final DeviceRepository deviceRepository;
     private final RemoteTerminalSessionRepository sessionRepository;
+    private final WebSocketDiagnostics diagnostics;
     private final ObjectMapper objectMapper;
 
     public AgentTerminalWebSocketHandler(
@@ -33,16 +34,19 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
             TerminalSessionRegistry terminalSessionRegistry,
             DeviceRepository deviceRepository,
             RemoteTerminalSessionRepository sessionRepository,
+            WebSocketDiagnostics diagnostics,
             ObjectMapper objectMapper) {
         this.activeAgentRegistry = activeAgentRegistry;
         this.terminalSessionRegistry = terminalSessionRegistry;
         this.deviceRepository = deviceRepository;
         this.sessionRepository = sessionRepository;
+        this.diagnostics = diagnostics;
         this.objectMapper = objectMapper;
     }
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
+        diagnostics.onTerminalAgentOpen();
         log.info("[AgentTerminalWS] Agent connected from {} (wsId: {})",
                 session.getRemoteAddress(), session.getId());
     }
@@ -86,6 +90,7 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
             }
 
         } catch (Exception e) {
+            diagnostics.onError("AgentTerminalWS", e.getClass().getSimpleName() + ": " + e.getMessage());
             log.error("[AgentTerminalWS] Error processing agent message from wsId={}: {}",
                     session.getId(), e.getMessage(), e);
         }
@@ -116,6 +121,7 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
                 .timestamp(System.currentTimeMillis())
                 .build();
         sendJson(session, ack);
+        diagnostics.onTerminalAgentRegisterOk(dbMs);
         log.info("[AgentTerminalWS] Sent REGISTER_OK for serial='{}', deviceId={}, dbLookupMs={}, wsId={}",
                 serial, deviceId, dbMs, session.getId());
     }
@@ -173,6 +179,7 @@ public class AgentTerminalWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        diagnostics.record("AgentTerminalWS", "CLOSED code=" + (status != null ? status.getCode() : "null"));
         log.info("[AgentTerminalWS] Agent connection closed: wsId={}, status={}", session.getId(), status);
         ActiveAgentRegistry.AgentSessionMeta meta = activeAgentRegistry.getMeta(session);
         activeAgentRegistry.unregister(session);

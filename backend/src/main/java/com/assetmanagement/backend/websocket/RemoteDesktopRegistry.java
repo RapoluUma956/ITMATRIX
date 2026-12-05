@@ -69,20 +69,30 @@ public class RemoteDesktopRegistry {
     private final Map<String, String> sessionIdByAgentWs = new ConcurrentHashMap<>();
 
     // Agent registration
-    public synchronized void registerAgent(WebSocketSession session, Long deviceId, String serialNumber, String hostname) {
+    public void registerAgent(WebSocketSession session, Long deviceId, String serialNumber, String hostname) {
         if (session == null || !session.isOpen()) return;
 
         String safeSerial = serialNumber != null ? serialNumber.trim().toUpperCase() : null;
-        if (safeSerial != null && !safeSerial.isBlank()) {
-            WebSocketSession old = agentsBySerial.put(safeSerial, session);
-            if (old != null && old.isOpen() && !old.getId().equals(session.getId())) {
-                try { old.close(); } catch (Exception ignored) {}
+        WebSocketSession staleSession = null;
+
+        synchronized (this) {
+            if (safeSerial != null && !safeSerial.isBlank()) {
+                WebSocketSession old = agentsBySerial.put(safeSerial, session);
+                if (old != null && old.isOpen() && !old.getId().equals(session.getId())) {
+                    staleSession = old;
+                }
             }
+            if (deviceId != null && deviceId > 0) {
+                agentsByDeviceId.put(deviceId, session);
+            }
+            metaByWsId.put(session.getId(), new AgentMeta(deviceId, safeSerial, hostname));
         }
-        if (deviceId != null && deviceId > 0) {
-            agentsByDeviceId.put(deviceId, session);
+
+        // Close replaced session outside synchronized lock so slow WAN socket teardown cannot stall registry lookups
+        if (staleSession != null) {
+            try { staleSession.close(); } catch (Exception ignored) {}
         }
-        metaByWsId.put(session.getId(), new AgentMeta(deviceId, safeSerial, hostname));
+
         log.info("[RemoteDesktopRegistry] Agent registered: serial='{}', deviceId={}, host='{}', wsId='{}'",
                 safeSerial, deviceId, hostname, session.getId());
     }
@@ -118,6 +128,10 @@ public class RemoteDesktopRegistry {
 
     public AgentMeta getAgentMeta(WebSocketSession session) {
         return session != null ? metaByWsId.get(session.getId()) : null;
+    }
+
+    public int getRegisteredAgentCount() {
+        return metaByWsId.size();
     }
 
     // Session pairings
