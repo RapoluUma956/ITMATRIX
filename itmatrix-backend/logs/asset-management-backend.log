@@ -1,0 +1,859 @@
+2026-12-10T12:22:29.112+05:30  INFO 29408 --- [asset-management] [main] c.a.backend.BackendApplication           : Starting BackendApplication using Java 25.0.4 with PID 29408 (C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\backend\target\classes started by SathwikaKalvakuntla in C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\backend)
+2026-12-10T12:22:29.177+05:30  INFO 29408 --- [asset-management] [main] c.a.backend.BackendApplication           : The following 1 profile is active: "local"
+2026-12-10T12:22:35.671+05:30  INFO 29408 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-10T12:22:36.298+05:30  INFO 29408 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 563 ms. Found 22 JPA repository interfaces.
+2026-12-10T12:22:39.237+05:30  INFO 29408 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-10T12:22:39.300+05:30  INFO 29408 --- [asset-management] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T12:22:39.302+05:30  INFO 29408 --- [asset-management] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-10T12:22:39.727+05:30  INFO 29408 --- [asset-management] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 9931 ms
+2026-12-10T12:22:40.553+05:30  INFO 29408 --- [asset-management] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-10T12:22:40.946+05:30  INFO 29408 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-10T12:22:44.896+05:30  INFO 29408 --- [asset-management] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-10T12:22:45.542+05:30  INFO 29408 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T12:22:46.706+05:30  INFO 29408 --- [asset-management] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4e8afdad
+2026-12-10T12:22:46.713+05:30  INFO 29408 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T12:22:47.088+05:30  INFO 29408 --- [asset-management] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/asset_management]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: asset_management/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-10T12:22:54.265+05:30  INFO 29408 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-10T12:22:54.720+05:30  INFO 29408 --- [asset-management] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T12:22:54.962+05:30  INFO 29408 --- [asset-management] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-10T12:23:01.243+05:30  WARN 29408 --- [asset-management] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-10T12:23:03.383+05:30  INFO 29408 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-10T12:23:03.413+05:30  INFO 29408 --- [asset-management] [main] c.a.backend.BackendApplication           : Started BackendApplication in 36.553 seconds (process running for 37.849)
+2026-12-10T12:23:03.714+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T12:23:03.716+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T12:23:03.722+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 6 ms
+2026-12-10T12:23:04.027+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connected from /192.168.140.127:63374 (wsId: 1d2eae51-cdff-4859-bf67-bdbea59b1a74)
+2026-12-10T12:23:04.051+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:23:04.050610200
+2026-12-10T12:23:04.444+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:23:04.449+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:23:04.499+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:23:04.662+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:23:04.691+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:23:04.822+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent registered: serial='PF5N8G2C', deviceId=1, host='INNTPAD-5N8G2C', wsId='1d2eae51-cdff-4859-bf67-bdbea59b1a74'
+2026-12-10T12:23:04.945+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Sent REGISTER_OK for serial='PF5N8G2C', deviceId=1, dbLookupMs=474, wsId=1d2eae51-cdff-4859-bf67-bdbea59b1a74
+2026-12-10T12:23:04.955+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Software synchronization completed: inserted=3, updated=48, unchanged=162, uninstalled=2
+2026-12-10T12:23:05.013+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:23:05.018+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:23:05.243+05:30  INFO 29408 --- [asset-management] [main] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Application ready. Running initial connectivity sweep...
+2026-12-10T12:23:21.647+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AuthService          : User logged in: email=admin@example.com, roles=[ADMIN], ip=0:0:0:0:0:0:0:1, passwordChangeRequired=false
+2026-12-10T12:23:27.103+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connected from /192.168.140.201:52082 (wsId: 8bb8c39a-e12c-40ee-b716-fc29fb1c15a2)
+2026-12-10T12:23:27.127+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent registered: serial='PF5N8G1R', deviceId=28, host='RAMMURTHY', wsId='8bb8c39a-e12c-40ee-b716-fc29fb1c15a2'
+2026-12-10T12:23:27.130+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Sent REGISTER_OK for serial='PF5N8G1R', deviceId=28, dbLookupMs=9, wsId=8bb8c39a-e12c-40ee-b716-fc29fb1c15a2
+2026-12-10T12:23:32.249+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /[0:0:0:0:0:0:0:1]:52204 (wsId: 346a0962-efff-4bae-b865-9d802e1d8e7f)
+2026-12-10T12:23:32.292+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=346a0962-efff-4bae-b865-9d802e1d8e7f, status=CloseStatus[code=4004, reason=The monitoring agent for device PF5N8G1R is not currently connected for remote desktop. Please ensur]
+2026-12-10T12:23:34.133+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connected from /192.168.140.127:52205 (wsId: 49de9842-7c99-461b-88dc-1871550f82b7)
+2026-12-10T12:23:34.151+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent registered: serial='PF5N8G2C', deviceId=1, host='INNTPAD-5N8G2C', wsId='49de9842-7c99-461b-88dc-1871550f82b7'
+2026-12-10T12:23:34.154+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Sent REGISTER_ACK for device serial='PF5N8G2C', id=1, dbLookupMs=8, wsId=49de9842-7c99-461b-88dc-1871550f82b7
+2026-12-10T12:23:34.469+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /[0:0:0:0:0:0:0:1]:61163 (wsId: 5a45732c-3352-46e8-be2f-77d6eabf81f9)
+2026-12-10T12:23:34.497+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=5a45732c-3352-46e8-be2f-77d6eabf81f9, status=CloseStatus[code=4004, reason=The monitoring agent for device PF5N8G1R is not currently connected for remote desktop. Please ensur]
+2026-12-10T12:23:46.170+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:23:46.170500600
+2026-12-10T12:23:46.278+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:23:46.300+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:23:46.357+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:23:46.486+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:23:46.524+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:23:46.581+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=9, unchanged=113, uninstalled=0
+2026-12-10T12:23:46.622+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:23:46.623+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:23:59.605+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /[0:0:0:0:0:0:0:1]:57664 (wsId: fa7b67a9-d49c-4724-87ef-50a6c0fb4a74)
+2026-12-10T12:23:59.718+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Registered desktop session '68e9dea7-696a-494d-9ed9-41c81eaeb2b6' (admin='admin@example.com', serial='PF5N8G2C')
+2026-12-10T12:23:59.722+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] [sessionId=68e9dea7-696a-494d-9ed9-41c81eaeb2b6] Remote desktop request sent for device 'PF5N8G2C' by admin 'admin@example.com'
+2026-12-10T12:24:03.275+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] [sessionId=68e9dea7-696a-494d-9ed9-41c81eaeb2b6] Consent dialog displayed on employee desktop.
+2026-12-10T12:24:04.521+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] [sessionId=68e9dea7-696a-494d-9ed9-41c81eaeb2b6] Session APPROVED by employee (1536x960).
+2026-12-10T12:24:04.771+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] [sessionId=68e9dea7-696a-494d-9ed9-41c81eaeb2b6] Screen frame streaming active.
+2026-12-10T12:24:07.089+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connected from /192.168.140.201:60708 (wsId: b51d0417-824c-4828-9b41-f101314f4099)
+2026-12-10T12:24:07.110+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent registered: serial='PF5N8G1R', deviceId=28, host='RAMMURTHY', wsId='b51d0417-824c-4828-9b41-f101314f4099'
+2026-12-10T12:24:07.112+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Sent REGISTER_ACK for device serial='PF5N8G1R', id=28, dbLookupMs=6, wsId=b51d0417-824c-4828-9b41-f101314f4099
+2026-12-10T12:24:11.390+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Removed desktop session '68e9dea7-696a-494d-9ed9-41c81eaeb2b6'
+2026-12-10T12:24:11.414+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] [sessionId=68e9dea7-696a-494d-9ed9-41c81eaeb2b6] Session ended: Admin clicked disconnect
+2026-12-10T12:24:11.415+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=fa7b67a9-d49c-4724-87ef-50a6c0fb4a74, status=CloseStatus[code=1000, reason=Admin closed session]
+2026-12-10T12:24:12.611+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connected from /[0:0:0:0:0:0:0:1]:57458 (wsId: e41e54e7-7499-4a73-a382-9567479df3fa)
+2026-12-10T12:24:12.655+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.b.websocket.TerminalSessionRegistry  : [TerminalSessionRegistry] Registered session '0a6869b9-d3c6-491a-9307-f14a236ce95f' for deviceId=1, serial='PF5N8G2C', adminUser='admin@example.com'
+2026-12-10T12:24:14.508+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.b.websocket.TerminalSessionRegistry  : [TerminalSessionRegistry] Removed session '0a6869b9-d3c6-491a-9307-f14a236ce95f'
+2026-12-10T12:24:14.550+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connection closed: wsId=e41e54e7-7499-4a73-a382-9567479df3fa, status=CloseStatus[code=1000, reason=User disconnected]
+2026-12-10T12:24:15.645+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:24:15.645280900
+2026-12-10T12:24:15.652+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:24:15.654+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:24:15.658+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:24:15.673+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:24:15.677+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:24:15.689+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:24:15.695+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:24:15.696+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:24:24.893+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /[0:0:0:0:0:0:0:1]:49674 (wsId: fdba4fe2-12d7-47b0-b46d-e9ce24790659)
+2026-12-10T12:24:24.933+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Registered desktop session '919954c4-b218-457b-ab32-d5ad34ff1447' (admin='admin@example.com', serial='PF5N8G1R')
+2026-12-10T12:24:24.936+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] [sessionId=919954c4-b218-457b-ab32-d5ad34ff1447] Remote desktop request sent for device 'PF5N8G1R' by admin 'admin@example.com'
+2026-12-10T12:24:27.513+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] [sessionId=919954c4-b218-457b-ab32-d5ad34ff1447] Consent dialog displayed on employee desktop.
+2026-12-10T12:24:44.371+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Removed desktop session '919954c4-b218-457b-ab32-d5ad34ff1447'
+2026-12-10T12:24:44.393+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] [sessionId=919954c4-b218-457b-ab32-d5ad34ff1447] Session ended: Admin clicked disconnect
+2026-12-10T12:24:44.394+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=fdba4fe2-12d7-47b0-b46d-e9ce24790659, status=CloseStatus[code=1000, reason=Admin closed session]
+2026-12-10T12:25:17.457+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:25:17.456441800
+2026-12-10T12:25:17.463+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:25:17.466+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:25:17.471+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:25:17.487+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:25:17.491+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:25:17.500+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:25:17.505+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:25:17.506+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:25:39.018+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:25:39.018462800
+2026-12-10T12:25:39.023+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:25:39.025+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:25:39.030+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:25:39.043+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:25:39.047+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:25:39.054+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:25:39.060+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:25:39.061+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:26:17.996+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:26:17.996617200
+2026-12-10T12:26:18.000+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:26:18.002+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:26:18.005+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:26:18.016+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:26:18.018+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:26:18.027+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:26:18.031+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:26:18.032+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:26:49.964+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:26:49.964867
+2026-12-10T12:26:49.969+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:26:49.971+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:26:49.979+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:26:50.012+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:26:50.014+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:26:50.021+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:26:50.025+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:26:50.026+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:27:16.956+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:27:16.956143400
+2026-12-10T12:27:16.962+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:27:16.964+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:27:16.973+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:27:16.988+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:27:16.994+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:27:17.005+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:27:17.010+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:27:17.013+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:27:57.448+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:27:57.448390800
+2026-12-10T12:27:57.453+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:27:57.455+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:27:57.460+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:27:57.481+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:27:57.489+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:27:57.500+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:27:57.508+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:27:57.509+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:28:47.080+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:28:47.080355100
+2026-12-10T12:28:47.085+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:28:47.087+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:28:47.090+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:28:47.103+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:28:47.106+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:28:47.121+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:28:47.130+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:28:47.130+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:29:08.725+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:29:08.725358900
+2026-12-10T12:29:08.732+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:29:08.733+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:29:08.737+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:29:08.758+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:29:08.761+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:29:08.773+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:29:08.779+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:29:08.780+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:29:56.189+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:29:56.189082400
+2026-12-10T12:29:56.194+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:29:56.196+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:29:56.201+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:29:56.219+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:29:56.223+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:29:56.238+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:29:56.245+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:29:56.247+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:30:26.263+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:30:26.263966600
+2026-12-10T12:30:26.267+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:30:26.268+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:30:26.271+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:30:26.283+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:30:26.285+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:30:26.292+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:30:26.299+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:30:26.300+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:31:34.537+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:31:34.537467300
+2026-12-10T12:31:34.541+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:31:34.543+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:31:34.546+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:31:34.556+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:31:34.560+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:31:34.570+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:31:34.575+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:31:34.576+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:31:41.481+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connection closed: wsId=b51d0417-824c-4828-9b41-f101314f4099, status=CloseStatus[code=1006, reason=null]
+2026-12-10T12:31:41.484+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent unregistered: serial='PF5N8G1R', deviceId=28, wsId='b51d0417-824c-4828-9b41-f101314f4099'
+2026-12-10T12:31:46.462+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connection closed: wsId=8bb8c39a-e12c-40ee-b716-fc29fb1c15a2, status=CloseStatus[code=1006, reason=null]
+2026-12-10T12:31:46.463+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent unregistered: serial='PF5N8G1R', deviceId=28, wsId='8bb8c39a-e12c-40ee-b716-fc29fb1c15a2'
+2026-12-10T12:31:46.473+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connected from /192.168.140.201:56209 (wsId: 522b06c5-c221-427e-b133-63f5b0630722)
+2026-12-10T12:31:46.502+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent registered: serial='PF5N8G1R', deviceId=28, host='RAMMURTHY', wsId='522b06c5-c221-427e-b133-63f5b0630722'
+2026-12-10T12:31:46.504+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Sent REGISTER_ACK for device serial='PF5N8G1R', id=28, dbLookupMs=12, wsId=522b06c5-c221-427e-b133-63f5b0630722
+2026-12-10T12:31:51.495+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connected from /192.168.140.201:63776 (wsId: 51dd4a3e-145e-44fe-8207-a03202f6393b)
+2026-12-10T12:31:51.504+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent registered: serial='PF5N8G1R', deviceId=28, host='RAMMURTHY', wsId='51dd4a3e-145e-44fe-8207-a03202f6393b'
+2026-12-10T12:31:51.505+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Sent REGISTER_OK for serial='PF5N8G1R', deviceId=28, dbLookupMs=6, wsId=51dd4a3e-145e-44fe-8207-a03202f6393b
+2026-12-10T12:32:03.419+05:30  INFO 29408 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'Rammurthy' (SN: PF5N8G1R) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T12:32:27.506+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:32:27.506256500
+2026-12-10T12:32:27.512+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:32:27.514+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:32:27.516+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:32:27.529+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:32:27.532+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:32:27.542+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:32:27.546+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:32:27.547+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:32:41.567+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:32:41.567293300
+2026-12-10T12:32:41.570+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:32:41.573+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:32:41.576+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:32:41.587+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:32:41.591+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:32:41.598+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:32:41.601+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:32:41.602+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:33:36.154+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:33:36.154380800
+2026-12-10T12:33:36.202+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:33:36.224+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:33:36.238+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:33:36.281+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:33:36.286+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:33:36.292+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:33:36.301+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:33:36.303+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:33:42.731+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:33:42.731164900
+2026-12-10T12:33:42.733+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:33:42.734+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:33:42.736+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:33:42.743+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:33:42.745+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:33:42.750+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:33:42.753+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:33:42.754+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:33:44.706+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.BackendApplicationTests      : Starting BackendApplicationTests using Java 25.0.4 with PID 3108 (started by SathwikaKalvakuntla in C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\backend)
+2026-12-10T12:33:44.709+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.BackendApplicationTests      : The following 1 profile is active: "local"
+2026-12-10T12:33:46.200+05:30  INFO 3108 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-10T12:33:46.389+05:30  INFO 3108 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 177 ms. Found 22 JPA repository interfaces.
+2026-12-10T12:33:47.386+05:30  INFO 3108 --- [asset-management] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-10T12:33:47.517+05:30  INFO 3108 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-10T12:33:48.442+05:30  INFO 3108 --- [asset-management] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-10T12:33:48.482+05:30  INFO 3108 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T12:33:48.731+05:30  INFO 3108 --- [asset-management] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@9d2af36
+2026-12-10T12:33:48.733+05:30  INFO 3108 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T12:33:48.833+05:30  INFO 3108 --- [asset-management] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/asset_management]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: asset_management/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-10T12:33:51.126+05:30  INFO 3108 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-10T12:33:51.291+05:30  INFO 3108 --- [asset-management] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T12:33:51.431+05:30  INFO 3108 --- [asset-management] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-10T12:33:54.103+05:30  WARN 3108 --- [asset-management] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-10T12:33:54.856+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.BackendApplicationTests      : Started BackendApplicationTests in 10.744 seconds (process running for 13.032)
+2026-12-10T12:33:55.378+05:30  INFO 3108 --- [asset-management] [main] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Application ready. Running initial connectivity sweep...
+2026-12-10T12:33:55.847+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'TEST-SERIAL-XYZ', Asset Tag: 'TEST-TAG-XYZ'
+2026-12-10T12:33:55.850+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 31) for serial: TEST-SERIAL-XYZ
+2026-12-10T12:33:55.867+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 31, isNew: false)
+2026-12-10T12:33:55.867+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 31
+2026-12-10T12:33:55.877+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'TEST-SERIAL-XYZ', Asset Tag: 'TEST-TAG-XYZ'
+2026-12-10T12:33:55.882+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 31) for serial: TEST-SERIAL-XYZ
+2026-12-10T12:33:55.894+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 31, isNew: false)
+2026-12-10T12:33:55.895+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 31
+2026-12-10T12:33:55.915+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:33:55.915878400
+2026-12-10T12:33:56.022+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.controller.AgentController   : Received single device report for Serial: 'CTRL-001', Asset Tag: 'CTRL-TAG-001'
+2026-12-10T12:33:56.023+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'CTRL-001', Asset Tag: 'CTRL-TAG-001'
+2026-12-10T12:33:56.025+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 32) for serial: CTRL-001
+2026-12-10T12:33:56.035+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 32, isNew: false)
+2026-12-10T12:33:56.035+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 32
+2026-12-10T12:33:56.042+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:33:56.042780700
+2026-12-10T12:33:56.044+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.controller.AgentController   : Received batch report with 2 device entries
+2026-12-10T12:33:56.045+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'CTRL-002', Asset Tag: 'CTRL-TAG-002'
+2026-12-10T12:33:56.047+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 33) for serial: CTRL-002
+2026-12-10T12:33:56.058+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 33, isNew: false)
+2026-12-10T12:33:56.059+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 33
+2026-12-10T12:33:56.059+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'CTRL-003', Asset Tag: 'CTRL-TAG-003'
+2026-12-10T12:33:56.061+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 34) for serial: CTRL-003
+2026-12-10T12:33:56.073+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 34, isNew: false)
+2026-12-10T12:33:56.073+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 34
+2026-12-10T12:33:56.073+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Batch report processing completed: 2 succeeded, 0 failed out of 2 total
+2026-12-10T12:33:56.087+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'DUP-SW-DEVICE-01', Asset Tag: 'DUP-SW-TAG-01'
+2026-12-10T12:33:56.091+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 35) for serial: DUP-SW-DEVICE-01
+2026-12-10T12:33:56.105+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 35, isNew: false)
+2026-12-10T12:33:56.114+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=2, unchanged=0, uninstalled=0
+2026-12-10T12:33:56.114+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 35
+2026-12-10T12:33:56.210+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'MULTI-DEVICE-001', Asset Tag: 'MULTI-TAG-001'
+2026-12-10T12:33:56.214+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 36) for serial: MULTI-DEVICE-001
+2026-12-10T12:33:56.228+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 36, isNew: false)
+2026-12-10T12:33:56.228+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 36
+2026-12-10T12:33:56.228+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'MULTI-DEVICE-002', Asset Tag: 'MULTI-TAG-002'
+2026-12-10T12:33:56.231+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 37) for serial: MULTI-DEVICE-002
+2026-12-10T12:33:56.243+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 37, isNew: false)
+2026-12-10T12:33:56.244+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 37
+2026-12-10T12:33:56.244+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.AgentService         : Batch report processing completed: 2 succeeded, 0 failed out of 2 total
+2026-12-10T12:33:56.354+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.UserService          : Created user userId=35, employeeCode=EMP-TEST-1796886236254, email=test.1796886236255@techaura.io
+2026-12-10T12:33:56.541+05:30  INFO 3108 --- [asset-management] [main] c.a.backend.service.UserService          : Deleted user userId=35, employeeCode=EMP-TEST-1796886236254
+2026-12-10T12:33:56.634+05:30  INFO 3108 --- [asset-management] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T12:33:56.638+05:30  INFO 3108 --- [asset-management] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T12:33:56.640+05:30  INFO 3108 --- [asset-management] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-10T12:34:29.342+05:30  INFO 28520 --- [asset-management] [main] c.a.backend.BackendApplication           : Starting BackendApplication v0.0.1-SNAPSHOT using Java 25.0.4 with PID 28520 (C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\backend\target\backend-0.0.1-SNAPSHOT.jar started by SathwikaKalvakuntla in C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\backend)
+2026-12-10T12:34:29.349+05:30  INFO 28520 --- [asset-management] [main] c.a.backend.BackendApplication           : The following 1 profile is active: "local"
+2026-12-10T12:34:30.835+05:30  INFO 28520 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-10T12:34:30.998+05:30  INFO 28520 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 144 ms. Found 22 JPA repository interfaces.
+2026-12-10T12:34:32.199+05:30  INFO 28520 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18080 (http)
+2026-12-10T12:34:32.219+05:30  INFO 28520 --- [asset-management] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T12:34:32.220+05:30  INFO 28520 --- [asset-management] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-10T12:34:32.274+05:30  INFO 28520 --- [asset-management] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2816 ms
+2026-12-10T12:34:32.556+05:30  INFO 28520 --- [asset-management] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-10T12:34:32.676+05:30  INFO 28520 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-10T12:34:34.073+05:30  INFO 28520 --- [asset-management] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-10T12:34:34.149+05:30  INFO 28520 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T12:34:34.750+05:30  INFO 28520 --- [asset-management] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1bb4c431
+2026-12-10T12:34:34.759+05:30  INFO 28520 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T12:34:34.961+05:30  INFO 28520 --- [asset-management] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/asset_management]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: asset_management/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-10T12:34:39.991+05:30  INFO 28520 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-10T12:34:40.202+05:30  INFO 28520 --- [asset-management] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T12:34:40.435+05:30  INFO 28520 --- [asset-management] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-10T12:34:41.017+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:34:41.017456200
+2026-12-10T12:34:41.024+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:34:41.025+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:34:41.028+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:34:41.044+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:34:41.047+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:34:41.057+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:34:41.073+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:34:41.074+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:34:43.969+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:34:43.969564500
+2026-12-10T12:34:43.972+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:34:43.973+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:34:43.976+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:34:44.115+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:34:44.117+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:34:44.121+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:34:44.128+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:34:44.134+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:34:46.092+05:30  WARN 28520 --- [asset-management] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-10T12:34:47.133+05:30  INFO 28520 --- [asset-management] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
+2026-12-10T12:34:47.174+05:30  INFO 28520 --- [asset-management] [main] c.a.backend.BackendApplication           : Started BackendApplication in 18.821 seconds (process running for 19.836)
+2026-12-10T12:34:47.673+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T12:34:47.677+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T12:34:47.689+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 8 ms
+2026-12-10T12:34:48.199+05:30  INFO 28520 --- [asset-management] [main] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Application ready. Running initial connectivity sweep...
+2026-12-10T12:34:51.228+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-3] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connected from /127.0.0.1:51445 (wsId: 8331de0b-6e83-4bb4-96a1-054a710cd5ec)
+2026-12-10T12:34:51.367+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-4] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='8331de0b-6e83-4bb4-96a1-054a710cd5ec'
+2026-12-10T12:34:51.402+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-4] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Sent REGISTER_OK for serial='DIAG-PROBE-001', deviceId=null, dbLookupMs=13, wsId=8331de0b-6e83-4bb4-96a1-054a710cd5ec
+2026-12-10T12:34:51.404+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-4] c.a.b.w.AgentTerminalWebSocketHandler    : [AgentTerminalWS] Agent connection closed: wsId=8331de0b-6e83-4bb4-96a1-054a710cd5ec, status=CloseStatus[code=1000, reason=done]
+2026-12-10T12:34:51.406+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-4] c.a.b.websocket.ActiveAgentRegistry      : [ActiveAgentRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='8331de0b-6e83-4bb4-96a1-054a710cd5ec'
+2026-12-10T12:34:51.412+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-5] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connected from /127.0.0.1:51446 (wsId: b811cb34-e672-41f8-b518-0040345f06fc)
+2026-12-10T12:34:51.428+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-6] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent registered: serial='DIAG-PROBE-001', deviceId=null, host='DIAG-HOST', wsId='b811cb34-e672-41f8-b518-0040345f06fc'
+2026-12-10T12:34:51.439+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-6] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Sent REGISTER_ACK for device serial='DIAG-PROBE-001', id=null, dbLookupMs=6, wsId=b811cb34-e672-41f8-b518-0040345f06fc
+2026-12-10T12:34:51.443+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-6] a.b.w.AgentRemoteDesktopWebSocketHandler : [AgentDesktopWS] Agent connection closed: wsId=b811cb34-e672-41f8-b518-0040345f06fc, status=CloseStatus[code=1000, reason=done]
+2026-12-10T12:34:51.444+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-6] c.a.b.websocket.RemoteDesktopRegistry    : [RemoteDesktopRegistry] Agent unregistered: serial='DIAG-PROBE-001', deviceId=null, wsId='b811cb34-e672-41f8-b518-0040345f06fc'
+2026-12-10T12:34:51.448+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connected from /127.0.0.1:51447 (wsId: 2df51159-726a-4c72-b619-c56a436e6dbd)
+2026-12-10T12:34:51.449+05:30  WARN 28520 --- [asset-management] [http-nio-18080-exec-7] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/terminal/admin: missing session token
+2026-12-10T12:34:51.451+05:30  WARN 28520 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Rejected connection 2df51159-726a-4c72-b619-c56a436e6dbd: Authentication required: your session token is missing. Please sign in again.
+2026-12-10T12:34:51.452+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-7] c.a.b.w.AdminTerminalWebSocketHandler    : [AdminTerminalWS] Admin connection closed: wsId=2df51159-726a-4c72-b619-c56a436e6dbd, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-10T12:34:51.460+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connected from /127.0.0.1:51448 (wsId: 76b59681-ade3-4cee-ab3c-1789d6370f3d)
+2026-12-10T12:34:51.461+05:30  WARN 28520 --- [asset-management] [http-nio-18080-exec-8] c.a.b.websocket.WebSocketAuthService     : WebSocket auth rejected on /ws/remote-desktop/admin: missing session token
+2026-12-10T12:34:51.462+05:30  WARN 28520 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Rejected connection 76b59681-ade3-4cee-ab3c-1789d6370f3d: Authentication required: your session token is missing. Please sign in again.
+2026-12-10T12:34:51.464+05:30  INFO 28520 --- [asset-management] [http-nio-18080-exec-8] a.b.w.AdminRemoteDesktopWebSocketHandler : [AdminDesktopWS] Admin connection closed: wsId=76b59681-ade3-4cee-ab3c-1789d6370f3d, status=CloseStatus[code=4001, reason=Authentication required: your session token is missing. Please sign in again.]
+2026-12-10T12:35:48.546+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:35:48.546051800
+2026-12-10T12:35:48.552+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:35:48.555+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:35:48.559+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:35:48.569+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:35:48.574+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:35:48.584+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:35:48.589+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:35:48.590+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:36:03.413+05:30  INFO 29408 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'ThinkPad T14' (SN: TEST-SERIAL-XYZ) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T12:36:03.414+05:30  INFO 29408 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'Yoga' (SN: CTRL-001) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T12:36:03.415+05:30  INFO 29408 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'OptiPlex' (SN: CTRL-002) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T12:36:03.415+05:30  INFO 29408 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'ProDesk' (SN: CTRL-003) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T12:36:03.416+05:30  INFO 29408 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'XPS 15' (SN: DUP-SW-DEVICE-01) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T12:36:03.417+05:30  INFO 29408 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'Latitude 5420' (SN: MULTI-DEVICE-001) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T12:36:03.418+05:30  INFO 29408 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'EliteBook 840' (SN: MULTI-DEVICE-002) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T12:36:22.226+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:36:22.226611600
+2026-12-10T12:36:22.228+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:36:22.229+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:36:22.231+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:36:22.239+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:36:22.242+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:36:22.250+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:36:22.253+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:36:22.254+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:36:56.560+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:36:56.560782100
+2026-12-10T12:36:56.562+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:36:56.563+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:36:56.564+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:36:56.569+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:36:56.571+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:36:56.577+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:36:56.579+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:36:56.579+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:37:20.138+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:37:20.138134500
+2026-12-10T12:37:20.141+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:37:20.142+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:37:20.144+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:37:20.151+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:37:20.153+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:37:20.157+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:37:20.160+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:37:20.161+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:37:56.769+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:37:56.769626
+2026-12-10T12:37:56.775+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:37:56.776+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:37:56.778+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:37:56.788+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:37:56.791+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:37:56.797+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:37:56.801+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:37:56.801+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:38:20.707+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:38:20.707300100
+2026-12-10T12:38:20.710+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:38:20.712+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:38:20.714+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:38:20.720+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:38:20.723+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:38:20.729+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:38:20.732+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:38:20.732+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:39:16.263+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:39:16.263767700
+2026-12-10T12:39:16.265+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:39:16.266+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:39:16.268+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:39:16.274+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:39:16.276+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:39:16.280+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:39:16.282+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:39:16.282+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:39:30.912+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:39:30.912532500
+2026-12-10T12:39:30.916+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:39:30.917+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:39:30.919+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:39:30.927+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:39:30.930+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:39:30.937+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:39:30.941+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:39:30.941+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:40:13.691+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:40:13.691309100
+2026-12-10T12:40:13.693+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:40:13.694+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:40:13.696+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:40:13.702+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:40:13.704+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:40:13.710+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:40:13.714+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:40:13.715+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:40:37.992+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:40:37.992840200
+2026-12-10T12:40:37.996+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:40:37.998+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:40:38.000+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:40:38.008+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:40:38.010+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:40:38.016+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:40:38.020+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:40:38.020+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:41:13.290+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:41:13.290631100
+2026-12-10T12:41:13.295+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:41:13.296+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:41:13.298+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:41:13.303+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:41:13.305+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:41:13.309+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:41:13.313+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:41:13.313+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:41:46.660+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:41:46.660928700
+2026-12-10T12:41:46.665+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:41:46.667+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:41:46.668+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:41:46.675+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:41:46.677+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:41:46.683+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:41:46.686+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:41:46.687+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:42:13.029+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:42:13.029564500
+2026-12-10T12:42:13.032+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:42:13.033+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:42:13.034+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:42:13.040+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:42:13.042+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:42:13.046+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:42:13.049+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:42:13.050+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:43:05.429+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:43:05.429316800
+2026-12-10T12:43:05.433+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:43:05.434+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:43:05.436+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:43:05.443+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:43:05.445+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:43:05.453+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:43:05.456+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:43:05.457+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:43:17.699+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:43:17.699100300
+2026-12-10T12:43:17.701+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:43:17.702+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:43:17.703+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:43:17.708+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:43:17.709+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:43:17.712+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:43:17.714+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:43:17.714+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:44:45.801+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:44:45.801516200
+2026-12-10T12:44:45.803+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:44:45.804+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:44:45.806+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:44:45.813+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:44:45.815+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:44:45.822+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:44:45.825+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:44:45.825+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:44:51.623+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:44:51.623042800
+2026-12-10T12:44:51.627+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:44:51.628+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:44:51.631+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:44:51.640+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:44:51.643+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:44:51.652+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:44:51.655+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:44:51.655+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-5] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:46:12.635+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:46:12.635975400
+2026-12-10T12:46:12.638+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:46:12.639+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:46:12.641+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:46:12.648+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:46:12.657+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:46:12.660+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:46:12.662+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:46:12.662+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:46:33.588+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:46:33.588581400
+2026-12-10T12:46:33.592+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:46:33.593+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:46:33.596+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:46:33.604+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:46:33.606+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:46:33.612+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:46:33.615+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:46:33.615+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:47:32.484+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:47:32.484549300
+2026-12-10T12:47:32.488+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:47:32.489+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:47:32.491+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:47:32.496+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:47:32.498+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:47:32.505+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:47:32.508+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:47:32.508+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:48:05.207+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:48:05.207251600
+2026-12-10T12:48:05.209+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:48:05.209+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:48:05.211+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:48:05.216+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:48:05.218+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:48:05.223+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:48:05.225+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:48:05.226+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:48:31.957+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:48:31.957667600
+2026-12-10T12:48:31.961+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:48:31.962+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:48:31.965+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:48:31.971+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:48:31.973+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:48:31.979+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:48:31.982+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:48:31.983+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:48:48.654+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:48:48.654978300
+2026-12-10T12:48:48.655+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:48:48.656+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:48:48.658+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:48:48.666+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:48:48.668+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:48:48.671+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:48:48.674+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:48:48.674+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:49:30.768+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:49:30.768697400
+2026-12-10T12:49:30.770+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:49:30.771+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:49:30.773+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:49:30.779+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:49:30.783+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:49:30.787+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:49:30.791+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:49:30.791+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:49:35.001+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:49:35.001610100
+2026-12-10T12:49:35.003+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:49:35.003+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:49:35.004+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:49:35.008+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:49:35.010+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:49:35.013+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:49:35.014+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:49:35.014+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:50:23.488+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:50:23.488215
+2026-12-10T12:50:23.490+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:50:23.491+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:50:23.492+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:50:23.498+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:50:23.500+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:50:23.503+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:50:23.505+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:50:23.505+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:51:06.729+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:51:06.729761300
+2026-12-10T12:51:06.730+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:51:06.731+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:51:06.732+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:51:06.735+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:51:06.736+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:51:06.739+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:51:06.741+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:51:06.741+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-2] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:51:13.940+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:51:13.940020700
+2026-12-10T12:51:13.943+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:51:13.944+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:51:13.945+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:51:13.952+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:51:13.954+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:51:13.960+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:51:13.963+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:51:13.964+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-4] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:52:38.421+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:52:38.421156900
+2026-12-10T12:52:38.423+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:52:38.423+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:52:38.425+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:52:38.434+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:52:38.436+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:52:38.441+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:52:38.445+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:52:38.445+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:53:18.409+05:30  INFO 29408 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'Rammurthy' (SN: PF5N8G1R) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T12:53:21.661+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:53:21.661516300
+2026-12-10T12:53:21.663+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:53:21.663+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:53:21.665+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:53:21.671+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:53:21.673+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:53:21.679+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:53:21.681+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:53:21.682+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:53:58.833+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:53:58.833359600
+2026-12-10T12:53:58.835+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:53:58.836+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:53:58.838+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:53:58.846+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:53:58.850+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:53:58.854+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:53:58.857+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:53:58.857+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:54:27.819+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:54:27.819071800
+2026-12-10T12:54:27.820+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:54:27.821+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:54:27.823+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:54:27.828+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:54:27.830+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:54:27.834+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:54:27.837+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:54:27.838+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:54:45.000+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:54:45.000748900
+2026-12-10T12:54:45.002+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:54:45.002+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:54:45.004+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:54:45.009+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:54:45.010+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:54:45.015+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:54:45.018+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:54:45.018+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-10] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:55:25.899+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:55:25.899498600
+2026-12-10T12:55:25.901+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:55:25.903+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:55:25.905+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:55:25.911+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:55:25.913+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:55:25.921+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:55:25.925+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:55:25.925+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:55:34.706+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:55:34.706041200
+2026-12-10T12:55:34.707+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:55:34.708+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:55:34.710+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:55:34.715+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:55:34.716+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:55:34.721+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:55:34.724+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:55:34.724+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:56:22.979+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:56:22.979916900
+2026-12-10T12:56:22.981+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:56:22.982+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:56:22.984+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:56:22.991+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:56:22.993+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:56:22.997+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:56:23.000+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:56:23.000+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:56:27.594+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:56:27.594285
+2026-12-10T12:56:27.597+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:56:27.598+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:56:27.599+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:56:27.605+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:56:27.613+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:56:27.618+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:56:27.621+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:56:27.622+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-1] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:57:08.645+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:57:08.645029500
+2026-12-10T12:57:08.647+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:57:08.647+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:57:08.649+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:57:08.655+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:57:08.656+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:57:08.659+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:57:08.662+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:57:08.662+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-9] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:57:24.938+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:57:24.938278900
+2026-12-10T12:57:24.940+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:57:24.941+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:57:24.942+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:57:24.948+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:57:24.950+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:57:24.955+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:57:24.957+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:57:24.958+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-6] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:57:57.071+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:57:57.071348200
+2026-12-10T12:57:57.073+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:57:57.073+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:57:57.075+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:57:57.082+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:57:57.084+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:57:57.089+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:57:57.092+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:57:57.092+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-8] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:58:26.535+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:58:26.535852800
+2026-12-10T12:58:26.536+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:58:26.537+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:58:26.539+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:58:26.543+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:58:26.545+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:58:26.547+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:58:26.549+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:58:26.549+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T12:59:09.433+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:59:09.433757300
+2026-12-10T12:59:09.434+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:59:09.435+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G2C', Asset Tag: 'AUTO-PF5N8G2C'
+2026-12-10T12:59:09.436+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Existing device found (ID: 1) for serial: PF5N8G2C
+2026-12-10T12:59:09.441+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Device saved successfully (ID: 1, isNew: false)
+2026-12-10T12:59:09.442+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 network interfaces for device ID: 1
+2026-12-10T12:59:09.446+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=122, uninstalled=0
+2026-12-10T12:59:09.448+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 1
+2026-12-10T12:59:09.449+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-7] c.a.backend.service.AgentService         : Agent report completed for Device ID: 1
+2026-12-10T12:59:27.509+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T12:59:27.509454600
+2026-12-10T12:59:27.510+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.controller.AgentController   : Received single device report for Serial: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:59:27.511+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'PF5N8G1R', Asset Tag: 'AUTO-PF5N8G1R'
+2026-12-10T12:59:27.513+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Existing device found (ID: 28) for serial: PF5N8G1R
+2026-12-10T12:59:27.519+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Device saved successfully (ID: 28, isNew: false)
+2026-12-10T12:59:27.521+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 2 network interfaces for device ID: 28
+2026-12-10T12:59:27.524+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=0, unchanged=213, uninstalled=0
+2026-12-10T12:59:27.525+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Processed 1 vulnerabilities for device ID: 28
+2026-12-10T12:59:27.525+05:30  INFO 29408 --- [asset-management] [http-nio-8080-exec-3] c.a.backend.service.AgentService         : Agent report completed for Device ID: 28
+2026-12-10T19:25:39.998+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.BackendApplicationTests      : Starting BackendApplicationTests using Java 25.0.4 with PID 36884 (started by SathwikaKalvakuntla in C:\Users\SathwikaKalvakuntla\OneDrive - eWorld Enterprise Solutions, Inc\Documents\assertmanagement\itmatrix-backend)
+2026-12-10T19:25:40.003+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.BackendApplicationTests      : The following 1 profile is active: "local"
+2026-12-10T19:25:44.555+05:30  INFO 36884 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-10T19:25:45.099+05:30  INFO 36884 --- [asset-management] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 503 ms. Found 22 JPA repository interfaces.
+2026-12-10T19:25:47.403+05:30  INFO 36884 --- [asset-management] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-10T19:25:47.768+05:30  INFO 36884 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-10T19:25:50.856+05:30  INFO 36884 --- [asset-management] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-10T19:25:51.031+05:30  INFO 36884 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T19:25:51.758+05:30  INFO 36884 --- [asset-management] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@de0c402
+2026-12-10T19:25:51.765+05:30  INFO 36884 --- [asset-management] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T19:25:52.100+05:30  INFO 36884 --- [asset-management] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/asset_management]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: asset_management/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-10T19:25:58.592+05:30  INFO 36884 --- [asset-management] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-10T19:25:58.935+05:30  INFO 36884 --- [asset-management] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T19:25:59.270+05:30  INFO 36884 --- [asset-management] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-10T19:26:05.306+05:30  WARN 36884 --- [asset-management] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-10T19:26:07.348+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.BackendApplicationTests      : Started BackendApplicationTests in 28.522 seconds (process running for 33.004)
+2026-12-10T19:26:07.983+05:30  INFO 36884 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'Rammurthy' (SN: PF5N8G1R) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T19:26:07.986+05:30  INFO 36884 --- [asset-management] [scheduling-1] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Device 'INNTPAD-5N8G2C' (SN: PF5N8G2C) has timed out (> 2 min inactivity). Transitioned to OFFLINE.
+2026-12-10T19:26:08.628+05:30  INFO 36884 --- [asset-management] [main] c.a.b.s.DeviceHeartbeatMonitorService    : [HeartbeatMonitor] Application ready. Running initial connectivity sweep...
+2026-12-10T19:26:10.049+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'TEST-SERIAL-XYZ', Asset Tag: 'TEST-TAG-XYZ'
+2026-12-10T19:26:10.057+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 31) for serial: TEST-SERIAL-XYZ
+2026-12-10T19:26:10.106+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 31, isNew: false)
+2026-12-10T19:26:10.107+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 31
+2026-12-10T19:26:10.128+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'TEST-SERIAL-XYZ', Asset Tag: 'TEST-TAG-XYZ'
+2026-12-10T19:26:10.135+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 31) for serial: TEST-SERIAL-XYZ
+2026-12-10T19:26:10.159+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 31, isNew: false)
+2026-12-10T19:26:10.160+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 31
+2026-12-10T19:26:10.231+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T19:26:10.231873800
+2026-12-10T19:26:10.544+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.controller.AgentController   : Received single device report for Serial: 'CTRL-001', Asset Tag: 'CTRL-TAG-001'
+2026-12-10T19:26:10.546+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'CTRL-001', Asset Tag: 'CTRL-TAG-001'
+2026-12-10T19:26:10.552+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 32) for serial: CTRL-001
+2026-12-10T19:26:10.573+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 32, isNew: false)
+2026-12-10T19:26:10.574+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 32
+2026-12-10T19:26:10.596+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.controller.AgentController   : Incoming report request received at: 2026-12-10T19:26:10.596211800
+2026-12-10T19:26:10.602+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.controller.AgentController   : Received batch report with 2 device entries
+2026-12-10T19:26:10.605+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'CTRL-002', Asset Tag: 'CTRL-TAG-002'
+2026-12-10T19:26:10.609+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 33) for serial: CTRL-002
+2026-12-10T19:26:10.637+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 33, isNew: false)
+2026-12-10T19:26:10.637+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 33
+2026-12-10T19:26:10.638+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'CTRL-003', Asset Tag: 'CTRL-TAG-003'
+2026-12-10T19:26:10.642+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 34) for serial: CTRL-003
+2026-12-10T19:26:10.667+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 34, isNew: false)
+2026-12-10T19:26:10.668+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 34
+2026-12-10T19:26:10.668+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Batch report processing completed: 2 succeeded, 0 failed out of 2 total
+2026-12-10T19:26:10.706+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'DUP-SW-DEVICE-01', Asset Tag: 'DUP-SW-TAG-01'
+2026-12-10T19:26:10.713+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 35) for serial: DUP-SW-DEVICE-01
+2026-12-10T19:26:10.746+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 35, isNew: false)
+2026-12-10T19:26:10.782+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Software synchronization completed: inserted=0, updated=2, unchanged=0, uninstalled=0
+2026-12-10T19:26:10.783+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 35
+2026-12-10T19:26:10.979+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'MULTI-DEVICE-001', Asset Tag: 'MULTI-TAG-001'
+2026-12-10T19:26:10.983+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 36) for serial: MULTI-DEVICE-001
+2026-12-10T19:26:11.012+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 36, isNew: false)
+2026-12-10T19:26:11.013+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 36
+2026-12-10T19:26:11.014+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Processing agent report for Serial Number: 'MULTI-DEVICE-002', Asset Tag: 'MULTI-TAG-002'
+2026-12-10T19:26:11.019+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Existing device found (ID: 37) for serial: MULTI-DEVICE-002
+2026-12-10T19:26:11.045+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Device saved successfully (ID: 37, isNew: false)
+2026-12-10T19:26:11.046+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Agent report completed for Device ID: 37
+2026-12-10T19:26:11.046+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.AgentService         : Batch report processing completed: 2 succeeded, 0 failed out of 2 total
+2026-12-10T19:26:11.304+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.UserService          : Created user userId=36, employeeCode=EMP-TEST-1796910971068, email=test.1796910971068@techaura.io
+2026-12-10T19:26:11.913+05:30  INFO 36884 --- [asset-management] [main] c.a.backend.service.UserService          : Deleted user userId=36, employeeCode=EMP-TEST-1796910971068
+2026-12-10T19:26:12.128+05:30  INFO 36884 --- [asset-management] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T19:26:12.140+05:30  INFO 36884 --- [asset-management] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-10T19:26:12.145+05:30  INFO 36884 --- [asset-management] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
