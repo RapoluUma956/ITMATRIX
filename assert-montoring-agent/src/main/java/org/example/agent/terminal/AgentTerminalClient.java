@@ -49,7 +49,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
         this.serialNumber = serialNumber;
         this.hostname = hostname;
         this.targetWsUrl = targetWsUrl;
-        this.clientTag = targetWsUrl != null && targetWsUrl.contains("localhost") ? "Local" : "Cloud";
+        this.clientTag = AgentConfig.isLocalTargetUrl(targetWsUrl) ? "Local" : "Cloud";
         this.httpClient = AgentConfig.createHttpClient(Duration.ofSeconds(15));
         this.objectMapper = new ObjectMapper();
         this.sender = new SerializedSender("AgentTerminalClient-" + this.clientTag);
@@ -67,7 +67,7 @@ public class AgentTerminalClient implements WebSocket.Listener {
     public static void startInBackground(String serialNumber, String hostname) {
         List<String> wsUrls = AgentConfig.getWebSocketTargetUrls("/ws/terminal/agent");
         for (String wsUrl : wsUrls) {
-            String tag = wsUrl.contains("localhost") ? "Local" : "Cloud";
+            String tag = AgentConfig.isLocalTargetUrl(wsUrl) ? "Local" : "Cloud";
             Thread worker = new Thread(() -> {
                 AgentTerminalClient client = new AgentTerminalClient(serialNumber, hostname, wsUrl);
                 client.runLoop();

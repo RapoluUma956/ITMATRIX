@@ -38,7 +38,7 @@ import java.util.concurrent.TimeUnit;
 public class AdminRemoteDesktopWebSocketHandler extends TextWebSocketHandler {
 
     private static final Logger log = LoggerFactory.getLogger(AdminRemoteDesktopWebSocketHandler.class);
-    private static final int BUFFER_LIMIT = 10 * 1024 * 1024; // 10MB to prevent 1009
+    private static final int BUFFER_LIMIT = 4 * 1024 * 1024; // 4MB keeps control/file messages safe without starving cloud RAM
     /** Employee has 60s to answer; the relay gives the agent a little extra before declaring the request dead. */
     private static final long CONSENT_WATCHDOG_SECONDS = 90;
 

@@ -34,26 +34,47 @@ public class ScreenCaptureService {
         boolean offer(ByteBuffer jpegFrame);
     }
 
-    private static final int MAX_WIDTH = Integer.getInteger("agent.desktop.maxWidth", 1600);
-    private static final long MIN_FRAME_INTERVAL_MS = 70;   // ~14 FPS
-    private static final long MAX_FRAME_INTERVAL_MS = 400;  // backoff ceiling on slow links
+    private static final int LOCAL_MAX_WIDTH = Integer.getInteger("agent.desktop.maxWidth", 1600);
+    private static final int WAN_MAX_WIDTH = Integer.getInteger("agent.desktop.wanMaxWidth", 1280);
+    private static final long LOCAL_MIN_INTERVAL_MS = 70;   // ~14 FPS over LAN
+    private static final long WAN_MIN_INTERVAL_MS = 150;    // ~6-7 FPS over Render/Cloudflare WAN
+    private static final long MAX_FRAME_INTERVAL_MS = 500;  // backoff ceiling on slow links
+    private static final long IDLE_KEEPALIVE_MS = 2000;     // periodic refresh when screen is static on WAN
     private static final long CAPTURE_FAILURE_REPORT_MS = 5000;
 
     private final Robot robot;
-    private final float compressionQuality = 0.55f;
+    private final boolean wanOptimized;
+    private final int maxWidth;
+    private final float baseQuality;
+    private final float fallbackQuality;
+    private final int reencodeThresholdBytes;
+    private final long minFrameIntervalMs;
 
     private volatile Rectangle bounds;
     private volatile int targetWidth;
     private volatile int targetHeight;
+    private long lastSentSignature;
+    private long lastSentAtMs;
+    private boolean hasLastSignature;
 
     private final AtomicBoolean isStreaming = new AtomicBoolean(false);
     private Thread captureThread;
 
     public ScreenCaptureService() throws AWTException {
+        this(false);
+    }
+
+    public ScreenCaptureService(boolean wanOptimized) throws AWTException {
         if (GraphicsEnvironment.isHeadless()) {
             throw new AWTException("GraphicsEnvironment is headless; cannot capture screen.");
         }
         this.robot = new Robot();
+        this.wanOptimized = wanOptimized;
+        this.maxWidth = wanOptimized ? WAN_MAX_WIDTH : LOCAL_MAX_WIDTH;
+        this.baseQuality = wanOptimized ? 0.42f : 0.55f;
+        this.fallbackQuality = wanOptimized ? 0.30f : 0.35f;
+        this.reencodeThresholdBytes = wanOptimized ? 300_000 : 1_500_000;
+        this.minFrameIntervalMs = wanOptimized ? WAN_MIN_INTERVAL_MS : LOCAL_MIN_INTERVAL_MS;
         updateBounds();
     }
 
@@ -74,9 +95,9 @@ public class ScreenCaptureService {
         Rectangle b = virtualDesktopBounds();
         boolean changed = !b.equals(this.bounds);
         this.bounds = b;
-        if (b.width > MAX_WIDTH) {
-            this.targetWidth = MAX_WIDTH;
-            this.targetHeight = Math.max(1, (int) Math.round(b.height * (MAX_WIDTH / (double) b.width)));
+        if (b.width > maxWidth) {
+            this.targetWidth = maxWidth;
+            this.targetHeight = Math.max(1, (int) Math.round(b.height * (maxWidth / (double) b.width)));
         } else {
             this.targetWidth = b.width;
             this.targetHeight = b.height;
@@ -111,7 +132,7 @@ public class ScreenCaptureService {
         isStreaming.set(true);
 
         captureThread = new Thread(() -> {
-            long interval = MIN_FRAME_INTERVAL_MS;
+            long interval = minFrameIntervalMs;
             long failingSince = 0;
             boolean failureReported = false;
 
@@ -124,8 +145,8 @@ public class ScreenCaptureService {
                     ByteBuffer frame = captureFrame();
                     if (frame != null && isStreaming.get()) {
                         boolean sent = sink.offer(frame);
-                        interval = sent ? Math.max(MIN_FRAME_INTERVAL_MS, interval - 10)
-                                : Math.min(MAX_FRAME_INTERVAL_MS, interval + 40);
+                        interval = sent ? Math.max(minFrameIntervalMs, interval - 10)
+                                : Math.min(MAX_FRAME_INTERVAL_MS, interval + 50);
                     }
                     if (failingSince != 0) {
                         log.info("Screen capture recovered.");
@@ -196,12 +217,36 @@ public class ScreenCaptureService {
             g2d.dispose();
         }
 
-        byte[] encoded = encodeJpeg(finalImage, compressionQuality);
-        if (encoded.length > 1_500_000) {
-            // Re-encode large complex frames at lower quality to prevent WebSocket buffer overflow (1009) over WAN
-            encoded = encodeJpeg(finalImage, 0.35f);
+        if (wanOptimized) {
+            long sig = computeQuickSignature(finalImage);
+            long now = System.currentTimeMillis();
+            if (hasLastSignature && sig == lastSentSignature && (now - lastSentAtMs) < IDLE_KEEPALIVE_MS) {
+                return null; // Screen unchanged: skip duplicate WAN frame until content changes or keepalive elapses
+            }
+            lastSentSignature = sig;
+            lastSentAtMs = now;
+            hasLastSignature = true;
+        }
+
+        byte[] encoded = encodeJpeg(finalImage, baseQuality);
+        if (encoded.length > reencodeThresholdBytes) {
+            // Re-encode large complex frames at lower quality to prevent WebSocket proxy/buffer overflow over WAN
+            encoded = encodeJpeg(finalImage, fallbackQuality);
         }
         return ByteBuffer.wrap(encoded);
+    }
+
+    /** Fast sampled pixel hash so static screens avoid saturating WAN WebSocket proxies. */
+    private static long computeQuickSignature(BufferedImage img) {
+        long h = 0x9E3779B97F4A7C15L;
+        int w = img.getWidth();
+        int hgt = img.getHeight();
+        for (int y = 0; y < hgt; y += 16) {
+            for (int x = 0; x < w; x += 16) {
+                h = h * 31L + img.getRGB(x, y);
+            }
+        }
+        return h ^ (((long) w << 16) | (hgt & 0xFFFFL));
     }
 
     private byte[] encodeJpeg(BufferedImage image, float quality) throws Exception {

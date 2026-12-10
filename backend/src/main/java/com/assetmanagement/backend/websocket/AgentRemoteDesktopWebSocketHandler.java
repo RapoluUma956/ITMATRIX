@@ -6,6 +6,7 @@ import com.assetmanagement.backend.repository.DeviceRepository;
 import com.assetmanagement.backend.repository.RemoteAccessAuditRepository;
 import com.assetmanagement.backend.repository.RemoteAccessSessionRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -16,15 +17,21 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.AbstractWebSocketHandler;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Employee-agent side of the remote desktop relay. See {@link AdminRemoteDesktopWebSocketHandler} for the lifecycle. */
 @Component
 public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler {
 
     private static final Logger log = LoggerFactory.getLogger(AgentRemoteDesktopWebSocketHandler.class);
-    private static final int BUFFER_LIMIT = 10 * 1024 * 1024; // 10MB to prevent 1009
+    private static final int BUFFER_LIMIT = 4 * 1024 * 1024; // 4MB keeps large frames safe without starving cloud RAM
+    private static final AtomicInteger RELAY_THREAD_SEQ = new AtomicInteger(1);
 
     private final RemoteDesktopRegistry registry;
     private final DeviceRepository deviceRepository;
@@ -33,6 +40,16 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
     private final AdminRemoteDesktopWebSocketHandler adminHandler;
     private final WebSocketDiagnostics diagnostics;
     private final ObjectMapper objectMapper;
+    private final ExecutorService frameRelayExecutor = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "DesktopFrameRelay-" + RELAY_THREAD_SEQ.getAndIncrement());
+        t.setDaemon(true);
+        return t;
+    });
+
+    @PreDestroy
+    void shutdown() {
+        frameRelayExecutor.shutdownNow();
+    }
 
     public AgentRemoteDesktopWebSocketHandler(
             RemoteDesktopRegistry registry,
@@ -82,20 +99,45 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
 
     @Override
     protected void handleBinaryMessage(WebSocketSession session, BinaryMessage message) {
-        // Fast path: a screen frame goes to the admin of the session bound to THIS agent connection - and only
-        // once the employee has consented.
+        // Fast path: forward binary screen frames without blocking Tomcat's WebSocket read thread
+        // or piling frames up behind a slower WAN admin connection.
         RemoteDesktopRegistry.DesktopSessionPair pair = registry.getByAgentWs(session);
-        if (pair != null && pair.approved && pair.adminSession != null && pair.adminSession.isOpen()) {
-            if (!pair.streamingStarted) {
-                pair.streamingStarted = true;
-                sessionRepository.findBySessionId(pair.sessionId).ifPresent(db -> {
-                    db.setStatus("STREAMING");
-                    sessionRepository.save(db);
-                });
-                log.info("[AgentDesktopWS] [sessionId={}] Screen frame streaming active.", pair.sessionId);
-            }
-            safeSend(pair.adminSession, message);
+        if (pair == null || !pair.approved || pair.adminSession == null || !pair.adminSession.isOpen()) {
+            return;
         }
+        if (!pair.streamingStarted) {
+            pair.streamingStarted = true;
+            final String sid = pair.sessionId;
+            CompletableFuture.runAsync(() -> {
+                try {
+                    sessionRepository.findBySessionId(sid).ifPresent(db -> {
+                        db.setStatus("STREAMING");
+                        sessionRepository.save(db);
+                    });
+                } catch (Exception e) {
+                    log.warn("[AgentDesktopWS] [sessionId={}] Failed to mark STREAMING status: {}", sid, e.getMessage());
+                }
+            }, frameRelayExecutor);
+            log.info("[AgentDesktopWS] [sessionId={}] Screen frame streaming active.", sid);
+        }
+
+        if (!pair.frameSendInFlight.compareAndSet(false, true)) {
+            return; // drop stale video frame while previous frame is still being written to admin
+        }
+        ByteBuffer payload = message.getPayload();
+        byte[] frameCopy = new byte[payload.remaining()];
+        payload.duplicate().get(frameCopy);
+        BinaryMessage outbound = new BinaryMessage(frameCopy);
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                if (pair.approved && pair.adminSession != null && pair.adminSession.isOpen()) {
+                    safeSend(pair.adminSession, outbound);
+                }
+            } finally {
+                pair.frameSendInFlight.set(false);
+            }
+        }, frameRelayExecutor);
     }
 
     private void handleRegister(WebSocketSession session, RemoteDesktopMessage msg) throws IOException {
@@ -223,6 +265,16 @@ public class AgentRemoteDesktopWebSocketHandler extends AbstractWebSocketHandler
         String reason = msg.getPayload() != null ? msg.getPayload() : "Employee ended remote access session";
         recordAudit(pair.sessionId, pair.deviceId, pair.adminUserId, "REVOKED", reason);
         adminHandler.endSession(pair, "CLOSED", reason, false, true);
+    }
+
+    @Override
+    public void handleTransportError(WebSocketSession session, Throwable exception) {
+        diagnostics.onError("AgentDesktopWS", exception != null
+                ? exception.getClass().getSimpleName() + ": " + exception.getMessage()
+                : "transport error");
+        log.warn("[AgentDesktopWS] Transport error on wsId={}: {}",
+                session != null ? session.getId() : "null",
+                exception != null ? exception.getMessage() : "unknown");
     }
 
     @Override

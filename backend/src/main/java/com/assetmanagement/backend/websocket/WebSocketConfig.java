@@ -46,17 +46,16 @@ public class WebSocketConfig implements WebSocketConfigurer {
     }
 
     /**
-     * Configure WebSocket container buffer sizes to permanently prevent
-     * RFC 6455 Error 1009 ("The decoded text message was too big for the output buffer").
-     * Max buffer size set to 10MB for high-res screen frames.
+     * Configure WebSocket container buffer sizes to prevent RFC 6455 Error 1009
+     * while keeping per-session memory bounded on cloud instances (4 MB max).
      */
     @Bean
     public ServletContextInitializer configureWebSocketContainer() {
         return servletContext -> {
             Object attr = servletContext.getAttribute("jakarta.websocket.server.ServerContainer");
             if (attr instanceof ServerContainer container) {
-                container.setDefaultMaxTextMessageBufferSize(10 * 1024 * 1024); // 10 MB
-                container.setDefaultMaxBinaryMessageBufferSize(10 * 1024 * 1024); // 10 MB
+                container.setDefaultMaxTextMessageBufferSize(4 * 1024 * 1024); // 4 MB
+                container.setDefaultMaxBinaryMessageBufferSize(4 * 1024 * 1024); // 4 MB
                 container.setDefaultMaxSessionIdleTimeout(0L); // 0 = Infinite keep-alive; sessions not terminated by idle timeout
                 container.setAsyncSendTimeout(30000L);
             }

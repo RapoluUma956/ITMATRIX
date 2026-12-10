@@ -27,7 +27,7 @@ While running, background execution logs are written to `agent.log` in this same
 
 ## Changing Server IP / URL:
 Edit `server_url.txt` in this folder to point to your backend server URL, e.g.:
-https://asset-management-backend-o8dh.onrender.com/api/agent/report
+https://itmatrix.onrender.com/api/agent/report
 
 ## Folder Structure:
 - `AssetMonitoringAgent.exe`: Silent background application launcher

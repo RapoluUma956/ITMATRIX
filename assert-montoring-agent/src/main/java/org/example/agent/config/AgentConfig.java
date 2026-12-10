@@ -23,14 +23,14 @@ import java.util.Set;
  * Centralized configuration for the Asset Monitoring Agent.
  *
  * Supports dual broadcasting to BOTH:
- * 1. Local Development Backend (http://localhost:8080)
- * 2. Production Cloud Render Backend (https://asset-management-backend-o8dh.onrender.com)
+ * 1. Local Network Backend (http://192.168.140.127:8080)
+ * 2. Production Cloud Render Backend (https://itmatrix.onrender.com)
  * 3. Any additional custom endpoint specified in server_url.txt or AGENT_SERVER_URL.
  */
 public final class AgentConfig {
 
-    public static final String LOCAL_BACKEND_URL = "http://localhost:8080";
-    public static final String PRODUCTION_BACKEND_URL = "https://asset-management-backend-o8dh.onrender.com";
+    public static final String LOCAL_BACKEND_URL = "http://192.168.140.127:8080";
+    public static final String PRODUCTION_BACKEND_URL = "https://itmatrix.onrender.com";
     public static final String REPORT_ENDPOINT_PATH = "/api/agent/report";
 
     public static final int CONNECT_TIMEOUT_SECONDS = 15;
@@ -43,7 +43,7 @@ public final class AgentConfig {
 
     /**
      * Resolves all active target report URLs.
-     * By default broadcasts to BOTH Local (http://localhost:8080) and Render Cloud.
+     * By default broadcasts to BOTH Local Network (http://192.168.140.127:8080) and Render Cloud.
      */
     public static List<String> getReportTargetUrls() {
         Set<String> targets = new LinkedHashSet<>();
@@ -79,7 +79,7 @@ public final class AgentConfig {
     /**
      * Resolves all active WebSocket target URLs for a given endpoint path.
      * E.g. for "/ws/terminal/agent" ->
-     *   [ws://localhost:8080/ws/terminal/agent, wss://asset-management-backend-o8dh.onrender.com/ws/terminal/agent]
+     *   [ws://192.168.140.127:8080/ws/terminal/agent, wss://itmatrix.onrender.com/ws/terminal/agent]
      */
     public static List<String> getWebSocketTargetUrls(String endpointPath) {
         Set<String> wsTargets = new LinkedHashSet<>();
@@ -110,6 +110,15 @@ public final class AgentConfig {
         }
 
         return new ArrayList<>(wsTargets);
+    }
+
+    /** Returns true when {@code url} targets the configured local/LAN backend rather than cloud. */
+    public static boolean isLocalTargetUrl(String url) {
+        if (url == null) return false;
+        return url.startsWith(LOCAL_BACKEND_URL)
+                || url.startsWith(toWsUrl(LOCAL_BACKEND_URL))
+                || url.contains("localhost")
+                || url.contains("127.0.0.1");
     }
 
     public static String toWsUrl(String httpBaseUrl) {

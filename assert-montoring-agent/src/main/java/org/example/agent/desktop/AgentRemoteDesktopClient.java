@@ -77,7 +77,7 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
         this.serialNumber = serialNumber;
         this.hostname = hostname;
         this.targetWsUrl = targetWsUrl;
-        this.clientTag = targetWsUrl != null && targetWsUrl.contains("localhost") ? "Local" : "Cloud";
+        this.clientTag = AgentConfig.isLocalTargetUrl(targetWsUrl) ? "Local" : "Cloud";
         this.httpClient = AgentConfig.createHttpClient(Duration.ofSeconds(15));
         this.objectMapper = new ObjectMapper();
         this.sender = new SerializedSender("AgentDesktopClient-" + clientTag);
@@ -94,7 +94,7 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
         }
         List<String> wsUrls = AgentConfig.getWebSocketTargetUrls("/ws/remote-desktop/agent");
         for (String wsUrl : wsUrls) {
-            String tag = wsUrl.contains("localhost") ? "Local" : "Cloud";
+            String tag = AgentConfig.isLocalTargetUrl(wsUrl) ? "Local" : "Cloud";
             Thread worker = new Thread(() -> new AgentRemoteDesktopClient(serialNumber, hostname, wsUrl).runLoop(),
                     "AgentRemoteDesktopClient-" + tag + "-Worker");
             worker.setDaemon(true);
@@ -384,7 +384,8 @@ public class AgentRemoteDesktopClient implements WebSocket.Listener {
     private void startActiveSession(Session session) {
         final String sid = session.sessionId;
         try {
-            ScreenCaptureService capture = new ScreenCaptureService();
+            boolean wanOptimized = !AgentConfig.isLocalTargetUrl(targetWsUrl);
+            ScreenCaptureService capture = new ScreenCaptureService(wanOptimized);
             RemoteInputService input = new RemoteInputService(capture::getBounds);
             synchronized (SESSION_LOCK) {
                 if (session.ended) {

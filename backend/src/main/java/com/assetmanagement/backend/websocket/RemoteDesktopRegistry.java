@@ -7,6 +7,7 @@ import org.springframework.web.socket.WebSocketSession;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Thread-safe registry for Remote Desktop WebSocket sessions.
@@ -48,6 +49,7 @@ public class RemoteDesktopRegistry {
         public final String adminName;
         public volatile boolean approved = false;
         public volatile boolean streamingStarted = false;
+        public final AtomicBoolean frameSendInFlight = new AtomicBoolean(false);
         public final long requestedAt;
 
         public DesktopSessionPair(String sessionId, WebSocketSession adminSession, WebSocketSession agentSession,
